@@ -120,7 +120,7 @@ class Ckt {
     if (n.t === 'DFF') this.dff.push(n);
     return o;
   }
-  aux() { return '_n' + (++this.aid); }
+  aux() { return 'aux' + (++this.aid); }
   expr(s) {
     s = s.trim();
     while (s.startsWith('(') && s.endsWith(')')) {
