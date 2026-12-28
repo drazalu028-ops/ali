@@ -1,0 +1,59 @@
+(function(){
+"use strict";
+function expandVectors(src){
+  if(!/\[\s*\d+\s*:\s*\d+\s*\]/.test(src))return src;
+  var vecs={},lines=src.split(/\r?\n/),out=[];
+  lines.forEach(function(ln){
+    var m=ln.match(/^\s*(input|output|wire|reg)\s+(?:wire\s+|reg\s+)?\[\s*(\d+)\s*:\s*(\d+)\s*\]\s*([^;]+);/);
+    if(m){
+      var dir=m[1],msb=+m[2],lsb=+m[3],lo=Math.min(msb,lsb),hi=Math.max(msb,lsb);
+      var names=m[4].split(",").map(function(s){return s.trim();}).filter(Boolean);
+      var expanded=[];
+      names.forEach(function(n){
+        vecs[n]={lo:lo,hi:hi};
+        for(var i=lo;i<=hi;i++)expanded.push(n+"_"+i);
+      });
+      out.push(dir+" "+expanded.join(", ")+";");
+      return;
+    }
+    var a=ln.match(/^\s*assign\s+([a-zA-Z0-9_]+)\s*=\s*([a-zA-Z0-9_]+)\s*([\^\&\|])\s*([a-zA-Z0-9_]+)\s*;/);
+    if(a&&vecs[a[1]]){
+      var v=vecs[a[1]];
+      for(var i=v.lo;i<=v.hi;i++){
+        var op1=vecs[a[2]]?(a[2]+"_"+i):a[2];
+        var op2=vecs[a[4]]?(a[4]+"_"+i):a[4];
+        out.push("assign "+a[1]+"_"+i+" = "+op1+" "+a[3]+" "+op2+";");
+      }
+      return;
+    }
+    var inv=ln.match(/^\s*assign\s+([a-zA-Z0-9_]+)\s*=\s*~\s*([a-zA-Z0-9_]+)\s*;/);
+    if(inv&&vecs[inv[1]]){
+      var v2=vecs[inv[1]];
+      for(var j=v2.lo;j<=v2.hi;j++){
+        var srcOp=vecs[inv[2]]?(inv[2]+"_"+j):inv[2];
+        out.push("assign "+inv[1]+"_"+j+" = ~"+srcOp+";");
+      }
+      return;
+    }
+    out.push(ln.replace(/([a-zA-Z0-9_]+)\[\s*(\d+)\s*\]/g,"$1_$2"));
+  });
+  return out.join("\n");
+}
+
+function hookVectorEngine(){
+  if(typeof window.runAudit==="function"&&!window.runAudit._vecHooked){
+    var origRun=window.runAudit;
+    window.runAudit=function(){
+      var ed=document.getElementById("ed");
+      if(ed&&/\[\s*\d+\s*:\s*\d+\s*\]/.test(ed.value)){
+        ed.value=expandVectors(ed.value);
+      }
+      return origRun.apply(this,arguments);
+    };
+    window.runAudit._vecHooked=true;
+  }else if(!window.runAudit){
+    setTimeout(hookVectorEngine,300);
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hookVectorEngine);else hookVectorEngine();
+})();
