@@ -1,230 +1,134 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>Anyms EDA Studio Pro</title>
-  <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root{--bg:#0b0f19;--card:#131b2e;--c2:#1a243d;--brd:#263454;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--safe:#10b981;--dng:#f43f5e;--wrn:#f59e0b}
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--txt);padding:10px;line-height:1.45}
-    .wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-    header,.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:12px}
-    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#131b2e,#1e293b)}
-    h1{margin:0;font-size:1.15rem;color:var(--acc)}
-    .sub{margin:2px 0 0;font-size:.75rem;color:var(--mut)}
-    .row{display:flex;gap:6px;flex-wrap:wrap}
-    button{background:var(--c2);color:var(--txt);border:1px solid var(--brd);padding:7px 11px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer}
-    .b-pri{background:linear-gradient(135deg,#0284c7,#4f46e5);border:none;color:#fff}
-    .b-wrn{background:rgba(245,158,11,.15);border-color:var(--wrn);color:var(--wrn)}
-    .b-saf{background:rgba(16,185,129,.15);border-color:var(--safe);color:var(--safe)}
-    .chdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:.9rem;color:var(--acc)}
-    textarea{width:100%;min-height:190px;background:#070a12;color:#7dd3fc;border:1px solid var(--brd);border-radius:8px;padding:9px;font-family:monospace;font-size:.78rem;direction:ltr;text-align:left}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:8px}
-    label{display:block;font-size:.72rem;color:var(--mut);margin-bottom:3px}
-    input,select{width:100%;background:#070a12;color:var(--txt);border:1px solid var(--brd);border-radius:7px;padding:6px 8px;font-size:.82rem;direction:ltr}
-    .banner{padding:10px;border-radius:8px;font-weight:700;text-align:center;font-size:.88rem;margin-bottom:10px;border:1px solid var(--brd)}
-    .s-ok{background:rgba(16,185,129,.15);border-color:var(--safe);color:var(--safe)}
-    .s-no{background:rgba(244,63,94,.18);border-color:var(--dng);color:#fda4af}
-    .mets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-    .mbox{background:var(--c2);border:1px solid var(--brd);border-radius:8px;padding:7px 3px}
-    .mval{font-size:1.05rem;font-weight:800;color:#fff}.mlbl{font-size:.68rem;color:var(--mut)}
-    .tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--brd)}
-    .tab{background:transparent;border:1px solid transparent;color:var(--mut);padding:5px 9px;border-radius:7px;font-size:.78rem;white-space:nowrap}
-    .tab.act{background:var(--c2);border-color:var(--acc);color:var(--acc)}
-    .pane{display:none}.pane.act{display:block}
-    .box-scr{width:100%;overflow-x:auto;background:#070a12;border:1px solid var(--brd);border-radius:8px;padding:6px;direction:ltr}
-    table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}
-    th,td{padding:6px;border-bottom:1px solid var(--brd)}th{color:var(--acc);background:#0f172a}
-    @media(max-width:500px){.mets{grid-template-columns:repeat(2,1fr)}}
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div><h1>⚡ Anyms EDA Studio Pro</h1><p class="sub">PWA Formal SAT & Hardware Trojan Auto-Patcher</p></div>
-    <div class="row">
-      <button id="btnInst" style="display:none" class="b-saf">📲 تثبيت</button>
-      <button onclick="saveOffline()">⬇ حفظ أوفلاين</button>
-      <button onclick="loadPre('t7')">🧪 تروجان 7 دورات</button>
-      <button onclick="loadPre('d16')">💣 ثغرة نادرة</button>
-    </div>
-  </header>
-
-  <section class="card">
-    <div class="chdr">
-      <span>1. محرر الدائرة (.v / .bench)</span>
-      <div><input type="file" id="fIn" accept=".v,.bench,.txt" style="display:none" onchange="upFile(event)" /><button onclick="document.getElementById('fIn').click()">📂 رفع ملف</button></div>
-    </div>
-    <textarea id="ed" spellcheck="false"></textarea>
-    <div class="grid">
-      <div><label>سلك الخطر:</label><input id="tWire" value="alarm_out" /></div>
-      <div><label>دورات BMC:</label><input type="number" id="bCyc" value="15" min="1" max="64" /></div>
-      <div><label>محاكاة الندرة:</label><select id="sDep"><option value="2000">2,000 متجه</option><option value="8000">8,000 متجه (دقيق)</option></select></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="b-pri" style="flex:1" onclick="runAudit()">🚀 تحقق رسمي وترقيع آلي</button>
-      <button class="b-wrn" style="flex:1" onclick="quickSim()">🔄 اختبار FSM</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="chdr"><span>2. تقرير الإثبات الرسمي</span><span id="eTime" style="font-size:.72rem;color:var(--mut)">جاهز</span></div>
-    <div id="ban" class="banner s-ok">في انتظار الفحص...</div>
-    <div class="mets">
-      <div class="mbox"><div class="mval" id="mG">0</div><div class="mlbl">البوابات / DFF</div></div>
-      <div class="mbox"><div class="mval" id="mC">0</div><div class="mlbl">المسار الحرج</div></div>
-      <div class="mbox"><div class="mval" id="mT">0</div><div class="mlbl">أسلاك مشبوهة</div></div>
-      <div class="mbox"><div class="mval">100%</div><div class="mlbl">الحفاظ الوظيفي</div></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="tabs">
-      <button class="tab act" onclick="swTab('pW',this)">📈 3. الموجات (Waveform)</button>
-      <button class="tab" onclick="swTab('pN',this)">🔌 مخطط SVG</button>
-      <button class="tab" onclick="swTab('pT',this)">🕵️ الثغرات الدقيقة</button>
-      <button class="tab" onclick="swTab('pP',this)">🛡️ 4. الكود المُرقّع</button>
-    </div>
-    <div id="pW" class="pane act"><p id="wDsc" style="font-size:.78rem;color:var(--mut);margin:0 0 6px"></p><div class="box-scr"><canvas id="wCan" height="220"></canvas></div></div>
-    <div id="pN" class="pane"><div class="box-scr" id="svgBox"></div></div>
-    <div id="pT" class="pane"><div style="overflow-x:auto"><table><thead><tr><th>السلك</th><th>التصنيف</th><th>النشاط</th><th>الخطورة</th></tr></thead><tbody id="tBody"></tbody></table></div></div>
-    <div id="pP" class="pane">
-      <div class="row" style="margin-bottom:6px"><button class="b-saf" onclick="cpPatch()">📋 نسخ</button><button onclick="apPatch()">⬆️ اعتماد وإعادة الفحص</button></div>
-      <textarea id="pEd" spellcheck="false"></textarea>
-    </div>
-  </section>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anyms EDA Studio Pro</title><link rel="manifest" href="./manifest.json">
+<style>
+:root{--bg:#0b0f19;--c:#131b2e;--c2:#1a243d;--b:#263454;--t:#e2e8f0;--m:#94a3b8;--a:#38bdf8;--ok:#10b981;--no:#f43f5e;--w:#f59e0b}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:var(--bg);color:var(--t);padding:10px}
+.wrap{max-width:900px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:1.1rem;color:var(--a)}button{background:var(--c2);color:var(--t);border:1px solid var(--b);padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer}
+.bp{background:#0284c7;border:none;color:#fff}.bw{border-color:var(--w);color:var(--w)}.bs{border-color:var(--ok);color:var(--ok)}
+textarea{width:100%;height:180px;background:#070a12;color:#7dd3fc;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:.78rem;direction:ltr}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px;direction:ltr}
+.ban{padding:10px;border-radius:8px;font-weight:700;text-align:center;margin-bottom:8px;border:1px solid var(--b)}
+.s-ok{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}.s-no{background:rgba(244,63,94,.18);border-color:var(--no);color:#fda4af}
+.mets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.mb{background:var(--c2);border:1px solid var(--b);border-radius:8px;padding:6px}.mv{font-weight:800;font-size:1rem}.ml{font-size:.7rem;color:var(--m)}
+.tabs{display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--b);padding-bottom:6px;margin-bottom:8px}
+.tab.act{border-color:var(--a);color:var(--a)}.pane{display:none}.pane.act{display:block}
+.scr{overflow-x:auto;background:#070a12;border:1px solid var(--b);border-radius:8px;padding:6px;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:.78rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}
+</style></head><body><div class="wrap">
+<div class="card row"><div><h1>⚡ Anyms EDA Studio Pro</h1><small style="color:var(--m)">Formal SAT & Trojan Patcher</small></div>
+<div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="loadPre('t7')">🧪 تروجان 7</button><button onclick="loadPre('d16')">💣 ثغرة نادرة</button></div></div>
+<div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">1. محرر الدائرة (.v / .bench)</b>
+<div><input type="file" id="fi" hidden onchange="upF(event)"><button onclick="document.getElementById('fi').click()">📂 رفع</button></div></div>
+<textarea id="ed" spellcheck="false"></textarea>
+<div class="grid"><div><small>سلك الخطر</small><input id="tw" value="alarm_out"></div><div><small>دورات BMC</small><input type="number" id="bc" value="15"></div>
+<div><small>المحاكاة</small><select id="sd"><option value="2000">2,000</option><option value="8000">8,000</option></select></div></div>
+<div class="row"><button class="bp" style="flex:1" onclick="runAudit()">🚀 تحقق وترقيع آلي</button><button class="bw" style="flex:1" onclick="qSim()">🔄 اختبار FSM</button></div></div>
+<div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">2. التقرير الرسمي</b><small id="tm" style="color:var(--m)">جاهز</small></div>
+<div id="ban" class="ban s-ok">جاهز للفحص...</div>
+<div class="mets"><div class="mb"><div class="mv" id="mg">0</div><div class="ml">البوابات/DFF</div></div><div class="mb"><div class="mv" id="mc">0</div><div class="ml">المسار الحرج</div></div>
+<div class="mb"><div class="mv" id="mt">0</div><div class="ml">أسلاك مشبوهة</div></div><div class="mb"><div class="mv">100%</div><div class="ml">الحفاظ الوظيفي</div></div></div></div>
+<div class="card"><div class="tabs"><button class="tab act" onclick="sw('pw',this)">📈 الموجات</button><button class="tab" onclick="sw('pn',this)">🔌 مخطط SVG</button>
+<button class="tab" onclick="sw('pt',this)">🕵️ الثغرات</button><button class="tab" onclick="sw('pp',this)">🛡️ المُرقّع</button></div>
+<div id="pw" class="pane act"><div class="scr"><canvas id="wc" height="200"></canvas></div></div>
+<div id="pn" class="pane"><div class="scr" id="sb"></div></div>
+<div id="pt" class="pane"><table><thead><tr><th>السلك</th><th>النوع</th><th>النشاط</th><th>الخطورة</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ</button><button onclick="apP()">⬆️ اعتماد وفحص</button></div><textarea id="pe"></textarea></div></div>
 </div>
 <script>
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-let defP;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();defP=e;document.getElementById('btnInst').style.display='inline-block'});
-document.getElementById('btnInst').onclick=async()=>{if(defP){defP.prompt();await defP.userChoice;defP=null}};
-const saveOffline=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));a.download='EDA_Studio_Offline.html';a.click()};
-const swTab=(id,b)=>{document.querySelectorAll('.pane').forEach(x=>x.classList.remove('act'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.add('act');b.classList.add('act')};
-const upFile=e=>{const f=e.target.files;if(!f)return;const r=new FileReader();r.onload=v=>document.getElementById('ed').value=v.target.result;r.readAsText(f)};
-
+const $=id=>document.getElementById(id);
+const saveOff=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));a.download='EDA_Pro.html';a.click()};
+const sw=(id,b)=>{document.querySelectorAll('.pane,.tab').forEach(x=>x.classList.remove('act'));$(id).classList.add('act');b.classList.add('act')};
+const upF=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>$('ed').value=v.target.result;r.readAsText(f)};
 const PRES={
-t7:`module secure_fsm_trojan (\n  input clk, input rst, input trigger_in, input data_in,\n  output reg alarm_out, output wire valid_out\n);\n  reg c0, c1, c2;\n  wire n0, n1, n2, trojan_hit, shadow_dead;\n  assign valid_out = data_in ^ c0;\n  assign n0 = trigger_in & ~c0;\n  assign n1 = trigger_in & (c0 ^ c1);\n  assign n2 = trigger_in & (c2 ^ (c0 & c1));\n  always @(posedge clk) begin\n    if (rst) begin\n      c0 <= 1'b0; c1 <= 1'b0; c2 <= 1'b0; alarm_out <= 1'b0;\n    end else begin\n      c0 <= n0; c1 <= n1; c2 <= n2; alarm_out <= trojan_hit;\n    end\n  end\n  assign trojan_hit = c2 & c1 & ~c0;\n  assign shadow_dead = data_in & ~data_in;\nendmodule`,
-d16:`module subtle_trojan_alu (\n  input clk, input rst, input a, input b, input k0, input k1, input k2, input k3,\n  output wire y_out, output reg alarm_out\n);\n  wire rare_cond, shadow_leak, p1, p2;\n  assign p1 = a ^ b;\n  assign y_out = p1 & ~rst;\n  assign p2 = k0 & k1 & k2 & k3 & a & ~b;\n  assign rare_cond = p2 & p1;\n  assign shadow_leak = (k0 ^ k3) & (k1 & k2);\n  always @(posedge clk) begin\n    if (rst) alarm_out <= 1'b0;\n    else alarm_out <= rare_cond;\n  end\nendmodule`
+t7:"module secure_fsm_trojan(\n input clk, input rst, input trigger_in, input data_in,\n output reg alarm_out, output wire valid_out\n);\n reg c0, c1, c2;\n wire n0, n1, n2, trojan_hit, shadow_dead;\n assign valid_out = data_in ^ c0;\n assign n0 = trigger_in & ~c0;\n assign n1 = trigger_in & (c0 ^ c1);\n assign n2 = trigger_in & (c2 ^ (c0 & c1));\n always @(posedge clk) begin\n  if (rst) begin c0 <= 1'b0; c1 <= 1'b0; c2 <= 1'b0; alarm_out <= 1'b0; end\n  else begin c0 <= n0; c1 <= n1; c2 <= n2; alarm_out <= trojan_hit; end\n end\n assign trojan_hit = c2 & c1 & ~c0;\n assign shadow_dead = data_in & ~data_in;\nendmodule",
+d16:"module subtle_trojan_alu(\n input clk, input rst, input a, input b, input k0, input k1, input k2, input k3,\n output wire y_out, output reg alarm_out\n);\n wire rare_cond, shadow_leak, p1, p2;\n assign p1 = a ^ b;\n assign y_out = p1 & ~rst;\n assign p2 = k0 & k1 & k2 & k3 & a & ~b;\n assign rare_cond = p2 & p1;\n assign shadow_leak = (k0 ^ k3) & (k1 & k2);\n always @(posedge clk) begin\n  if (rst) alarm_out <= 1'b0; else alarm_out <= rare_cond;\n end\nendmodule"
 };
-const loadPre=k=>{document.getElementById('ed').value=PRES[k];document.getElementById('tWire').value='alarm_out';runAudit()};
+const loadPre=k=>{$('ed').value=PRES[k];$('tw').value='alarm_out';runAudit()};
 
 class Sat{
-  constructor(){this.n=0;this.cl=}
-  v(){return++this.n}
-  add(l){const s=new Set(l);for(const x of s)if(s.has(-x))return;this.cl.push([...s])}
-  and(a,b,o){this.add([-a,-b,o]);this.add([a,-o]);this.add([b,-o])}
-  or(a,b,o){this.add([a,b,-o]);this.add([-a,o]);this.add([-b,o])}
-  not(a,o){this.add([-a,-o]);this.add([a,o])}
-  xor(a,b,o){this.add([-a,-b,-o]);this.add([a,b,-o]);this.add([a,-b,o]);this.add([-a,b,o])}
-  solve(ms=2200){
-    for(const c of this.cl)if(!c.length)return{st:'UNSAT'};
-    const t0=performance.now(),N=this.n,C=this.cl;
-    const up=a=>{
-      const cur=new Int8Array(a);let ch=true;
-      while(ch){
-        if(performance.now()-t0>ms)return{st:'TO'};ch=false;
-        for(let i=0;i<C.length;i++){
-          const c=C[i];let u=0,cnt=0,ok=false;
-          for(let j=0;j<c.length;j++){const l=c[j],v=cur[Math.abs(l)];if(v){if((l>0&&v===1)||(l<0&&v===-1)){ok=true;break}}else{u=l;if(++cnt>1)break}}
-          if(ok)continue;if(!cnt)return{st:'UNSAT'};if(cnt===1){cur[Math.abs(u)]=u>0?1:-1;ch=true}
-        }
-      }return{st:'OK',cur}
-    };
-    const dp=a=>{
-      if(performance.now()-t0>ms)return{st:'TO'};
-      const r=up(a);if(r.st!=='OK')return{st:r.st};
-      let bv=0;for(let v=1;v<=N;v++)if(!r.cur[v]){bv=v;break}
-      if(!bv){const m={};for(let v=1;v<=N;v++)m[v]=r.cur[v]===1;return{st:'SAT',m}}
-      for(const val of[1,-1]){const nx=new Int8Array(r.cur);nx[bv]=val;const d=dp(nx);if(d.st==='SAT'||d.st==='TO')return d}
-      return{st:'UNSAT'}
-    };return dp(new Int8Array(N+1))
-  }
+ constructor(){this.n=0;this.cl=new Array()}
+ v(){return++this.n}
+ add(l){const s=new Set(l);for(const x of s)if(s.has(-x))return;this.cl.push(Array.from(s))}
+ and(a,b,o){this.add([-a,-b,o]);this.add([a,-o]);this.add([b,-o])}
+ or(a,b,o){this.add([a,b,-o]);this.add([-a,o]);this.add([-b,o])}
+ not(a,o){this.add([-a,-o]);this.add([a,o])}
+ xor(a,b,o){this.add([-a,-b,-o]);this.add([a,b,-o]);this.add([a,-b,o]);this.add([-a,b,o])}
+ solve(ms=2000){
+  for(const c of this.cl)if(!c.length)return{st:'UNSAT'};
+  const t0=performance.now(),N=this.n,C=this.cl;
+  const up=a=>{const cur=new Int8Array(a);let ch=true;while(ch){if(performance.now()-t0>ms)return{st:'TO'};ch=false;
+   for(let i=0;i<C.length;i++){const c=C[i];let u=0,cnt=0,ok=false;for(let j=0;j<c.length;j++){const l=c[j],v=cur[Math.abs(l)];
+   if(v){if((l>0&&v===1)||(l<0&&v===-1)){ok=true;break}}else{u=l;if(++cnt>1)break}}if(ok)continue;if(!cnt)return{st:'UNSAT'};
+   if(cnt===1){cur[Math.abs(u)]=u>0?1:-1;ch=true}}}return{st:'OK',cur}};
+  const dp=a=>{if(performance.now()-t0>ms)return{st:'TO'};const r=up(a);if(r.st!=='OK')return{st:r.st};let bv=0;
+   for(let v=1;v<=N;v++)if(!r.cur[v]){bv=v;break}if(!bv){const m={};for(let v=1;v<=N;v++)m[v]=r.cur[v]===1;return{st:'SAT',m}}
+   for(const val of[1,-1]){const nx=new Int8Array(r.cur);nx[bv]=val;const d=dp(nx);if(d.st==='SAT'||d.st==='TO')return d}return{st:'UNSAT'}};
+  return dp(new Int8Array(N+1));
+ }
 }
 
 class Ckt{
-  constructor(){this.pis=;this.pos=;this.g={};this.w=new Set();this.dff=;this.ord=;this.aid=0}
-  pi(x){if(!this.pis.includes(x)){this.pis.push(x);this.w.add(x)}}
-  po(x){if(!this.pos.includes(x)){this.pos.push(x);this.w.add(x)}}
-  gate(t,ins,o){if(this.g[o])return o;const n={t:t.toUpperCase(),ins:[...ins],o};this.g[o]=n;this.w.add(o);ins.forEach(i=>this.w.add(i));if(n.t==='DFF')this.dff.push(n);return o}
-  aux(){return`_n${++this.aid}`}
-  expr(s){
-    s=s.trim();
-    while(s.startsWith('(')&&s.endsWith(')')){let d=0,ok=true;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;if(!d&&i<s.length-1){ok=false;break}}if(ok)s=s.slice(1,-1).trim();else break}
-    for(const[op,gt]of[['|','OR'],['^','XOR'],['&','AND']]){
-      let d=0,p=,l=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;else if(!d&&s[i]===op){p.push(s.slice(l,i));l=i+1}}
-      if(p.length){p.push(s.slice(l));return this.gate(gt,p.map(x=>this.expr(x)),this.aux())}
-    }
-    if(s.startsWith('~')||s.startsWith('!'))return this.gate('NOT',[this.expr(s.slice(1))],this.aux());
-    if(s==="1'b0"||s==='0')return this.gate('C0',,this.aux());
-    if(s==="1'b1"||s==='1')return this.gate('C1',,this.aux());
-    return s
-  }
-  comp(){
-    for(const x of this.w)if(!this.pis.includes(x)&&!this.g[x])this.pi(x);
-    const cb=Object.values(this.g).filter(x=>x.t!=='DFF'),deg={},adj={};
-    cb.forEach(x=>{deg[x.o]=0;x.ins.forEach(i=>{if(this.g[i]&&this.g[i].t!=='DFF'){deg[x.o]++;(adj[i]=adj[i]||).push(x.o)}})});
-    const q=Object.keys(deg).filter(k=>!deg[k]);
-    while(q.length){const c=q.shift();this.ord.push(this.g[c]);(adj[c]||).forEach(n=>{if(!--deg[n])q.push(n)})}
-    if(this.ord.length!==cb.length)throw new Error('Combinational Loop');
-  }
-  coi(ts){const v=new Set(ts),q=[...ts];while(q.length){const x=q.shift(),g=this.g[x];if(g)g.ins.forEach(i=>{if(!v.has(i)){v.add(i);q.push(i)}})}return v}
-  crit(){const d={};this.w.forEach(x=>d[x]=0);this.ord.forEach(g=>{let m=0;g.ins.forEach(i=>{if(d[i]>m)m=d[i]});d[g.o]=m+1});return Math.max(0,...Object.values(d))}
-  static parse(code){
-    const c=new Ckt(),clks=new Set(['clk','clock','CLK','CLOCK']);
-    if(code.includes('INPUT(')){
-      code.split('\n').forEach(r=>{const l=r.split('#').trim();if(!l)return;if(l.toUpperCase().startsWith('INPUT('))c.pi(l.slice(6,-1).trim());else if(l.toUpperCase().startsWith('OUTPUT('))c.po(l.slice(7,-1).trim());else if(l.includes('=')){const[a,b]=l.split('='),p=b.indexOf('(');c.gate(b.slice(0,p).trim(),b.slice(p+1,b.lastIndexOf(')')).split(',').map(x=>x.trim()),a.trim())}});
-      c.comp();return c;
-    }
-    const cl=code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*/g,'');
-    const mm=cl.match(/module\s+\w+\s*\(([\s\S]*?)\)\s*;/);
-    if(mm)mm.split(',').forEach(p=>{const k=p.trim().split(/\s+/),n=k[k.length-1];if(p.includes('input')&&!clks.has(n))c.pi(n);else if(p.includes('output'))c.po(n)});
-    const na=cl.replace(/always\s*@\s*\(\s*posedge\s+(\w+)\s*\)\s*(?:begin([\s\S]*?)end|([^;]+;))/g,(_,ck,b1,b2)=>{
-      clks.add(ck);const b=(b1||b2||'').trim(),ie=b.match(/if\s*\(\s*(~?\w+)\s*\)\s*(?:begin([\s\S]*?)end|([^;]+;))\s*else\s*(?:begin([\s\S]*?)end|([^;]+;))/);
-      if(ie){
-        const rst=ie.trim(),rb=(ie||ie||'').trim(),nb=(ie||ie||'').trim(),nm={};
-        nb.split(';').forEach(s=>{if(s.includes('<=')){const[l,r]=s.split('<=');nm[l.trim()]=r.trim()}});
-        rb.split(';').forEach(s=>{if(s.includes('<=')){const[l,r]=s.split('<='),rg=l.trim(),ex=nm[rg]||rg;c.gate('DFF',[c.expr(r.includes('0')?`(~${rst})&(${ex})`:`(${rst})|(${ex})`)],rg)}});
-      }else b.split(';').forEach(s=>{if(s.includes('<=')){const[l,r]=s.split('<=');c.gate('DFF',[c.expr(r)],l.trim())}});
-      return''
-    });
-    na.split(';').forEach(r=>{
-      const s=r.replace(/\s+/g,' ').trim();if(!s||s.startsWith('module ')||s==='endmodule')return;
-      if(s.startsWith('input '))s.replace(/^input\s+(?:wire\s+|reg\s+)?/,'').split(',').forEach(x=>{if(x.trim()&&!clks.has(x.trim()))c.pi(x.trim())});
-      else if(s.startsWith('output '))s.replace(/^output\s+(?:wire\s+|reg\s+)?/,'').split(',').forEach(x=>{if(x.trim())c.po(x.trim())});
-      else if(s.startsWith('assign ')){const[l,rh]=s.slice(7).split('='),w=c.expr(rh);if(w!==l.trim())c.gate('BUF',[w],l.trim())}
-      else{const gm=s.match(/^(and|or|not|nand|nor|xor|xnor|buf)\s*(?:\w+)?\s*\((.+)\)$/i);if(gm){const p=gm.split(',').map(x=>x.trim());c.gate(gm,p.slice(1),p)}}
-    });
-    c.comp();return c;
-  }
+ constructor(){this.pis=new Array();this.pos=new Array();this.g={};this.w=new Set();this.dff=new Array();this.ord=new Array();this.aid=0}
+ pi(x){if(!this.pis.includes(x)){this.pis.push(x);this.w.add(x)}}
+ po(x){if(!this.pos.includes(x)){this.pos.push(x);this.w.add(x)}}
+ gate(t,ins,o){if(this.g[o])return o;const n={t:t.toUpperCase(),ins:Array.from(ins),o};this.g[o]=n;this.w.add(o);ins.forEach(i=>this.w.add(i));if(n.t==='DFF')this.dff.push(n);return o}
+ aux(){return'_n'+(++this.aid)}
+ expr(s){
+  s=s.trim();while(s.startsWith('(')&&s.endsWith(')')){let d=0,ok=true;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;if(!d&&i<s.length-1){ok=false;break}}if(ok)s=s.slice(1,-1).trim();else break}
+  for(const pair of[['|','OR'],['^','XOR'],['&','AND']]){let d=0,p=new Array(),l=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;else if(!d&&s[i]===pair[0]){p.push(s.slice(l,i));l=i+1}}if(p.length){p.push(s.slice(l));return this.gate(pair[1],p.map(x=>this.expr(x)),this.aux())}}
+  if(s.startsWith('~')||s.startsWith('!'))return this.gate('NOT',[this.expr(s.slice(1))],this.aux());
+  if(s==="1'b0"||s==='0')return this.gate('C0',new Array(),this.aux());if(s==="1'b1"||s==='1')return this.gate('C1',new Array(),this.aux());return s;
+ }
+ comp(){
+  for(const x of this.w)if(!this.pis.includes(x)&&!this.g[x])this.pi(x);
+  const cb=Object.values(this.g).filter(x=>x.t!=='DFF'),deg={},adj={};
+  cb.forEach(x=>{deg[x.o]=0;x.ins.forEach(i=>{if(this.g[i]&&this.g[i].t!=='DFF'){deg[x.o]++;(adj[i]=adj[i]||new Array()).push(x.o)}})});
+  const q=Object.keys(deg).filter(k=>!deg[k]);while(q.length){const c=q.shift();this.ord.push(this.g[c]);(adj[c]||new Array()).forEach(n=>{if(!--deg[n])q.push(n)})}
+  if(this.ord.length!==cb.length)throw new Error('Loop');
+ }
+ coi(ts){const v=new Set(ts),q=Array.from(ts);while(q.length){const x=q.shift(),g=this.g[x];if(g)g.ins.forEach(i=>{if(!v.has(i)){v.add(i);q.push(i)}})}return v}
+ crit(){const d={};this.w.forEach(x=>d[x]=0);this.ord.forEach(g=>{let m=0;g.ins.forEach(i=>{if(d[i]>m)m=d[i]});d[g.o]=m+1});return Math.max(0,...Object.values(d))}
+ static parse(code){
+  const c=new Ckt(),clks=new Set(['clk','clock','CLK','CLOCK']);
+  if(code.includes('INPUT(')){code.split('\n').forEach(r=>{const l=r.split('#')[0].trim();if(!l)return;if(l.toUpperCase().startsWith('INPUT('))c.pi(l.slice(6,-1).trim());else if(l.toUpperCase().startsWith('OUTPUT('))c.po(l.slice(7,-1).trim());else if(l.includes('=')){const sp=l.split('='),p=sp[1].indexOf('(');c.gate(sp[1].slice(0,p).trim(),sp[1].slice(p+1,sp[1].lastIndexOf(')')).split(',').map(x=>x.trim()),sp[0].trim())}});c.comp();return c}
+  const cl=code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*/g,'');
+  const mm=cl.match(/module\s+\w+\s*\(([\s\S]*?)\)\s*;/);if(mm)mm[1].split(',').forEach(p=>{const k=p.trim().split(/\s+/),n=k[k.length-1];if(p.includes('input')&&!clks.has(n))c.pi(n);else if(p.includes('output'))c.po(n)});
+  const na=cl.replace(/always\s*@\s*\(\s*posedge\s+(\w+)\s*\)\s*(?:begin([\s\S]*?)end|([^;]+;))/g,(_,ck,b1,b2)=>{
+   clks.add(ck);const b=(b1||b2||'').trim(),ie=b.match(/if\s*\(\s*(~?\w+)\s*\)\s*(?:begin([\s\S]*?)end|([^;]+;))\s*else\s*(?:begin([\s\S]*?)end|([^;]+;))/);
+   if(ie){const rst=ie[1].trim(),rb=(ie[2]||ie[3]||'').trim(),nb=(ie[4]||ie[5]||'').trim(),nm={};nb.split(';').forEach(s=>{if(s.includes('<=')){const sp=s.split('<=');nm[sp[0].trim()]=sp[1].trim()}});
+    rb.split(';').forEach(s=>{if(s.includes('<=')){const sp=s.split('<='),rg=sp[0].trim(),ex=nm[rg]||rg;c.gate('DFF',[c.expr(sp[1].includes('0')?`(~${rst})&(${ex})`:`(${rst})|(${ex})`)],rg)}})}
+   else b.split(';').forEach(s=>{if(s.includes('<=')){const sp=s.split('<=');c.gate('DFF',[c.expr(sp[1])],sp[0].trim())}});return''});
+  na.split(';').forEach(r=>{const s=r.replace(/\s+/g,' ').trim();if(!s||s.startsWith('module ')||s==='endmodule')return;
+   if(s.startsWith('input '))s.replace(/^input\s+(?:wire\s+|reg\s+)?/,'').split(',').forEach(x=>{if(x.trim()&&!clks.has(x.trim()))c.pi(x.trim())});
+   else if(s.startsWith('output '))s.replace(/^output\s+(?:wire\s+|reg\s+)?/,'').split(',').forEach(x=>{if(x.trim())c.po(x.trim())});
+   else if(s.startsWith('assign ')){const sp=s.slice(7).split('='),w=c.expr(sp[1]);if(w!==sp[0].trim())c.gate('BUF',[w],sp[0].trim())}});
+  c.comp();return c;
+ }
 }
 
-const sim=(c,seq)=>{
-  let st={};c.dff.forEach(d=>st[d.o]=0);
-  return seq.map(sp=>{
-    const w={};c.pis.forEach(p=>w[p]=(sp[p]||0)&1);c.dff.forEach(d=>w[d.o]=st[d.o]);
-    c.ord.forEach(g=>{const i=g.ins.map(x=>w[x]||0);w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i:g.t==='NOT'?1-i:g.t==='AND'?+i.every(x=>x===1):g.t==='NAND'?+!i.every(x=>x===1):g.t==='OR'?+i.some(x=>x===1):g.t==='NOR'?+!i.some(x=>x===1):g.t==='XOR'?i.reduce((a,b)=>a^b,0):1-i.reduce((a,b)=>a^b,0)});
-    const nx={};c.dff.forEach(d=>nx[d.o]=w[d.ins]||0);st=nx;return w;
-  });
-};
+const sim=(c,seq)=>{let st={};c.dff.forEach(d=>st[d.o]=0);return seq.map(sp=>{const w={};c.pis.forEach(p=>w[p]=(sp[p]||0)&1);c.dff.forEach(d=>w[d.o]=st[d.o]);
+ c.ord.forEach(g=>{const i=g.ins.map(x=>w[x]||0);w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i[0]:g.t==='NOT'?1-i[0]:g.t==='AND'?+i.every(x=>x===1):g.t==='NAND'?+!i.every(x=>x===1):g.t==='OR'?+i.some(x=>x===1):g.t==='NOR'?+!i.some(x=>x===1):g.t==='XOR'?i.reduce((a,b)=>a^b,0):1-i.reduce((a,b)=>a^b,0)});
+ const nx={};c.dff.forEach(d=>nx[d.o]=w[d.ins[0]]||0);st=nx;return w})};
 
-const unroll=(c,act,sat,cyc)=>{
-  const tv=,enc=(g,iv)=>{
-    if(g.t==='C0'){const v=sat.v();sat.add([-v]);return v}if(g.t==='C1'){const v=sat.v();sat.add([v]);return v}
-    if(g.t==='BUF')return iv;if(g.t==='NOT'){const o=sat.v();sat.not(iv,o);return o}
-    let a=iv,b={AND:'AND',NAND:'AND',OR:'OR',NOR:'OR',XOR:'XOR',XNOR:'XOR'}[g.t];
-    for(let i=1;i<iv.length;i++){const t=sat.v();b==='AND'?sat.and(a,iv[i],t):b==='OR'?sat.or(a,iv[i],t):sat.xor(a,iv[i],t);a=t}
-    if(g.t==='NAND'||g.t==='NOR'||g.t==='XNOR'){const n=sat.v();sat.not(a,n);return n}return a;
-  };
-  for(let t=0;t<cyc;t++){
-    const w={};c.pis.forEach(p=>{if(act.has(p))w[p]=sat.v()});
-    c.dff.forEach(d=>{if(act.has(d.o)){if(!t){const q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins]}});
-    c.ord.forEach(g=>{if(act.has(g.o))w[g.o]=enc(g,g.ins.map(i=>w[i]))});tv.push(w);
-  }return tv;
-};
+const unroll=(c,act,sat,cyc)=>{const tv=new Array(),enc=(g,iv)=>{if(g.t==='C0'){const v=sat.v();sat.add([-v]);return v}if(g.t==='C1'){const v=sat.v();sat.add([v]);return v}if(g.t==='BUF')return iv[0];if(g.t==='NOT'){const o=sat.v();sat.not(iv[0],o);return o}
+ let a=iv[0],b={AND:'AND',NAND:'AND',OR:'OR',NOR:'OR',XOR:'XOR',XNOR:'XOR'}[g.t];for(let i=1;i<iv.length;i++){const t=sat.v();b==='AND'?sat.and(a,iv[i],t):b==='OR'?sat.or(a,iv[i],t):sat.xor(a,iv[i],t);a=t}
+ if(g.t==='NAND'||g.t==='NOR'||g.t==='XNOR'){const n=sat.v();sat.not(a,n);return n}return a};
+ for(let t=0;t<cyc;t++){const w={};c.pis.forEach(p=>{if(act.has(p))w[p]=sat.v()});c.dff.forEach(d=>{if(act.has(d.o)){if(!t){const q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins[0]]}});c.ord.forEach(g=>{if(act.has(g.o))w[g.o]=enc(g,g.ins.map(i=>w[i]))});tv.push(w)}return tv};
 
 let patched='';
 function runAudit(){
-  const t0=performance.now(),code=document.getElementById('ed').value,tw=document.getElementById('tWire').value.trim(),mc=+document.getElementById('bCyc').value||15,sd=+document.getElementById('sDep').value||2000;
+ const t0=performance.now(),code=$('ed').value,tw=$('tw').value.trim(),mc=+$('bc').value||15,sd=+$('sd').value||2000;
+ let c;try{c=Ckt.parse(code)}catch(e){alert('خطأ: '+e.message);return}
+ const rSeq=Array.from({length:sd},()=>{const s={};c.pis.forEach(p=>s[p]=p==='rst'?0:+(Math.random()>.5));return s});
+ const rTr=sim(c,rSeq),coiP=c.coi(c.pos),shd=Array.from(c.w).filter(x=>!coiP.has(x)&&!x.startsWith('_n')),sus=new Array();
+ Array.from(c.w).forEach(w=>{if(c.pis.includes(w)||w.startsWith('_n'))return;const p1=rTr.reduce((a,s)=>a+(s[w]||0),0)/sd,act=Math.min(p1,1-p1),isS=shd.includes(w);if(isS||act<=0.02)sus.push({w,tp:isS?'سلك شبحي (Shadow)':'شرط نادر (Rare)',act:(act*100).toFixed(2)+'%',rk:isS?96:Math.round((1-act/0.02)*85+10)})});
+ let cex=null,bc=-1,hCoi=c.w.has(tw)?c.coi([tw]):new Set();
+ if(c.w.has(tw))for(let k=1;k<=mc;k++){const s=new Sat(),tv=unroll(c,hCoi,s,k);s.add([tv[k-1][tw]]);const r=s.solve(1800);if(r.st==='SAT'){cex=sim(c,Array.from({length:k},(_,i)=>{const st={};c.pis.forEach(p=>st[p]=tv[i][p]&&r.m[tv[i][p]]?1:0);return st}));bc=k;break}}
