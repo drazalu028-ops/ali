@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anyms-thana-eda-v3.1';
+const CACHE_NAME = 'anyms-thana-eda-v3.2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const ASSETS = [
   './manifest.json',
   './thana-audit-engine.js',
   './thana-benchmarks.js',
-  './thana-pro-report.js'
+  './thana-pro-report.js',
+  './thana-vector-expander.js'
 ];
 
 self.addEventListener('install', (e) => {
