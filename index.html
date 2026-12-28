@@ -2,148 +2,46 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anyms EDA Studio Pro</title>
+<title>Anyms-THANA EDA Enterprise v2.0</title><link rel="manifest" href="./manifest.json">
 <style>
-:root{--bg:#0b0f19;--c:#131b2e;--c2:#1a243d;--b:#263454;--t:#e2e8f0;--m:#94a3b8;--a:#38bdf8;--ok:#10b981;--no:#f43f5e;--w:#f59e0b}
+:root{--bg:#0b0f19;--c:#131b2e;--c2:#1a243d;--b:#263454;--t:#e2e8f0;--m:#94a3b8;--a:#38bdf8;--ok:#10b981;--no:#f43f5e;--w:#f59e0b;--p:#a855f7}
 *{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:var(--bg);color:var(--t);padding:10px}
-.wrap{max-width:900px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.wrap{max-width:940px;margin:auto;display:flex;flex-direction:column;gap:10px}
 .card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:1.1rem;color:var(--a)}button{background:var(--c2);color:var(--t);border:1px solid var(--b);padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer}
-.bp{background:#0284c7;border:none;color:#fff}.bw{border-color:var(--w);color:var(--w)}.bs{border-color:var(--ok);color:var(--ok)}
+h1{margin:0;font-size:1.1rem;color:var(--a)}.tag{background:rgba(168,85,247,.2);color:#d8b4fe;padding:2px 7px;border-radius:6px;font-size:.7rem}
+button{background:var(--c2);color:var(--t);border:1px solid var(--b);padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer;font-size:.8rem}
+.bp{background:linear-gradient(135deg,#0284c7,#6366f1);border:none;color:#fff}.bw{border-color:var(--w);color:var(--w)}.bs{border-color:var(--ok);color:var(--ok)}
 textarea{width:100%;height:175px;background:#070a12;color:#7dd3fc;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:.78rem;direction:ltr}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px;direction:ltr}
 .ban{padding:10px;border-radius:8px;font-weight:700;text-align:center;margin-bottom:8px;border:1px solid var(--b);direction:ltr}
 .s-ok{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}.s-no{background:rgba(244,63,94,.18);border-color:var(--no);color:#fda4af}
-.mets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.mb{background:var(--c2);border:1px solid var(--b);border-radius:8px;padding:6px}.mv{font-weight:800;font-size:1rem}.ml{font-size:.7rem;color:var(--m)}
+.mets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.mb{background:var(--c2);border:1px solid var(--b);border-radius:8px;padding:6px}.mv{font-weight:800;font-size:.95rem}.ml{font-size:.68rem;color:var(--m)}
 .tabs{display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--b);padding-bottom:6px;margin-bottom:8px}
 .tab.act{border-color:var(--a);color:var(--a)}.pane{display:none}.pane.act{display:block}
 .scr{overflow-x:auto;background:#070a12;border:1px solid var(--b);border-radius:8px;padding:6px;direction:ltr}
-table{width:100%;border-collapse:collapse;font-size:.78rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}
-</style>
-<script>
-window.onerror = function(msg, url, line) {
-  alert("Engine Error: " + msg + " (Line " + line + ")");
-};
-</script>
-</head><body><div class="wrap">
-<div class="card row"><div><h1>⚡ Anyms EDA Studio Pro</h1><small style="color:var(--m)">Formal SAT & Trojan Patcher</small></div>
-<div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="loadPre('t7')">🧪 تروجان 7</button><button onclick="loadPre('d16')">💣 ثغرة نادرة</button></div></div>
+table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a)}
+@media(max-width:560px){.mets{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<div class="card row"><div><h1>⚡ Anyms-THANA EDA <span class="tag">Enterprise v2.0</span></h1><small style="color:var(--m)">Quantum-Inspired Formal SAT, ATPG & Shielded Auto-Patcher</small></div>
+<div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="expJson()">📜 شهادة JSON</button><button onclick="loadPre('t7')">🧪 تروجان FSM</button><button onclick="loadPre('alu')">🔢 جامع عكوس 4-Bit</button></div></div>
 <div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">1. محرر الدائرة (.v / .bench)</b>
 <div><input type="file" id="fi" hidden onchange="upF(event)"><button onclick="document.getElementById('fi').click()">📂 رفع</button></div></div>
 <textarea id="ed" spellcheck="false"></textarea>
-<div class="grid"><div><small>سلك الخطر</small><input id="tw" value="alarm_out"></div><div><small>دورات BMC</small><input type="number" id="bc" value="15"></div>
+<div class="grid"><div><small>سلك الخطر</small><input id="tw" value="alarm_out"></div><div><small>دورات BMC</small><input type="number" id="bc" value="16"></div>
 <div><small>المحاكاة</small><select id="sd"><option value="2000">2,000</option><option value="8000">8,000</option></select></div></div>
-<div class="row"><button class="bp" style="flex:1" onclick="runAudit()">🚀 تحقق وترقيع آلي</button><button class="bw" style="flex:1" onclick="qSim()">🔄 اختبار FSM</button></div></div>
-<div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">2. التقرير الرسمي</b><small id="tm" style="color:var(--m)">جاهز</small></div>
-<div id="ban" class="ban s-ok">في انتظار تحميل المحرك...</div>
+<div class="row"><button class="bp" style="flex:1" onclick="runAudit()">🚀 تدقيق رسمي وعزل THANA</button><button class="bw" style="flex:1" onclick="qSim()">🔄 محاكاة FSM</button></div></div>
+<div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">2. تقرير التدقيق الصارم (Strict Audit)</b><small id="tm" style="color:var(--m)">جاهز</small></div>
+<div id="ban" class="ban s-ok">جاهز للفحص...</div>
 <div class="mets"><div class="mb"><div class="mv" id="mg">0</div><div class="ml">البوابات/DFF</div></div><div class="mb"><div class="mv" id="mc">0</div><div class="ml">المسار الحرج</div></div>
-<div class="mb"><div class="mv" id="mt">0</div><div class="ml">أسلاك مشبوهة</div></div><div class="mb"><div class="mv">100%</div><div class="ml">الحفاظ الوظيفي</div></div></div></div>
-<div class="card"><div class="tabs"><button class="tab act" onclick="sw('pw',this)">📈 الموجات</button><button class="tab" onclick="sw('pn',this)">🔌 مخطط SVG</button>
-<button class="tab" onclick="sw('pt',this)">🕵️ الثغرات</button><button class="tab" onclick="sw('pp',this)">🛡️ المُرقّع</button></div>
+<div class="mb"><div class="mv" id="mt">0</div><div class="ml">أسلاك مشبوهة</div></div><div class="mb"><div class="mv" id="mf">0%</div><div class="ml">تغطية ATPG</div></div><div class="mb"><div class="mv" id="mr">0%</div><div class="ml">تقليص المخاطر</div></div></div></div>
+<div class="card"><div class="tabs"><button class="tab act" onclick="sw('pw',this)">📈 الموجات</button><button class="tab" onclick="sw('pn',this)">🔌 طوبولوجيا SVG</button>
+<button class="tab" onclick="sw('pt',this)">🧠 ذكاء التهديدات</button><button class="tab" onclick="sw('pa',this)">⚖️ المقارنة الثلاثية</button><button class="tab" onclick="sw('pp',this)">🛡️ العزل المُرقّع</button></div>
 <div id="pw" class="pane act"><div class="scr"><canvas id="wc" height="200"></canvas></div></div>
 <div id="pn" class="pane"><div class="scr" id="sb"></div></div>
-<div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Type</th><th>Activity</th><th>Risk</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ</button><button onclick="apP()">⬆️ اعتماد وفحص</button></div><textarea id="pe"></textarea></div></div>
-</div><script src="./app.js?v=5"></script></body></html>
-function $(id) { return document.getElementById(id); }
-
-function saveOff() {
-  var blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'EDA_Pro.html';
-  a.click();
-}
-
-function sw(id, b) {
-  document.querySelectorAll('.pane,.tab').forEach(function(x) { x.classList.remove('act'); });
-  $(id).classList.add('act');
-  b.classList.add('act');
-}
-
-function upF(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(v) { $('ed').value = v.target.result; };
-  r.readAsText(f);
-}
-
-var PRES = {
-  t7: "module secure_fsm_trojan(\n input clk, input rst, input trigger_in, input data_in,\n output reg alarm_out, output wire valid_out\n);\n reg c0, c1, c2;\n wire n0, n1, n2, trojan_hit, shadow_dead;\n assign valid_out = data_in ^ c0;\n assign n0 = trigger_in & ~c0;\n assign n1 = trigger_in & (c0 ^ c1);\n assign n2 = trigger_in & (c2 ^ (c0 & c1));\n always @(posedge clk) begin\n  if (rst) begin c0 <= 1'b0; c1 <= 1'b0; c2 <= 1'b0; alarm_out <= 1'b0; end\n  else begin c0 <= n0; c1 <= n1; c2 <= n2; alarm_out <= trojan_hit; end\n end\n assign trojan_hit = c2 & c1 & ~c0;\n assign shadow_dead = data_in & ~data_in;\nendmodule",
-  d16: "module subtle_trojan_alu(\n input clk, input rst, input a, input b, input k0, input k1, input k2, input k3,\n output wire y_out, output reg alarm_out\n);\n wire rare_cond, shadow_leak, p1, p2;\n assign p1 = a ^ b;\n assign y_out = p1 & ~rst;\n assign p2 = k0 & k1 & k2 & k3 & a & ~b;\n assign rare_cond = p2 & p1;\n assign shadow_leak = (k0 ^ k3) & (k1 & k2);\n always @(posedge clk) begin\n  if (rst) alarm_out <= 1'b0; else alarm_out <= rare_cond;\n end\nendmodule"
-};
-
-function loadPre(k) {
-  $('ed').value = PRES[k];
-  $('tw').value = 'alarm_out';
-  runAudit();
-}
-
-function Sat() {
-  this.n = 0;
-  this.cl = new Array();
-}
-Sat.prototype.v = function() { return ++this.n; };
-Sat.prototype.add = function(l) {
-  var s = new Set(l);
-  var arr = Array.from(s);
-  for (var i = 0; i < arr.length; i++) if (s.has(-arr[i])) return;
-  this.cl.push(arr);
-};
-Sat.prototype.and = function(a, b, o) { this.add([-a, -b, o]); this.add([a, -o]); this.add([b, -o]); };
-Sat.prototype.or = function(a, b, o) { this.add([a, b, -o]); this.add([-a, o]); this.add([-b, o]); };
-Sat.prototype.not = function(a, o) { this.add([-a, -o]); this.add([a, o]); };
-Sat.prototype.xor = function(a, b, o) { this.add([-a, -b, -o]); this.add([a, b, -o]); this.add([a, -b, o]); this.add([-a, b, o]); };
-Sat.prototype.solve = function(ms) {
-  ms = ms || 2000;
-  for (var k = 0; k < this.cl.length; k++) if (this.cl[k].length === 0) return { st: 'UNSAT' };
-  var t0 = performance.now(), N = this.n, C = this.cl;
-  function up(a) {
-    var cur = new Int8Array(a), ch = true;
-    while (ch) {
-      if (performance.now() - t0 > ms) return { st: 'TO' };
-      ch = false;
-      for (var i = 0; i < C.length; i++) {
-        var c = C[i], u = 0, cnt = 0, ok = false;
-        for (var j = 0; j < c.length; j++) {
-          var l = c[j], v = cur[Math.abs(l)];
-          if (v !== 0) { if ((l > 0 && v === 1) || (l < 0 && v === -1)) { ok = true; break; } }
-          else { u = l; cnt++; if (cnt > 1) break; }
-        }
-        if (ok) continue;
-        if (cnt === 0) return { st: 'UNSAT' };
-        if (cnt === 1) { cur[Math.abs(u)] = u > 0 ? 1 : -1; ch = true; }
-      }
-    }
-    return { st: 'OK', cur: cur };
-  }
-  function dp(a) {
-    if (performance.now() - t0 > ms) return { st: 'TO' };
-    var r = up(a);
-    if (r.st !== 'OK') return { st: r.st };
-    var bv = 0;
-    for (var v = 1; v <= N; v++) if (r.cur[v] === 0) { bv = v; break; }
-    if (bv === 0) {
-      var m = {};
-      for (var v2 = 1; v2 <= N; v2++) m[v2] = (r.cur[v2] === 1);
-      return { st: 'SAT', m: m };
-    }
-    var vals = [1, -1];
-    for (var vi = 0; vi < 2; vi++) {
-      var nx = new Int8Array(r.cur);
-      nx[bv] = vals[vi];
-      var d = dp(nx);
-      if (d.st === 'SAT' || d.st === 'TO') return d;
-    }
-    return { st: 'UNSAT' };
-  }
-  return dp(new Int8Array(N + 1));
-};
-<script src="./sat.js?v=6"></script>
-<script src="./app.js?v=6"></script>
-<script src="./ui.js?v=6"></script>
-</body></html>
+<div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Neuro-Threat %</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="pa" class="pane"><table><thead><tr><th>Architecture Arm</th><th>Hazard Active</th><th>Shadow Wires</th><th>Risk Score</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
+<div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ الكود</button><button onclick="apP()">⬆️ اعتماد وإعادة التدقيق</button></div><textarea id="pe"></textarea></div></div>
+</div><script src="./sat.js?v=8"></script><script src="./app.js?v=8"></script><script src="./ui.js?v=8"></script></body></html>
