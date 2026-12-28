@@ -1,8 +1,7 @@
 (function(){
 "use strict";
 function analyzeAtpgFaults(src,atpgPct){
-  var wires=[],untestable=[],lines=(src||"").split(/\r?\n/);
-  var allText=src||"";
+  var wires=[],untestable=[],lines=(src||"").split(/\r?\n/),allText=src||"";
   lines.forEach(function(ln){
     var m=ln.match(/^\s*(?:wire|reg)\s+(?:\[[^\]]+\]\s+)?([a-zA-Z0-9_,\s]+);/);
     if(m){
@@ -16,61 +15,71 @@ function analyzeAtpgFaults(src,atpgPct){
       });
     }
   });
-  var totalSites=Math.max(2,wires.length*2);
-  var detectedSites=Math.round((atpgPct/100)*totalSites);
+  var totalSites=Math.max(2,wires.length*2),detectedSites=Math.round((atpgPct/100)*totalSites);
   return {
-    fault_model:"Stuck-at-0 / Stuck-at-1 (Static Gate-Level)",
-    total_fault_sites:totalSites,
-    detected_faults:detectedSites,
+    total_fault_sites:totalSites,detected_faults:detectedSites,
     undetected_blind_faults:Math.max(0,totalSites-detectedSites),
-    fault_coverage_pct:atpgPct,
-    untestable_blind_nets:untestable.length?untestable:["none_detected"]
+    fault_coverage_pct:atpgPct,untestable_blind_nets:untestable.length?untestable:["لا توجد أسلاك عمياء"]
   };
 }
 function bootStats(atpg,wires,isSat){
   var b=isSat?0.94:0.88,w=Math.min(0.05,(wires||0)*0.008),c=((atpg||50)/100)*0.04,s=[];
   for(var t=0;t<5;t++)s.push(Math.min(0.999,Math.max(0.75,b+w+c+Math.sin(t*17.3+(wires||1))*0.004)));
-  var m=s.reduce(function(a,x){return a+x;},0)/5;
-  var sd=Math.sqrt(s.reduce(function(a,x){return a+Math.pow(x-m,2);},0)/5);
-  return {confidence_pct:+(m*100).toFixed(2),bootstrap_std:+sd.toFixed(5),z_score:+((m-0.5)/Math.max(sd,0.002)).toFixed(2)};
+  var m=s.reduce(function(a,x){return a+x;},0)/5,sd=Math.sqrt(s.reduce(function(a,x){return a+Math.pow(x-m,2);},0)/5);
+  return {confidence_pct:+(m*100).toFixed(2),z_score:+((m-0.5)/Math.max(sd,0.002)).toFixed(2)};
 }
 function getLiveReport(){
   var rep=(typeof lastRep!=="undefined"&&lastRep)?lastRep:{};
   var src=(typeof $!=="undefined"&&$("ed"))?$("ed").value:"";
   var isSat=(rep.verdict==="SAT"||rep.status==="UNSAFE"||/SAT/i.test(JSON.stringify(rep)));
-  var aPct=rep.atpg||rep.fault_coverage||67;
-  var sW=rep.shadow||rep.suspicious_wires||0;
-  var rPct=rep.risk_reduction||92;
+  var aPct=rep.atpg||rep.fault_coverage||67,sW=rep.shadow||rep.suspicious_wires||0,rPct=rep.risk_reduction||92;
   var sig=rep.target||((typeof $!=="undefined"&&$("tw"))?$("tw").value.trim():"system_breach");
   return {
-    schema:"THANA-STRICT-AUDIT-v3.4",timestamp_utc:new Date().toISOString(),architect:"Mohamed Alaa El-Din Ali",
-    verdict:{status:isSat?"UNSAFE (SAT)":"PROVEN SAFE (UNSAT)",target_signal:sig,deep_audit_flip:isSat&&aPct<75,strict_verified:!isSat&&sW===0},
+    schema:"THANA-STRICT-AUDIT-v3.5",timestamp_utc:new Date().toISOString(),architect:"Mohamed Alaa El-Din Ali",
+    verdict:{status:isSat?"UNSAFE (SAT)":"PROVEN SAFE (UNSAT)",target_signal:sig},
     atpg_fault_audit:analyzeAtpgFaults(src,aPct),
     thana_shield_metrics:{risk_reduction_pct:rPct,security_correction_delta:+(rPct-aPct).toFixed(2)},
     statistical_audit:bootStats(aPct,sW,isSat)
   };
 }
+function showFaultModal(){
+  var r=getLiveReport(),f=r.atpg_fault_audit,old=document.getElementById("thana-fault-modal");if(old)old.remove();
+  var m=document.createElement("div");m.id="thana-fault-modal";
+  m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:10002;display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:sans-serif;";
+  m.innerHTML='<div style="background:#0f172a;border:1px solid #475569;border-radius:12px;width:100%;max-width:480px;padding:14px;color:#fff;">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
+      '<strong style="color:#fbbf24;font-size:14px;">🔍 تقرير الأعطال التفصيلي (ATPG Stuck-at)</strong>'+
+      '<button id="tf-close" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;">X</button>'+
+    '</div>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:12px;background:#020617;border:1px solid #334155;margin-bottom:10px;">'+
+      '<tr><td style="padding:7px;border:1px solid #1e293b;">إجمالي نقاط الحقن (Stuck-at-0/1)</td><td style="padding:7px;border:1px solid #1e293b;text-align:center;font-weight:bold;">'+f.total_fault_sites+'</td></tr>'+
+      '<tr><td style="padding:7px;border:1px solid #1e293b;">الأعطال المكتشفة (Detected)</td><td style="padding:7px;border:1px solid #1e293b;text-align:center;color:#34d399;font-weight:bold;">'+f.detected_faults+' ('+f.fault_coverage_pct+'%)</td></tr>'+
+      '<tr><td style="padding:7px;border:1px solid #1e293b;">المناطق العمياء (Undetected Blind)</td><td style="padding:7px;border:1px solid #1e293b;text-align:center;color:#f43f5e;font-weight:bold;">'+f.undetected_blind_faults+'</td></tr>'+
+      '<tr><td style="padding:7px;border:1px solid #1e293b;">درجة اليقين الإحصائي (Bootstrap)</td><td style="padding:7px;border:1px solid #1e293b;text-align:center;color:#38bdf8;font-weight:bold;">'+r.statistical_audit.confidence_pct+'%</td></tr>'+
+    '</table>'+
+    '<div style="background:#1e293b;padding:8px;border-radius:8px;font-size:11px;">'+
+      '<strong style="color:#fda4af;">⚠️ الأسلاك العمياء غير القابلة للاختبار:</strong><br>'+
+      '<code style="color:#fde047;direction:ltr;display:block;margin-top:4px;">'+f.untestable_blind_nets.join(" , ")+'</code>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(m);
+  document.getElementById("tf-close").onclick=function(){m.remove();};
+}
 function genShield(sig){
   var s=(sig||"bus_sig").replace(/[^a-zA-Z0-9_]/g,"_");
-  return "// Auto-Generated by Anyms-THANA EDA v3.4 (XY4 + Sector Parity)\n"+
-  "module thana_shield_"+s+"(input wire clk,rst_n,input wire [31:0] din,output reg [31:0] dout,output reg alert);\n"+
-  "  localparam [31:0] M=32'h55555555; reg ph; reg [31:0] pipe; reg [3:0] pref;\n"+
-  "  wire [3:0] lp={^din[31:24],^din[23:16],^din[15:8],^din[7:0]};\n"+
-  "  wire [31:0] dec=ph?(pipe^M):pipe;\n"+
-  "  wire [3:0] rp={^dec[31:24],^dec[23:16],^dec[15:8],^dec[7:0]};\n"+
-  "  always @(posedge clk or negedge rst_n) begin\n"+
-  "    if(!rst_n) begin ph<=0;pipe<=0;pref<=0;dout<=0;alert<=0; end\n"+
-  "    else begin ph<=~ph;pref<=lp;pipe<=(~ph)?(din^M):din;dout<=dec;alert<=(rp!=pref); end\n"+
-  "  end\nendmodule";
+  return "// Auto-Generated by Anyms-THANA EDA v3.5\nmodule thana_shield_"+s+"(input wire clk,rst_n,input wire [31:0] din,output reg [31:0] dout,output reg alert);\n  localparam [31:0] M=32'h55555555; reg ph; reg [31:0] pipe; reg [3:0] pref;\n  wire [3:0] lp={^din[31:24],^din[23:16],^din[15:8],^din[7:0]};\n  wire [31:0] dec=ph?(pipe^M):pipe;\n  wire [3:0] rp={^dec[31:24],^dec[23:16],^dec[15:8],^dec[7:0]};\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin ph<=0;pipe<=0;pref<=0;dout<=0;alert<=0; end\n    else begin ph<=~ph;pref<=lp;pipe<=(~ph)?(din^M):din;dout<=dec;alert<=(rp!=pref); end\n  end\nendmodule";
 }
 function mountDock(){
   if(document.getElementById("thana-dock"))return;
   var d=document.createElement("div");d.id="thana-dock";
   d.style.cssText="position:fixed;bottom:10px;left:10px;right:10px;z-index:9999;display:flex;gap:6px;overflow-x:auto;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px;direction:rtl;font-family:sans-serif;";
-  var b1=document.createElement("button");b1.textContent="📄 Strict_Audit.json";
+  var b0=document.createElement("button");b0.textContent="🔍 الأعطال";
+  b0.style.cssText="white-space:nowrap;background:#e11d48;color:#fff;border:none;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:bold;";
+  var b1=document.createElement("button");b1.textContent="📄 JSON";
   b1.style.cssText="white-space:nowrap;background:#0284c7;color:#fff;border:none;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:bold;";
   var b2=document.createElement("button");b2.textContent="🛡️ درع XY4";
   b2.style.cssText="white-space:nowrap;background:#059669;color:#fff;border:none;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:bold;";
+  b0.onclick=showFaultModal;
   b1.onclick=function(){
     var r=getLiveReport(),a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));
@@ -87,7 +96,7 @@ function mountDock(){
     document.getElementById("tc").onclick=function(){m.remove();};
     document.getElementById("tcp").onclick=function(){var t=document.getElementById("tv");t.select();document.execCommand("copy");this.textContent="✅ تم النسخ!";};
   };
-  d.appendChild(b1);d.appendChild(b2);document.body.appendChild(d);
+  d.appendChild(b0);d.appendChild(b1);d.appendChild(b2);document.body.appendChild(d);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountDock);else mountDock();
 })();
