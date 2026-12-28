@@ -46,6 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-al
 </div>
 <script>
 function $(id){return document.getElementById(id)}
+function fillRows(id,rows){var tb=$(id);tb.innerHTML='';rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)})}
 function Sat(){this.n=0;this.cl=new Array()}
 Sat.prototype.v=function(){return++this.n};
 Sat.prototype.add=function(l){var s=new Set(l),a=Array.from(s);for(var i=0;i<a.length;i++)if(s.has(-a[i]))return;this.cl.push(a)};
@@ -80,6 +81,3 @@ function saveOff(){var a=document.createElement('a');a.href=URL.createObjectURL(
 function sw(id,b){document.querySelectorAll('.pane,.tab').forEach(function(x){x.classList.remove('act')});$(id).classList.add('act');b.classList.add('act')}
 function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$('ed').value=v.target.result};r.readAsText(f)}
 function sim(c,seq,flt){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(flt&&flt.w===p)?flt.v:((sp[p]||0)&1)});c.dff.forEach(function(d){w[d.o]=(flt&&flt.w===d.o)?flt.v:st[d.o]});c.ord.forEach(function(g){if(flt&&flt.w===g.o){w[g.o]=flt.v;return}var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i[0]:g.t==='NOT'?1-i[0]:g.t==='AND'?+i.every(function(x){return x===1}):g.t==='NAND'?+!i.every(function(x){return x===1}):g.t==='OR'?+i.some(function(x){return x===1}):g.t==='NOR'?+!i.some(function(x){return x===1}):g.t==='XOR'?i.reduce(function(a,b){return a^b},0):1-i.reduce(function(a,b){return a^b},0)});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
-function unroll(c,act,sat,cyc){var tv=new Array();function enc(g,iv){if(g.t==='C0'){var v0=sat.v();sat.add([-v0]);return v0}if(g.t==='C1'){var v1=sat.v();sat.add([v1]);return v1}if(g.t==='BUF')return iv[0];if(g.t==='NOT'){var o=sat.v();sat.not(iv[0],o);return o}var a=iv[0],b={AND:'AND',NAND:'AND',OR:'OR',NOR:'OR',XOR:'XOR',XNOR:'XOR'}[g.t];for(var i=1;i<iv.length;i++){var t=sat.v();if(b==='AND')sat.and(a,iv[i],t);else if(b==='OR')sat.or(a,iv[i],t);else sat.xor(a,iv[i],t);a=t}if(g.t==='NAND'||g.t==='NOR'||g.t==='XNOR'){var n=sat.v();sat.not(a,n);return n}return a}for(var t=0;t<cyc;t++){var w={};c.pis.forEach(function(p){if(act.has(p))w[p]=sat.v()});c.dff.forEach(function(d){if(act.has(d.o)){if(t===0){var q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins[0]]}});c.ord.forEach(function(g){if(act.has(g.o))w[g.o]=enc(g,g.ins.map(function(i){return w[i]}))});tv.push(w)}return tv}
-
-var patched='',lastRep={};
