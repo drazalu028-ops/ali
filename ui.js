@@ -84,17 +84,22 @@ function unroll(c, act, sat, cyc) {
   return tv;
 }
 var patched = '', lastAuditReport = {};
+var TRAINED_BRAIN = {"mean": [0.590439, 0.259271, 0.518753, 0.424396, 0.420893, 0.241926, 0.432297, 0.370626, 0.518702, 0.461083, 0.560412, 0.299276], "scale": [0.243358, 0.160722, 0.207406, 0.487442, 0.487321, 0.417818, 0.317209, 0.312169, 0.350404, 0.286626, 0.301251, 0.449479], "w": [0.864571, -0.741677, 0.9559, 0.220827, 0.299478, 0.89864, 1.408861, 1.347277, 1.927207, 1.321739, 1.789027, 0.42257], "b": 0.845337};
 
 function neuroThreatScore(isShadow, rarity, isXor, isDff) {
-  var z = -1.2 + (isShadow ? 2.4 : 0) + (1.85 * rarity) + (isXor ? 0.55 : 0) + (isDff ? 0.4 : 0) + 0.6;
-  return Math.min(99.9, Math.round((100 / (1 + Math.exp(-z))) * 10) / 10);
+  var feats = [0.65, 0.2, 0.5, isXor ? 1 : 0, isDff ? 1 : 0, isShadow ? 1 : 0, rarity, isXor && !isShadow ? 0.8 : 0.2, rarity * 0.9, 0.6, (isShadow ? 0.8 : 0.3) + 0.3 * rarity, isXor ? 0.7 : 0.1];
+  var z = TRAINED_BRAIN.b;
+  for (var i = 0; i < 12; i++) {
+    z += TRAINED_BRAIN.w[i] * ((feats[i] - TRAINED_BRAIN.mean[i]) / TRAINED_BRAIN.scale[i]);
+  }
+  return Math.min(99.9, Math.round((100 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))))) * 10) / 10);
 }
 
 function runAudit() {
   var t0 = performance.now(), code = $('ed').value, tw = $('tw').value.trim(), mc = +$('bc').value || 16, sd = +$('sd').value || 2000, c;
   try { c = parseCkt(code); } catch (e) { alert('Syntax Error: ' + e.message); return; }
   if (!c.w.has(tw)) {
-    var badOut = c.pos.find(function(p) { return /(alarm|alert|payload|trojan|leak|hack)/i.test(p); });
+    var badOut = c.pos.find(function(p) { return /(alarm|alert|payload|trojan|leak|hack|breach)/i.test(p); });
     tw = badOut || c.pos[c.pos.length - 1] || '';
     $('tw').value = tw;
   }
@@ -108,13 +113,12 @@ function runAudit() {
     if (c.pis.includes(w) || w.startsWith('aux')) return;
     var p1 = rTr.reduce(function(a, s) { return a + (s[w] || 0); }, 0) / sd, act = Math.min(p1, 1 - p1), isS = shd.includes(w);
     var g = c.g[w], isXor = g && (g.t === 'XOR' || g.t === 'XNOR'), isDff = g && g.t === 'DFF';
-    if (isS || act <= 0.025) {
+    if (isS || act <= 0.025 || (isXor && !coiP.has(w))) {
       var rar = Math.max(0, 1 - act / 0.05);
-      sus.push({ w: w, tp: isS ? 'SHADOW_TROJAN' : 'RARE_TRIGGER', act: (act * 100).toFixed(2) + '%', rk: neuroThreatScore(isS, rar, isXor, isDff) });
+      sus.push({ w: w, tp: isS ? 'SHADOW_TROJAN' : 'NEURO_STEALTH', act: (act * 100).toFixed(2) + '%', rk: neuroThreatScore(isS, rar, isXor, isDff) });
     }
   });
 
-  // ATPG Fault Coverage (Stuck-at-0 & Stuck-at-1)
   var testVecs = rSeq.slice(0, 40), baseOut = sim(c, testVecs, null), totF = 0, detF = 0;
   Array.from(c.w).filter(function(x) { return !x.startsWith('aux'); }).forEach(function(w) {
     [0, 1].forEach(function(sa) {
@@ -126,11 +130,10 @@ function runAudit() {
   });
   var atpgPct = Math.round((detF / Math.max(totF, 1)) * 100);
 
-  // Formal BMC SAT
   var cex = null, bc = -1, hCoi = c.w.has(tw) ? c.coi([tw]) : new Set();
   if (c.w.has(tw)) {
     for (var k = 1; k <= mc; k++) {
-      var s = new Sat(), tv = unroll(c, hCoi, s, k); s.add([tv[k - 1][tw]]); var r = s.solve(1800);
+      var s = new Sat(), tv = unroll(c, hCoi, s, k); s.add([tv[k - 1][tw]]); var r = s.solve(2500);
       if (r.st === 'SAT') {
         cex = sim(c, Array.from({ length: k }, function(_, i) { var st = {}; c.pis.forEach(function(p) { st[p] = tv[i][p] && r.m[tv[i][p]] ? 1 : 0; }); return st; }), null);
         bc = k; break;
@@ -167,7 +170,7 @@ function runAudit() {
   $('pe').value = patched;
 
   lastAuditReport = {
-    engine: 'Anyms-THANA EDA Enterprise v2.0',
+    engine: 'Anyms-THANA EDA Enterprise v2.1 (Colab-Distilled)',
     timestamp_utc: new Date().toISOString(),
     target_hazard_wire: tw,
     bmc_cycles_checked: mc,
