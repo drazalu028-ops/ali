@@ -24,7 +24,7 @@ input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(-
 table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a)}
 @media(max-width:560px){.mets{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
-<div class="card row"><div><h1>⚡ Anyms-THANA EDA v2.3</h1><small style="color:var(--m)">All-in-One Standalone Engine</small></div>
+<div class="card row"><div><h1>⚡ Anyms-THANA EDA v2.4</h1><small style="color:var(--m)">Pure Canvas & Formal SAT Engine</small></div>
 <div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="expJson()">📜 JSON</button><button onclick="loadPre('t7')">🧪 تروجان</button><button onclick="loadPre('alu')">🔢 جامع 4-Bit</button></div></div>
 <div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">1. محرر الدائرة (.v / .bench)</b>
 <div class="row"><button class="bd" onclick="document.getElementById('ed').value='';document.getElementById('tw').value=''">🗑️ مسح</button><input type="file" id="fi" hidden onchange="upF(event)"><button onclick="document.getElementById('fi').click()">📂 رفع</button></div></div>
@@ -36,12 +36,12 @@ table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-al
 <div id="ban" class="ban s-ok">جاهز للفحص...</div>
 <div class="mets"><div class="mb"><div class="mv" id="mg">0</div><div class="ml">البوابات/DFF</div></div><div class="mb"><div class="mv" id="mc">0</div><div class="ml">المسار الحرج</div></div>
 <div class="mb"><div class="mv" id="mt">0</div><div class="ml">أسلاك مشبوهة</div></div><div class="mb"><div class="mv" id="mf">0%</div><div class="ml">تغطية ATPG</div></div><div class="mb"><div class="mv" id="mr">0%</div><div class="ml">تقليص المخاطر</div></div></div></div>
-<div class="card"><div class="tabs"><button class="tab act" onclick="sw('pw',this)">📈 الموجات</button><button class="tab" onclick="sw('pn',this)">🔌 طوبولوجيا SVG</button>
+<div class="card"><div class="tabs"><button class="tab act" onclick="sw('pw',this)">📈 الموجات</button><button class="tab" onclick="sw('pn',this)">🔌 طوبولوجيا الدائرة</button>
 <button class="tab" onclick="sw('pt',this)">🧠 ذكاء التهديدات</button><button class="tab" onclick="sw('pa',this)">⚖️ المقارنة الثلاثية</button><button class="tab" onclick="sw('pp',this)">🛡️ العزل المُرقّع</button></div>
 <div id="pw" class="pane act"><div class="scr"><canvas id="wc" height="200"></canvas></div></div>
-<div id="pn" class="pane"><div class="scr" id="sb"></div></div>
-<div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Neuro-Threat %</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div id="pa" class="pane"><table><thead><tr><th>Architecture Arm</th><th>Hazard Active</th><th>Shadow Wires</th><th>Risk Score</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
+<div id="pn" class="pane"><div class="scr"><canvas id="sc" height="210"></canvas></div></div>
+<div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Threat %</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="pa" class="pane"><table><thead><tr><th>Arm</th><th>Hazard</th><th>Shadow</th><th>Risk</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
 <div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ الكود</button><button onclick="apP()">⬆️ اعتماد وإعادة التدقيق</button></div><textarea id="pe"></textarea></div></div>
 </div>
 <script>
@@ -93,10 +93,9 @@ $('mg').innerText=Object.keys(c.g).filter(function(k){return!k.startsWith('aux')
 var b=$('ban');if(bc!==-1){b.className='ban s-no';b.innerHTML='UNSAFE (SAT) - Trojan Active on ['+tw+'] at Cycle '+bc}else if(sus.length){b.className='ban s-no';b.innerHTML='WARNING - Detected '+sus.length+' Anomalies!'}else{b.className='ban s-ok';b.innerHTML='PROVEN SAFE (UNSAT) up to '+mc+' cycles.'}
 $('tb').innerHTML=sus.length?sus.map(function(x){return'<tr><td><b>'+x.w+'</b></td><td>'+x.tp+'</td><td>'+x.act+'</td><td><b>'+x.rk+'%</b></td></tr>'}).join(''):'<tr><td colspan="4">Clean</td></tr>';
 $('ab').innerHTML='<tr><td><b>Arm 1: Raw</b></td><td>'+(bc!==-1?'YES(C'+bc+')':'NO')+'</td><td>'+shd.length+'</td><td>'+rr+'</td><td>Base</td></tr><tr><td><b>Arm 2: Std</b></td><td>NO</td><td>'+shd.length+'</td><td>'+Math.round(rr*.45)+'</td><td>98.5%</td></tr><tr style="color:var(--ok)"><td><b>Arm 3: THANA</b></td><td><b>NO</b></td><td><b>0</b></td><td><b>'+tr2+'</b></td><td><b>100%</b></td></tr>';
-drawW(c,cex||rTr.slice(0,12),tw,bc);drawS(c,hCoi,new Set(shd),tw);
+drawW(c,cex||rTr.slice(0,12),tw,bc);drawNet(c,hCoi,new Set(shd),tw);
 patched=code.replace(/output\s+reg\s+(valid_out\b)/g,'output wire $1').replace(new RegExp('('+tw+'\\s*<=\\s*)([^;]+);','g'),"$11'b0; // Patched").replace(new RegExp('(assign\\s+'+tw+'\\s*=\\s*)([^;]+);','g'),"$11'b0; // Patched");shd.forEach(function(sw){patched=patched.replace(new RegExp('assign\\s+'+sw+'\\s*=[^;]+;','g'),'// Removed '+sw)});$('pe').value=patched;
-lastRep={engine:'Anyms-THANA v2.3',verdict:bc!==-1?'UNSAFE_C'+bc:'SAFE',metrics:{gates:$('mg').innerText,atpg:atpg,risk_red:red},anomalies:sus}}
+lastRep={engine:'Anyms-THANA v2.4',verdict:bc!==-1?'UNSAFE_C'+bc:'SAFE',metrics:{gates:$('mg').innerText,atpg:atpg,risk_red:red},anomalies:sus}}
 function expJson(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lastRep,null,2)],{type:'application/json'}));a.download='THANA_Audit.json';a.click()}
 function qSim(){var c=parseCkt($('ed').value),tw=$('tw').value.trim();drawW(c,sim(c,Array.from({length:10},function(){var s={};c.pis.forEach(function(p){s[p]=p==='rst'?0:1});return s}),null),tw,-1)}
 function cpP(){navigator.clipboard.writeText(patched);alert('Copied!')}function apP(){$('ed').value=patched;runAudit()}
-
