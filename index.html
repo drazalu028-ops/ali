@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anyms-THANA EDA Enterprise v2.0</title><link rel="manifest" href="./manifest.json">
+<title>Anyms-THANA EDA Enterprise v2.2</title><link rel="manifest" href="./manifest.json">
 <style>
 :root{--bg:#0b0f19;--c:#131b2e;--c2:#1a243d;--b:#263454;--t:#e2e8f0;--m:#94a3b8;--a:#38bdf8;--ok:#10b981;--no:#f43f5e;--w:#f59e0b;--p:#a855f7}
 *{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:var(--bg);color:var(--t);padding:10px}
@@ -11,7 +11,7 @@
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:1.1rem;color:var(--a)}.tag{background:rgba(168,85,247,.2);color:#d8b4fe;padding:2px 7px;border-radius:6px;font-size:.7rem}
 button{background:var(--c2);color:var(--t);border:1px solid var(--b);padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer;font-size:.8rem}
-.bp{background:linear-gradient(135deg,#0284c7,#6366f1);border:none;color:#fff}.bw{border-color:var(--w);color:var(--w)}.bs{border-color:var(--ok);color:var(--ok)}
+.bp{background:linear-gradient(135deg,#0284c7,#6366f1);border:none;color:#fff}.bw{border-color:var(--w);color:var(--w)}.bs{border-color:var(--ok);color:var(--ok)}.bd{border-color:var(--no);color:#fda4af}
 textarea{width:100%;height:175px;background:#070a12;color:#7dd3fc;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:.78rem;direction:ltr}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px;direction:ltr}
@@ -24,12 +24,24 @@ input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(-
 .scr{overflow-x:auto;background:#070a12;border:1px solid var(--b);border-radius:8px;padding:6px;direction:ltr}
 table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a)}
 @media(max-width:560px){.mets{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><div class="wrap">
-<div class="card row"><div><h1>⚡ Anyms-THANA EDA <span class="tag">Enterprise v2.0</span></h1><small style="color:var(--m)">Quantum-Inspired Formal SAT, ATPG & Shielded Auto-Patcher</small></div>
-<div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="expJson()">📜 شهادة JSON</button><button onclick="loadPre('t7')">🧪 تروجان FSM</button><button onclick="loadPre('alu')">🔢 جامع عكوس 4-Bit</button></div></div>
+</style>
+<script>
+function clrEd(){document.getElementById('ed').value='';document.getElementById('tw').value='';}
+async function clrPaste(){
+  try{
+    const txt=await navigator.clipboard.readText();
+    document.getElementById('ed').value=txt;
+    document.getElementById('tw').value='';
+    runAudit();
+  }catch(e){clrEd();alert('تم مسح المحرر! الصق الكود الآن في المربع الفارغ.');}
+}
+</script>
+</head><body><div class="wrap">
+<div class="card row"><div><h1>⚡ Anyms-THANA EDA <span class="tag">v2.2</span></h1><small style="color:var(--m)">Colab-Distilled AI, Backward SAT & Auto-Patcher</small></div>
+<div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="expJson()">📜 JSON</button><button onclick="loadPre('t7')">🧪 تروجان</button><button onclick="loadPre('alu')">🔢 جامع 4-Bit</button></div></div>
 <div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">1. محرر الدائرة (.v / .bench)</b>
-<div><input type="file" id="fi" hidden onchange="upF(event)"><button onclick="document.getElementById('fi').click()">📂 رفع</button></div></div>
-<textarea id="ed" spellcheck="false"></textarea>
+<div class="row"><button class="bd" onclick="clrEd()">🗑️ مسح</button><button class="bs" onclick="clrPaste()">📋 مسح ولصق</button><input type="file" id="fi" hidden onchange="upF(event)"><button onclick="document.getElementById('fi').click()">📂 رفع</button></div></div>
+<textarea id="ed" spellcheck="false" placeholder="الصق كود Verilog أو .bench هنا..."></textarea>
 <div class="grid"><div><small>سلك الخطر</small><input id="tw" value="alarm_out"></div><div><small>دورات BMC</small><input type="number" id="bc" value="16"></div>
 <div><small>المحاكاة</small><select id="sd"><option value="2000">2,000</option><option value="8000">8,000</option></select></div></div>
 <div class="row"><button class="bp" style="flex:1" onclick="runAudit()">🚀 تدقيق رسمي وعزل THANA</button><button class="bw" style="flex:1" onclick="qSim()">🔄 محاكاة FSM</button></div></div>
@@ -44,7 +56,4 @@ table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-al
 <div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Neuro-Threat %</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="pa" class="pane"><table><thead><tr><th>Architecture Arm</th><th>Hazard Active</th><th>Shadow Wires</th><th>Risk Score</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
 <div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ الكود</button><button onclick="apP()">⬆️ اعتماد وإعادة التدقيق</button></div><textarea id="pe"></textarea></div></div>
-    </div><script src="./sat.js?v=9"></script><script src="./app.js?v=9"></script><script src="./ui.js?v=9"></script></body></html>
-                                                                                                                      
-                                                                                                                          
-                                                                                                          
+</div><script src="./sat.js?v=10"></script><script src="./app.js?v=10"></script><script src="./ui.js?v=10"></script></body></html>
