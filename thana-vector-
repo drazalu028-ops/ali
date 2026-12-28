@@ -1,8 +1,26 @@
 (function(){
 "use strict";
-function expandVectors(src){
-  if(!/\[\s*\d+\s*:\s*\d+\s*\]/.test(src))return src;
-  var vecs={},lines=src.split(/\r?\n/),out=[];
+function normalizeAndExpand(src){
+  // 1. تفكيك كتل begin...end داخل if/else المتزامنة إلى أسطر مفردة يفهمها app.js
+  var clean=src.replace(/if\s*\(([^)]+)\)\s*begin([\s\S]*?)end\s*else\s*begin([\s\S]*?)end/g,function(_,cond,ifBlk,elseBlk){
+    var rMap={},res=[];
+    ifBlk.split(";").forEach(function(s){
+      var m=s.match(/([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+)/);
+      if(m)rMap[m[1].trim()]=m[2].trim();
+    });
+    elseBlk.split(";").forEach(function(s){
+      var m=s.match(/([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+)/);
+      if(m){
+        var lhs=m[1].trim(),rhs=m[2].trim(),rstVal=rMap[lhs]||"0";
+        res.push("if ("+cond+") "+lhs+" <= "+rstVal+"; else "+lhs+" <= "+rhs+";");
+      }
+    });
+    return res.join("\n");
+  });
+
+  // 2. توسيع المتجهات متعددة البتات [MSB:LSB] إلى أسلاك فردية
+  if(!/\[\s*\d+\s*:\s*\d+\s*\]/.test(clean))return clean;
+  var vecs={},lines=clean.split(/\r?\n/),out=[];
   lines.forEach(function(ln){
     var m=ln.match(/^\s*(input|output|wire|reg)\s+(?:wire\s+|reg\s+)?\[\s*(\d+)\s*:\s*(\d+)\s*\]\s*([^;]+);/);
     if(m){
@@ -45,9 +63,7 @@ function hookVectorEngine(){
     var origRun=window.runAudit;
     window.runAudit=function(){
       var ed=document.getElementById("ed");
-      if(ed&&/\[\s*\d+\s*:\s*\d+\s*\]/.test(ed.value)){
-        ed.value=expandVectors(ed.value);
-      }
+      if(ed)ed.value=normalizeAndExpand(ed.value);
       return origRun.apply(this,arguments);
     };
     window.runAudit._vecHooked=true;
