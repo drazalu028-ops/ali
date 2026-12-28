@@ -23,9 +23,7 @@ input,select{width:100%;background:#070a12;color:var(--t);border:1px solid var(-
 .scr{overflow-x:auto;background:#070a12;border:1px solid var(--b);border-radius:8px;padding:6px;direction:ltr}
 table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-align:left}th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a)}
 @media(max-width:560px){.mets{grid-template-columns:repeat(2,1fr)}}
-</style>
-<script>window.onerror=function(m,u,l){alert("Error: "+m+" @ "+u+":"+l);};</script>
-</head><body><div class="wrap">
+</style></head><body><div class="wrap">
 <div class="card row"><div><h1>⚡ Anyms-THANA EDA v2.2</h1><small style="color:var(--m)">Formal SAT, ATPG & Auto-Patcher</small></div>
 <div class="row"><button onclick="saveOff()">⬇ حفظ</button><button onclick="expJson()">📜 JSON</button><button onclick="loadPre('t7')">🧪 تروجان</button><button onclick="loadPre('alu')">🔢 جامع 4-Bit</button></div></div>
 <div class="card"><div class="row" style="margin-bottom:6px"><b style="color:var(--a)">1. محرر الدائرة (.v / .bench)</b>
@@ -45,4 +43,13 @@ table{width:100%;border-collapse:collapse;font-size:.76rem;direction:ltr;text-al
 <div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Neuro-Threat %</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="pa" class="pane"><table><thead><tr><th>Architecture Arm</th><th>Hazard Active</th><th>Shadow Wires</th><th>Risk Score</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
 <div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ الكود</button><button onclick="apP()">⬆️ اعتماد وإعادة التدقيق</button></div><textarea id="pe"></textarea></div></div>
-</div><script src="./sat.js?v=13"></script><script src="./app.js?v=13"></script><script src="./ui.js?v=13"></script></body></html>
+</div>
+<script src="./sat.js?v=14"></script>
+<script src="./app.js?v=14"></script>
+<script src="./ui.js?v=14"></script>
+<script>
+if (typeof loadPre === 'function') { loadPre('t7'); }
+else { document.getElementById('ban').innerText = 'Error: Missing JS files (check sat.js / app.js / ui.js)'; }
+</script>
+</body>
+</html>
