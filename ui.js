@@ -91,11 +91,6 @@ function runAudit() {
   var tw = $('tw').value.trim();
   var mc = +$('bc').value || 15;
   var sd = +$('sd').value || 2000;
-  var autoM = code.match(/\b(alarm\w*|alert\w*|payload\w*|trojan\w*|leak\w*)\b/i);
-  if (autoM && !code.includes(tw)) {
-    tw = autoM[1];
-    $('tw').value = tw;
-  }
   var c;
   try {
     c = parseCkt(code);
@@ -103,8 +98,9 @@ function runAudit() {
     alert('Syntax Error: ' + e.message);
     return;
   }
-  if (!c.w.has(tw) && c.pos.length > 0) {
-    tw = c.pos[c.pos.length - 1];
+  if (!c.w.has(tw)) {
+    var badOut = c.pos.find(function(p) { return /(alarm|alert|payload|trojan|leak|hack)/i.test(p); });
+    tw = badOut || c.pos[c.pos.length - 1] || '';
     $('tw').value = tw;
   }
   var rSeq = Array.from({ length: sd }, function() {
