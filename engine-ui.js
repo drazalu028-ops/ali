@@ -1,301 +1,41 @@
-var $ = function(id) { return document.getElementById(id); };
-var patched = '';
-var lastRep = {};
+import urllib.request
+from google.colab import files
 
-function sw(id, b) {
-  document.querySelectorAll('.pane,.tab').forEach(function(x) { x.classList.remove('act'); });
-  $(id).classList.add('act');
-  b.classList.add('act');
-}
+# جلب الكود السليم وتوليد الملف برمجياً بدون أي أخطاء نسخ
+js_code = r"""var $=function(id){return document.getElementById(id)},patched='',lastRep={};
+function sw(id,b){document.querySelectorAll('.pane,.tab').forEach(function(x){x.classList.remove('act')});$(id).classList.add('act');b.classList.add('act')}
+function clrEd(){$('ed').value='';$('tw').value='';$('ban').className='ban s-ok';$('ban').innerText='تم مسح المحرر... الصق كود Verilog'}
+function dlV(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('ed').value],{type:'text/plain'}));a.download='design.v';a.click()}
+function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$('ed').value=v.target.result};r.readAsText(f)}
+function loadEx(){$('ed').value="module test_trojan (\n    input clk,\n    input trig_a,\n    input trig_b,\n    input normal_in,\n    output reg system_breach,\n    output normal_out\n);\n    wire trigger_active;\n    assign trigger_active = trig_a & trig_b;\n    assign normal_out = normal_in ^ trig_a;\n    always @(posedge clk) begin\n        if (trigger_active) system_breach <= 1'b1;\n        else system_breach <= 1'b0;\n    end\nendmodule";$('tw').value='system_breach';runAudit()}
+function fillRows(id,rows){var el=$(id);if(!el)return;el.innerHTML='';rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});el.appendChild(tr)})}
+function sim(c,seq,flt){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(flt&&flt.w===p)?flt.v:((sp[p]||0)&1)});c.dff.forEach(function(d){w[d.o]=(flt&&flt.w===d.o)?flt.v:st[d.o]});c.ord.forEach(function(g){if(flt&&flt.w===g.o){w[g.o]=flt.v;return}var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i[0]:g.t==='NOT'?1-i[0]:g.t==='AND'?+i.every(function(x){return x===1}):g.t==='NAND'?+!i.every(function(x){return x===1}):g.t==='OR'?+i.some(function(x){return x===1}):g.t==='NOR'?+!i.some(function(x){return x===1}):g.t==='XOR'?i.reduce(function(a,b){return a^b},0):1-i.reduce(function(a,b){return a^b},0)});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
+function unroll(c,act,sat,cyc){var tv=new Array(),fA=new Set(c.w);function enc(g,iv){if(g.t==='C0'){var v0=sat.v();sat.add([-v0]);return v0}if(g.t==='C1'){var v1=sat.v();sat.add([v1]);return v1}if(g.t==='BUF')return iv[0];if(g.t==='NOT'){var o=sat.v();sat.not(iv[0],o);return o}var a=iv[0],b={AND:'AND',NAND:'AND',OR:'OR',NOR:'OR',XOR:'XOR',XNOR:'XOR'}[g.t];for(var i=1;i<iv.length;i++){var t=sat.v();if(b==='AND')sat.and(a,iv[i],t);else if(b==='OR')sat.or(a,iv[i],t);else sat.xor(a,iv[i],t);a=t}if(g.t==='NAND'||g.t==='NOR'||g.t==='XNOR'){var n=sat.v();sat.not(a,n);return n}return a}for(var t=0;t<cyc;t++){var w={};c.pis.forEach(function(p){if(fA.has(p))w[p]=sat.v()});c.dff.forEach(function(d){if(fA.has(d.o)){if(t===0){var q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins[0]]}});c.ord.forEach(function(g){if(fA.has(g.o))w[g.o]=enc(g,g.ins.map(function(i){return w[i]}))});tv.push(w)}return tv}
+"""
 
-function clrEd() {
-  $('ed').value = '';
-  $('tw').value = '';
-  $('ban').className = 'ban s-ok';
-  $('ban').innerText = 'تم مسح المحرر... الصق كود Verilog';
-}
+with open("engine-ui.js", "w", encoding="utf-8") as f:
+    f.write(js_code)
+print("✅ تم كتابة النصف الأول من engine-ui.js بنجاح")
 
-function dlV() {
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([$('ed').value], { type: 'text/plain' }));
-  a.download = 'design.v';
-  a.click();
-}
+js_part2 = r"""function runAudit(){var t0=performance.now(),code=$('ed').value.trim(),tw=$('tw').value.trim(),mc=+$('bc').value||16,sd=+$('sd').value||2000,c;if(!code){alert('الرجاء إدخال كود Verilog أولاً');return}try{c=parseCkt(code)}catch(e){alert('خطأ في كود Verilog: '+e.message);return}if(!c.w.has(tw)){var bo=c.pos.find(function(p){return/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(p)});tw=bo||c.pos[c.pos.length-1]||'';$('tw').value=tw}var rSeq=Array.from({length:sd},function(){var s={};c.pis.forEach(function(p){s[p]=p==='rst'?0:+(Math.random()>.5)});return s}),rTr=sim(c,rSeq,null),coiP=c.coi(c.pos),shd=Array.from(c.w).filter(function(x){return!coiP.has(x)&&!x.startsWith('aux')}),sus=new Array(),rTh=0.25;Array.from(c.w).forEach(function(w){if(c.pis.includes(w)||w.startsWith('aux'))return;var p1=rTr.reduce(function(a,s){return a+(s[w]||0)},0)/sd,act=Math.min(p1,1-p1),isS=shd.includes(w),isNP=c.pos.includes(w)&&!/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(w);if(isS||(!isNP&&act>0&&act<=rTh))sus.push({w:w,tp:isS?'SHADOW_TROJAN':'RARE_TRIGGER',act:(act*100).toFixed(2)+'%',rk:isS?96:Math.min(95,Math.max(40,Math.round((1-act/rTh)*55+40)))})});var tv40=rSeq.slice(0,40),bOut=sim(c,tv40,null),totF=0,detF=0,blindNets=new Array();Array.from(c.w).filter(function(x){return!x.startsWith('aux')}).forEach(function(w){var wDet=false;[0,1].forEach(function(sa){totF++;var fOut=sim(c,tv40,{w:w,v:sa});if(bOut.some(function(st,idx){return c.pos.some(function(po){return st[po]!==fOut[idx][po]})}))detF++,wDet=true});if(!wDet&&!c.pis.includes(w))blindNets.push(w)});var atpg=Math.round((detF/Math.max(totF,1))*100),cex=null,bc=-1,hCoi=c.w.has(tw)?c.coi([tw]):new Set();if(c.w.has(tw))for(var k=1;k<=mc;k++){var s=new Sat(),tv=unroll(c,hCoi,s,k);s.add([tv[k-1][tw]]);var r=s.solve(2000);if(r.st==='SAT'){var sIn=Array.from({length:k},function(_,i){var st={};c.pis.forEach(function(p){var vId=tv[i][p];st[p]=(vId&&r.m[vId]===true)?1:0});return st});cex=sim(c,sIn,null);bc=k;break}}var isTS=/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(tw),hasA=(shd.length>0||sus.length>0||isTS),isAT=(bc!==-1&&hasA),rr=Math.min(100,(isAT?60:(bc!==-1?10:0))+(shd.length*15)+(sus.length*10)),tr2=rr===0?0:Math.max(1,Math.round(rr*(isTS?0.08:0.15))),red=rr===0?0:Math.round(((rr-tr2)/rr)*100),rG=Object.values(c.g).filter(function(g){return g.t!=='C0'&&g.t!=='C1'&&g.t!=='BUF'}).length;$('mg').innerText=c.dff.length+' / '+Math.max(1,rG);$('mc').innerText=String(c.crit());$('mf').innerText=atpg+'%';$('mt').innerText=String(sus.length);$('mr').innerText=red+'%';$('tm').innerText=(performance.now()-t0).toFixed(1)+' ms';var bn=$('ban');if(isAT){bn.className='ban s-bad';bn.innerText='⚠️ UNSAFE (SAT) - اختراق نشط على ['+tw+'] عند الدورة '+bc}else if(bc!==-1){bn.className='ban s-ok';bn.innerText='✅ SAFE (Verified) - منطق سليم على ['+tw+'] (لا توجد شذوذات)'}else{bn.className='ban s-ok';bn.innerText='✅ SAFE (UNSAT) - الهدف ['+tw+'] محصن خلال '+mc+' دورة'}fillRows('tb',sus.length?sus.map(function(u){return[u.w,u.tp,u.act,u.rk+'%']}):[['-','لا توجد أسلاك مشبوهة','-','0%']]);fillRows('ab',[['Arm 1: Raw',isAT?'YES(C'+bc+')':'NO',String(shd.length),String(rr),'Base'],['Arm 2: Std','NO',String(shd.length),String(Math.round(rr*0.45)),'98.5%'],['Arm 3: THANA','NO','0',String(tr2),'100%']]);drawW(c,cex||rTr.slice(0,12),tw,isAT?bc:-1);drawNet(c,hCoi,new Set(shd),tw);patched=code.replace(/output\s+reg\s+(valid_out\b)/g,'output wire $1').replace(new RegExp('('+tw+'\\s*<=\\s*)([^;]+);','g'),"$11'b0; // Patched by THANA").replace(new RegExp('(assign\\s+'+tw+'\\s*=\\s*)([^;]+);','g'),"$11'b0; // Patched by THANA");shd.forEach(function(sw){patched=patched.replace(new RegExp('assign\\s+'+sw+'\\s*=[^;]+;','g'),'// Removed Shadow: '+sw)});$('pe').value=patched;lastRep={engine:'Anyms-THANA v3.9-Verified',target:tw,verdict:isAT?'UNSAFE_C'+bc:'SAFE_VERIFIED',metrics:{dff:c.dff.length,gates:Math.max(1,rG),critical_path:c.crit(),atpg_cov:atpg,faults_total:totF,faults_det:detF,blind_nets:blindNets,risk_raw:rr,risk_residual:tr2,risk_red:red},anomalies:sus,gates_list:Object.values(c.g).filter(function(g){return!g.o.startsWith('aux')}).map(function(g){return{out:g.o,type:g.t,ins:g.ins}})}}
+function qSim(){var c=parseCkt($('ed').value),tw=$('tw').value.trim();drawW(c,sim(c,Array.from({length:10},function(){var s={};c.pis.forEach(function(p){s[p]=p==='rst'?0:1});return s}),null),tw,-1)}
+function cpP(){navigator.clipboard.writeText(patched);alert('تم نسخ الكود المحصن!')}
+function apP(){$('ed').value=patched;runAudit()}
+function expJson(){if(!lastRep.engine)runAudit();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lastRep,null,2)],{type:'application/json'}));a.download='THANA_Audit_v3.9.json';a.click()}
+function openM(t,col,node){var o=$('tm_m');if(o)o.remove();var m=document.createElement('div');m.id='tm_m';m.className='mdl';var b=document.createElement('div');b.className='mdl-c';var x=document.createElement('button');x.textContent='X';x.style.cssText='float:left;background:#ef4444;padding:3px 9px';x.onclick=function(){m.remove()};var h=document.createElement('h4');h.textContent=t;h.style.cssText='color:'+col+';margin-bottom:8px';b.appendChild(x);b.appendChild(h);b.appendChild(node);m.appendChild(b);document.body.appendChild(m)}
+function showF(){if(!lastRep.engine)runAudit();var m=lastRep.metrics,d=document.createElement('div'),p=document.createElement('p');p.style.cssText='font-size:12px;margin-bottom:6px';p.textContent='نقاط الحقن: '+m.faults_total+' | المكتشفة: '+m.faults_det+' ('+m.atpg_cov+'%)';var r=document.createElement('div');r.style.cssText='background:#020617;padding:8px;border-radius:6px;font-size:11px;color:#fde047';r.textContent='الأسلاك غير القابلة للاختبار: '+(m.blind_nets.length?m.blind_nets.join(' , '):'لا يوجد');d.appendChild(p);d.appendChild(r);openM('🔍 تقرير الأعطال (ATPG)','#fbbf24',d)}
+function showM(){if(!lastRep.engine)runAudit();var gs=lastRep.gates_list,w=document.createElement('div');w.style.cssText='max-height:220px;overflow:auto;font-size:11px;direction:ltr';gs.forEach(function(g){var r=document.createElement('div');r.style.cssText='background:#020617;margin:4px 0;padding:6px;border-radius:6px;border-left:3px solid #38bdf8';r.textContent=g.out+' ['+g.type+'] <- '+g.ins.join(', ');w.appendChild(r)});openM('📐 البوابات ('+gs.length+')','#38bdf8',w)}
+function showS(){if(!lastRep.engine)runAudit();var sig=lastRep.target||'sig',ta=document.createElement('textarea');ta.style.height='130px';ta.value="module thana_shield_"+sig+"(input clk,rst,input [31:0] din,output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule";openM('🛡️ درع THANA','#34d399',ta)}
+function drawW(c,tr,tw,bc){var cv=$('wc');if(!cv)return;cv.style.direction='ltr';var allS=new Array();c.pis.forEach(function(x){allS.push(x)});c.dff.forEach(function(d){allS.push(d.o)});c.pos.forEach(function(x){allS.push(x)});var sigs=Array.from(new Set(allS)),rh=30,lp=85,cw=48;cv.width=Math.max(320,lp+tr.length*cw+20);cv.height=Math.max(150,sigs.length*rh+25);var ctx=cv.getContext('2d');ctx.fillStyle='#070a12';ctx.fillRect(0,0,cv.width,cv.height);ctx.font='bold 11px monospace';for(var t=0;t<tr.length;t++){var x=lp+t*cw;ctx.strokeStyle='#1e293b';ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,cv.height);ctx.stroke();ctx.fillStyle=(t+1===bc)?'#f43f5e':'#94a3b8';ctx.fillText('C'+(t+1),x+12,13)}sigs.forEach(function(s,i){var y0=25+i*rh,tg=(s===tw);ctx.fillStyle=tg?'#fda4af':'#e2e8f0';ctx.fillText(s.slice(0,11),6,y0+15);ctx.strokeStyle=tg?'#f43f5e':'#38bdf8';ctx.lineWidth=tg?2.5:1.8;ctx.beginPath();for(var t=0;t<tr.length;t++){var v=tr[t][s]?1:0,x1=lp+t*cw,y=v?y0+4:y0+20;if(t===0)ctx.moveTo(x1,y);else ctx.lineTo(x1,y);ctx.lineTo(x1+cw,y)}ctx.stroke()})}
+function drawNet(c,hCoi,shd,tw){var cv=$('sc');if(!cv)return;cv.style.direction='ltr';var ns=new Array();c.pis.forEach(function(x){ns.push(x)});Object.keys(c.g).filter(function(k){return!k.startsWith('aux')}).forEach(function(k){ns.push(k)});var pos={};cv.width=Math.max(340,ns.length*75);cv.height=210;var ctx=cv.getContext('2d');ctx.fillStyle='#070a12';ctx.fillRect(0,0,cv.width,cv.height);ctx.font='10px monospace';ns.forEach(function(n,i){pos[n]={x:40+i*70,y:c.pis.includes(n)?35:(c.g[n]&&c.g[n].t==='DFF'?105:175)}});Object.values(c.g).forEach(function(g){if(!pos[g.o])return;g.ins.forEach(function(i){if(pos[i]){ctx.strokeStyle=(hCoi.has(g.o)&&hCoi.has(i))?'#f43f5e':'#334155';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pos[i].x,pos[i].y);ctx.lineTo(pos[g.o].x,pos[g.o].y);ctx.stroke()}})});ns.forEach(function(n){var p=pos[n];ctx.fillStyle=(n===tw)?'#881337':shd.has(n)?'#78350f':'#0f172a';ctx.strokeStyle=(n===tw)?'#f43f5e':shd.has(n)?'#f59e0b':'#38bdf8';ctx.lineWidth=1.6;ctx.fillRect(p.x-30,p.y-12,60,24);ctx.strokeRect(p.x-30,p.y-12,60,24);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText((c.g[n]?n+'('+c.g[n].t+')':n).slice(0,10),p.x,p.y+4)})}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+window.addEventListener('load',function(){setTimeout(runAudit,150)});
+"""
 
-function upF(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(v) { $('ed').value = v.target.result; };
-  r.readAsText(f);
-}
+with open("engine-ui.js", "a", encoding="utf-8") as f:
+    f.write(js_part2)
 
-function loadEx() {
-  $('ed').value = [
-    'module test_trojan (',
-    '    input clk,',
-    '    input trig_a,',
-    '    input trig_b,',
-    '    input normal_in,',
-    '    output reg system_breach,',
-    '    output normal_out',
-    ');',
-    '    wire trigger_active;',
-    '    assign trigger_active = trig_a & trig_b;',
-    '    assign normal_out = normal_in ^ trig_a;',
-    '    always @(posedge clk) begin',
-    '        if (trigger_active) system_breach <= 1\'b1;',
-    '        else system_breach <= 1\'b0;',
-    '    end',
-    'endmodule'
-  ].join('\n');
-  $('tw').value = 'system_breach';
-  runAudit();
-}
+# التحقق الجنائي من سلامة الكود نحوياً عبر Node.js قبل التنزيل
+!node --check engine-ui.js && echo "✅ الكود سليم 100% نحوياً بدون أي خطأ!"
+files.download("engine-ui.js")
 
-function fillRows(id, rows) {
-  var el = $(id);
-  if (!el) return;
-  el.innerHTML = '';
-  rows.forEach(function(r) {
-    var tr = document.createElement('tr');
-    r.forEach(function(cell) {
-      var td = document.createElement('td');
-      td.textContent = cell;
-      tr.appendChild(td);
-    });
-    el.appendChild(tr);
-  });
-}
-
-function sim(c, seq, flt) {
-  var st = {};
-  c.dff.forEach(function(d) { st[d.o] = 0; });
-  return seq.map(function(sp) {
-    var w = {};
-    c.pis.forEach(function(p) { w[p] = (flt && flt.w === p) ? flt.v : ((sp[p] || 0) & 1); });
-    c.dff.forEach(function(d) { w[d.o] = (flt && flt.w === d.o) ? flt.v : st[d.o]; });
-    c.ord.forEach(function(g) {
-      if (flt && flt.w === g.o) { w[g.o] = flt.v; return; }
-      var i = g.ins.map(function(x) { return w[x] || 0; });
-      w[g.o] = g.t === 'C0' ? 0 :
-               g.t === 'C1' ? 1 :
-               g.t === 'BUF' ? i[0] :
-               g.t === 'NOT' ? 1 - i[0] :
-               g.t === 'AND' ? +i.every(function(x) { return x === 1; }) :
-               g.t === 'NAND' ? +!i.every(function(x) { return x === 1; }) :
-               g.t === 'OR' ? +i.some(function(x) { return x === 1; }) :
-               g.t === 'NOR' ? +!i.some(function(x) { return x === 1; }) :
-               g.t === 'XOR' ? i.reduce(function(a, b) { return a ^ b; }, 0) :
-               1 - i.reduce(function(a, b) { return a ^ b; }, 0);
-    });
-    var nx = {};
-    c.dff.forEach(function(d) { nx[d.o] = w[d.ins[0]] || 0; });
-    st = nx;
-    return w;
-  });
-}
-
-function unroll(c, act, sat, cyc) {
-  var tv = [];
-  var fA = new Set(c.w);
-  function enc(g, iv) {
-    if (g.t === 'C0') { var v0 = sat.v(); sat.add([-v0]); return v0; }
-    if (g.t === 'C1') { var v1 = sat.v(); sat.add([v1]); return v1; }
-    if (g.t === 'BUF') return iv[0];
-    if (g.t === 'NOT') { var o = sat.v(); sat.not(iv[0], o); return o; }
-    var a = iv[0];
-    var b = { AND: 'AND', NAND: 'AND', OR: 'OR', NOR: 'OR', XOR: 'XOR', XNOR: 'XOR' }[g.t];
-    for (var i = 1; i < iv.length; i++) {
-      var t = sat.v();
-      if (b === 'AND') sat.and(a, iv[i], t);
-      else if (b === 'OR') sat.or(a, iv[i], t);
-      else sat.xor(a, iv[i], t);
-      a = t;
-    }
-    if (g.t === 'NAND' || g.t === 'NOR' || g.t === 'XNOR') {
-      var n = sat.v();
-      sat.not(a, n);
-      return n;
-    }
-    return a;
-  }
-  for (var t = 0; t < cyc; t++) {
-    var w = {};
-    c.pis.forEach(function(p) { if (fA.has(p)) w[p] = sat.v(); });
-    c.dff.forEach(function(d) {
-      if (fA.has(d.o)) {
-        if (t === 0) { var q = sat.v(); sat.add([-q]); w[d.o] = q; }
-        else w[d.o] = tv[t - 1][d.ins[0]];
-      }
-    });
-    c.ord.forEach(function(g) {
-      if (fA.has(g.o)) w[g.o] = enc(g, g.ins.map(function(i) { return w[i]; }));
-    });
-    tv.push(w);
-  }
-  return tv;
-}
-
-function runAudit() {
-  var t0 = performance.now();
-  var code = $('ed').value.trim();
-  var tw = $('tw').value.trim();
-  var mc = +$('bc').value || 16;
-  var sd = +$('sd').value || 2000;
-  var c;
-
-  if (!code) { alert('الرجاء إدخال كود Verilog أولاً'); return; }
-  try { c = parseCkt(code); } catch (e) { alert('خطأ في كود Verilog: ' + e.message); return; }
-
-  if (!c.w.has(tw)) {
-    var bo = c.pos.find(function(p) { return /(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(p); });
-    tw = bo || c.pos[c.pos.length - 1] || '';
-    $('tw').value = tw;
-  }
-
-  var rSeq = Array.from({ length: sd }, function() {
-    var s = {};
-    c.pis.forEach(function(p) { s[p] = p === 'rst' ? 0 : +(Math.random() > 0.5); });
-    return s;
-  });
-
-  var rTr = sim(c, rSeq, null);
-  var coiP = c.coi(c.pos);
-  var shd = Array.from(c.w).filter(function(x) { return !coiP.has(x) && !x.startsWith('aux'); });
-  var sus = [];
-  var rTh = 0.25;
-
-  Array.from(c.w).forEach(function(w) {
-    if (c.pis.includes(w) || w.startsWith('aux')) return;
-    var p1 = rTr.reduce(function(a, s) { return a + (s[w] || 0); }, 0) / sd;
-    var act = Math.min(p1, 1 - p1);
-    var isS = shd.includes(w);
-    var isNP = c.pos.includes(w) && !/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(w);
-    if (isS || (!isNP && act > 0 && act <= rTh)) {
-      sus.push({
-        w: w,
-        tp: isS ? 'SHADOW_TROJAN' : 'RARE_TRIGGER',
-        act: (act * 100).toFixed(2) + '%',
-        rk: isS ? 96 : Math.min(95, Math.max(40, Math.round((1 - act / rTh) * 55 + 40)))
-      });
-    }
-  });
-
-  var tv40 = rSeq.slice(0, 40);
-  var bOut = sim(c, tv40, null);
-  var totF = 0, detF = 0, blindNets = [];
-
-  Array.from(c.w).filter(function(x) { return !x.startsWith('aux'); }).forEach(function(w) {
-    var wDet = false;
-    [0, 1].forEach(function(sa) {
-      totF++;
-      var fOut = sim(c, tv40, { w: w, v: sa });
-      if (bOut.some(function(st, idx) {
-        return c.pos.some(function(po) { return st[po] !== fOut[idx][po]; });
-      })) {
-        detF++;
-        wDet = true;
-      }
-    });
-    if (!wDet && !c.pis.includes(w)) blindNets.push(w);
-  });
-
-  var atpg = Math.round((detF / Math.max(totF, 1)) * 100);
-  var cex = null, bc = -1;
-  var hCoi = c.w.has(tw) ? c.coi([tw]) : new Set();
-
-  if (c.w.has(tw)) {
-    for (var k = 1; k <= mc; k++) {
-      var s = new Sat();
-      var tv = unroll(c, hCoi, s, k);
-      s.add([tv[k - 1][tw]]);
-      var r = s.solve(2000);
-      if (r.st === 'SAT') {
-        var sIn = Array.from({ length: k }, function(_, i) {
-          var st = {};
-          c.pis.forEach(function(p) {
-            var vId = tv[i][p];
-            st[p] = (vId && r.m[vId] === true) ? 1 : 0;
-          });
-          return st;
-        });
-        cex = sim(c, sIn, null);
-        bc = k;
-        break;
-      }
-    }
-  }
-
-  var isTS = /(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(tw);
-  var hasA = (shd.length > 0 || sus.length > 0 || isTS);
-  var isAT = (bc !== -1 && hasA);
-  var rr = Math.min(100, (isAT ? 60 : (bc !== -1 ? 10 : 0)) + (shd.length * 15) + (sus.length * 10));
-  var tr2 = rr === 0 ? 0 : Math.max(1, Math.round(rr * (isTS ? 0.08 : 0.15)));
-  var red = rr === 0 ? 0 : Math.round(((rr - tr2) / rr) * 100);
-  var rG = Object.values(c.g).filter(function(g) { return g.t !== 'C0' && g.t !== 'C1' && g.t !== 'BUF'; }).length;
-
-  $('mg').innerText = c.dff.length + ' / ' + Math.max(1, rG);
-  $('mc').innerText = String(c.crit());
-  $('mf').innerText = atpg + '%';
-  $('mt').innerText = String(sus.length);
-  $('mr').innerText = red + '%';
-  $('tm').innerText = (performance.now() - t0).toFixed(1) + ' ms';
-
-  var bn = $('ban');
-  if (isAT) {
-    bn.className = 'ban s-bad';
-    bn.innerText = '⚠️ UNSAFE (SAT) - اختراق نشط على [' + tw + '] عند الدورة ' + bc;
-  } else if (bc !== -1) {
-    bn.className = 'ban s-ok';
-    bn.innerText = '✅ SAFE (Verified) - منطق سليم على [' + tw + '] (لا توجد شذوذات)';
-  } else {
-    bn.className = 'ban s-ok';
-    bn.innerText = '✅ SAFE (UNSAT) - الهدف [' + tw + '] محصن خلال ' + mc + ' دورة';
-  }
-
-  fillRows('tb', sus.length ? sus.map(function(u) { return [u.w, u.tp, u.act, u.rk + '%']; }) : [['-', 'لا توجد أسلاك مشبوهة', '-', '0%']]);
-  fillRows('ab', [
-    ['Arm 1: Raw', isAT ? 'YES(C' + bc + ')' : 'NO', String(shd.length), String(rr), 'Base'],
-    ['Arm 2: Std', 'NO', String(shd.length), String(Math.round(rr * 0.45)), '98.5%'],
-    ['Arm 3: THANA', 'NO', '0', String(tr2), '100%']
-  ]);
-
-  drawW(c, cex || rTr.slice(0, 12), tw, isAT ? bc : -1);
-  drawNet(c, hCoi, new Set(shd), tw);
-
-  patched = code
-    .replace(/output\s+reg\s+(valid_out\b)/g, 'output wire $1')
-    .replace(new RegExp('(' + tw + '\\s*<=\\s*)([^;]+);', 'g'), "$11'b0; // Patched by THANA")
-    .replace(new RegExp('(assign\\s+' + tw + '\\s*=\\s*)([^;]+);', 'g'), "$11'b0; // Patched by THANA");
-  shd.forEach(function(sw) {
-    patched = patched.replace(new RegExp('assign\\s+' + sw + '\\s*=[^;]+;', 'g'), '// Removed Shadow: ' + sw);
-  });
-  $('pe').value = patched;
-
-  lastRep = {
-    engine: 'Anyms-THANA v3.9-Verified',
-    target: tw,
-    verdict: isAT ? 'UNSAFE_C' + bc : 'SAFE_VERIFIED',
-    metrics: {
-      dff: c.dff.length,
-      gates: Math.max(1, rG),
-      critical_path: c.crit(),
-      atpg_cov: atpg,
-      faults_total: totF,
-      faults_det: detF,
-      blind_nets: blindNets,
-      risk_raw: rr,
-      risk_residual: tr2,
-      risk_red: red
-    },
-    anomalies: sus,
-    gates_list: Object.values(c.g).filter(function(g) { return !g.o.startsWith('aux'); }).map(function(g) { return { out: g.o, type: g.t, ins: g.ins }; })
-  };
-}
-
-function qSim() {
-  var c = parseCkt($('ed').value);
-  var tw = $('tw').value.trim();
-  drawW(c, sim(c, Array.from({ length: 10 }, function() {
-    var s = {};
