@@ -130,3 +130,6 @@ function showM(){if(!lastRep.engine)runAudit();var gs=lastRep.gates_list,w=docum
 function showS(){if(!lastRep.engine)runAudit();var sig=lastRep.target||'sig',ta=document.createElement('textarea');ta.style.height='130px';ta.value="module thana_shield_"+sig+"(input clk,rst,input [31:0] din,output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule";openM('🛡️ درع THANA','#34d399',ta)}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
 </script>
+<script src="fix-wave.js"></script>
+</body>
+</html>
