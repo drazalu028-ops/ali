@@ -3,35 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Anyms-THANA EDA Enterprise v3.9</title>
+<title>Anyms-THANA EDA v3.9</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070a12">
 <style>
-:root{--bg:#070a12;--c:#0f172a;--b:#1e293b;--a:#38bdf8;--ok:#10b981;--bad:#f43f5e;--w:#f59e0b;--t:#f8fafc;--m:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--t);padding:10px 10px 70px;font-size:13px;line-height:1.4}
+:root{--bg:#070a12;--c:#0f172a;--b:#1e293b;--a:#38bdf8;--ok:#10b981;--bad:#f43f5e;--t:#f8fafc;--m:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--t);padding:10px 10px 68px;font-size:13px}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--c);border:1px solid var(--b);border-radius:10px;margin-bottom:10px}
-.hdr h1{font-size:14px;color:var(--a);letter-spacing:.3px}
-.bdg{font-size:10px;background:rgba(56,189,248,.15);color:var(--a);padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,.3)}
+.hdr h1{font-size:14px;color:var(--a)}.bdg{font-size:10px;background:rgba(56,189,248,.15);color:var(--a);padding:2px 7px;border-radius:6px}
 .card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 small{color:var(--m);font-size:11px;display:block;margin-bottom:3px}
-textarea{width:100%;height:135px;background:#020617;color:#34d399;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:11.5px;direction:ltr;resize:vertical}
+textarea{width:100%;height:130px;background:#020617;color:#34d399;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:11.5px;direction:ltr}
 input,select{width:100%;background:#020617;color:var(--t);border:1px solid var(--b);border-radius:7px;padding:6px 8px;font-size:12px;direction:ltr}
-button{border:none;border-radius:8px;padding:9px 10px;font-weight:700;font-size:12px;cursor:pointer;color:#fff;transition:.15s}
-button:active{transform:scale(.98)}
-.bp{background:linear-gradient(135deg,#0284c7,#2563eb)}.bw{background:#1e293b;border:1px solid #d97706;color:#fbbf24}.bs{background:#1e293b;border:1px solid var(--b);font-size:11px;padding:5px 8px}
+button,.lbl{border:none;border-radius:7px;padding:8px 10px;font-weight:700;font-size:11.5px;cursor:pointer;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.bp{background:linear-gradient(135deg,#0284c7,#2563eb)}.bw{background:#1e293b;border:1px solid #d97706;color:#fbbf24}
+.bs{background:#1e293b;border:1px solid var(--b);font-size:10.5px;padding:5px 7px}.bd{background:rgba(244,63,94,.2);border:1px solid var(--bad);color:#fda4af;font-size:10.5px;padding:5px 7px}
 .ban{padding:9px;border-radius:8px;font-weight:700;text-align:center;margin-bottom:8px;font-size:12px;border:1px solid}
-.s-ok{background:rgba(16,185,129,.12);border-color:var(--ok);color:#6ee7b7}
-.s-bad{background:rgba(244,63,94,.18);border-color:var(--bad);color:#fda4af}
-.mets{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.mets .mb:last-child{grid-column:span 2}
+.s-ok{background:rgba(16,185,129,.12);border-color:var(--ok);color:#6ee7b7}.s-bad{background:rgba(244,63,94,.18);border-color:var(--bad);color:#fda4af}
+.mets{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mets .mb:last-child{grid-column:span 2}
 .mb{background:#020617;border:1px solid var(--b);border-radius:8px;padding:7px;text-align:center}
-.mv{font-size:15px;font-weight:800;color:var(--t)}.ml{font-size:10.5px;color:var(--m);margin-top:2px}
+.mv{font-size:15px;font-weight:800}.ml{font-size:10.5px;color:var(--m);margin-top:2px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
-.tab{background:#020617;border:1px solid var(--b);color:var(--m);padding:6px 2px;font-size:10.5px;border-radius:7px}
-.tab.act{background:rgba(56,189,248,.15);border-color:var(--a);color:#fff}
+.tab{background:#020617;border:1px solid var(--b);color:var(--m);padding:6px 2px;font-size:10.5px}.tab.act{background:rgba(56,189,248,.15);border-color:var(--a);color:#fff}
 .pane{display:none;overflow-x:auto}.pane.act{display:block}
 canvas{background:#070a12;border:1px solid var(--b);border-radius:8px;display:block;margin:0 auto}
 table{width:100%;border-collapse:collapse;font-size:11px;direction:ltr;text-align:left}
@@ -47,8 +43,10 @@ th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a);background:
   <div class="row" style="margin-bottom:6px">
     <b style="color:var(--a)">1. محرر الدائرة (RTL / ISCAS)</b>
     <div class="row" style="gap:4px">
-      <button class="bs" onclick="loadEx()">🧪 مثال تروجان</button>
-      <label class="bs" style="cursor:pointer">📂 ملف<input type="file" hidden onchange="upF(event)"></label>
+      <button class="bs" onclick="loadEx()">🧪 مثال</button>
+      <label class="bs lbl">📂 رفع<input type="file" hidden onchange="upF(event)"></label>
+      <button class="bs" onclick="dlV()">💾 تحميل</button>
+      <button class="bd" onclick="clrEd()">🗑️ محو</button>
     </div>
   </div>
   <textarea id="ed" spellcheck="false">module test_trojan (
@@ -71,7 +69,7 @@ th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a);background:
     end
 endmodule</textarea>
   <div class="grid3">
-    <div><small>سلك الخطر المستهدف</small><input id="tw" value="system_breach"></div>
+    <div><small>سلك الخطر</small><input id="tw" value="system_breach"></div>
     <div><small>دورات BMC</small><input id="bc" type="number" value="16"></div>
     <div><small>المحاكاة</small><select id="sd"><option value="2000">2,000</option><option value="8000">8,000</option></select></div>
   </div>
@@ -80,11 +78,9 @@ endmodule</textarea>
     <button class="bw" style="flex:1" onclick="qSim()">🔄 محاكاة FSM</button>
   </div>
 </div>
+
 <div class="card">
-  <div class="row" style="margin-bottom:6px">
-    <b style="color:var(--a)">2. تقرير التدقيق الصارم (Strict Audit)</b>
-    <small id="tm" style="color:var(--m)">جاهز</small>
-  </div>
+  <div class="row" style="margin-bottom:6px"><b style="color:var(--a)">2. تقرير التدقيق الصارم (Strict Audit)</b><small id="tm">جاهز</small></div>
   <div id="ban" class="ban s-ok">جاهز للفحص... اضغط "تدقيق رسمي"</div>
   <div class="mets">
     <div class="mb"><div class="mv" id="mg">0 / 0</div><div class="ml">DFF / البوابات</div></div>
@@ -107,13 +103,7 @@ endmodule</textarea>
   <div id="pn" class="pane"><canvas id="sc"></canvas></div>
   <div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Threat</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div id="pa" class="pane"><table><thead><tr><th>Arm</th><th>Hazard</th><th>Shadow</th><th>Risk</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
-  <div id="pp" class="pane">
-    <div class="row" style="margin-bottom:6px">
-      <button class="bs" onclick="cpP()">📋 نسخ الكود المحصن</button>
-      <button class="bs" onclick="apP()">⬆️ اعتماد وإعادة الفحص</button>
-    </div>
-    <textarea id="pe" readonly></textarea>
-  </div>
+  <div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ المحصن</button><button class="bs" onclick="apP()">⬆️ اعتماد وإعادة الفحص</button></div><textarea id="pe" readonly></textarea></div>
 </div>
 
 <div class="dock">
@@ -122,52 +112,17 @@ endmodule</textarea>
   <button style="background:#059669" onclick="showS()">🛡️ درع XY4</button>
   <button style="background:#0284c7" onclick="expJson()">📄 JSON</button>
 </div>
+
 <script src="app.js"></script>
 <script src="sat.js"></script>
 <script>
-var $=function(id){return document.getElementById(id)};
-var patched='',lastRep={};
-
+var $=function(id){return document.getElementById(id)},patched='',lastRep={};
 function sw(id,b){document.querySelectorAll('.pane,.tab').forEach(function(x){x.classList.remove('act')});$(id).classList.add('act');b.classList.add('act')}
+function clrEd(){$('ed').value='';$('tw').value='';$('ban').className='ban s-ok';$('ban').innerText='تم مسح المحرر... الصق كود Verilog'}
+function dlV(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('ed').value],{type:'text/plain'}));a.download='design.v';a.click()}
 function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$('ed').value=v.target.result};r.readAsText(f)}
 function loadEx(){$('ed').value="module test_trojan (\n    input clk,\n    input trig_a,\n    input trig_b,\n    input normal_in,\n    output reg system_breach,\n    output normal_out\n);\n    wire trigger_active;\n    assign trigger_active = trig_a & trig_b;\n    assign normal_out = normal_in ^ trig_a;\n\n    always @(posedge clk) begin\n        if (trigger_active)\n            system_breach <= 1'b1;\n        else\n            system_breach <= 1'b0;\n    end\nendmodule";$('tw').value='system_breach';runAudit()}
-function fillRows(id,rows){var el=$(id);if(!el)return;el.innerHTML=rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join('')+'</tr>'}).join('')}
+function fillRows(id,rows){var el=$(id);if(el)el.innerHTML=rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join('')+'</tr>'}).join('')}
 
 function sim(c,seq,flt){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(flt&&flt.w===p)?flt.v:((sp[p]||0)&1)});c.dff.forEach(function(d){w[d.o]=(flt&&flt.w===d.o)?flt.v:st[d.o]});c.ord.forEach(function(g){if(flt&&flt.w===g.o){w[g.o]=flt.v;return}var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i[0]:g.t==='NOT'?1-i[0]:g.t==='AND'?+i.every(function(x){return x===1}):g.t==='NAND'?+!i.every(function(x){return x===1}):g.t==='OR'?+i.some(function(x){return x===1}):g.t==='NOR'?+!i.some(function(x){return x===1}):g.t==='XOR'?i.reduce(function(a,b){return a^b},0):1-i.reduce(function(a,b){return a^b},0)});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
 
-function unroll(c,act,sat,cyc){var tv=[],fA=new Set(c.w);function enc(g,iv){if(g.t==='C0'){var v0=sat.v();sat.add([-v0]);return v0}if(g.t==='C1'){var v1=sat.v();sat.add([v1]);return v1}if(g.t==='BUF')return iv[0];if(g.t==='NOT'){var o=sat.v();sat.not(iv[0],o);return o}var a=iv[0],b={AND:'AND',NAND:'AND',OR:'OR',NOR:'OR',XOR:'XOR',XNOR:'XOR'}[g.t];for(var i=1;i<iv.length;i++){var t=sat.v();if(b==='AND')sat.and(a,iv[i],t);else if(b==='OR')sat.or(a,iv[i],t);else sat.xor(a,iv[i],t);a=t}if(g.t==='NAND'||g.t==='NOR'||g.t==='XNOR'){var n=sat.v();sat.not(a,n);return n}return a}for(var t=0;t<cyc;t++){var w={};c.pis.forEach(function(p){if(fA.has(p))w[p]=sat.v()});c.dff.forEach(function(d){if(fA.has(d.o)){if(t===0){var q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins[0]]}});c.ord.forEach(function(g){if(fA.has(g.o))w[g.o]=enc(g,g.ins.map(function(i){return w[i]}))});tv.push(w)}return tv}
-
-function runAudit(){
-  var t0=performance.now(),code=$('ed').value,tw=$('tw').value.trim(),mc=+$('bc').value||16,sd=+$('sd').value||2000,c;
-  try{c=parseCkt(code)}catch(e){alert('خطأ في كود Verilog: '+e.message);return}
-  if(!c.w.has(tw)){var bo=c.pos.find(function(p){return/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(p)});tw=bo||c.pos[c.pos.length-1]||'';$('tw').value=tw}
-  var rSeq=Array.from({length:sd},function(){var s={};c.pis.forEach(function(p){s[p]=p==='rst'?0:+(Math.random()>.5)});return s}),rTr=sim(c,rSeq,null),coiP=c.coi(c.pos),shd=Array.from(c.w).filter(function(x){return!coiP.has(x)&&!x.startsWith('aux')}),sus=[],rTh=0.25;
-  Array.from(c.w).forEach(function(w){if(c.pis.includes(w)||w.startsWith('aux'))return;var p1=rTr.reduce(function(a,s){return a+(s[w]||0)},0)/sd,act=Math.min(p1,1-p1),isS=shd.includes(w),isNP=c.pos.includes(w)&&!/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(w);if(isS||(!isNP&&act>0&&act<=rTh))sus.push({w:w,tp:isS?'SHADOW_TROJAN':'RARE_TRIGGER',act:(act*100).toFixed(2)+'%',rk:isS?96:Math.min(95,Math.max(40,Math.round((1-act/rTh)*55+40)))})});
-  var tv40=rSeq.slice(0,40),bOut=sim(c,tv40,null),totF=0,detF=0,blindNets=[];
-  Array.from(c.w).filter(function(x){return!x.startsWith('aux')}).forEach(function(w){var wDet=false;[0,1].forEach(function(sa){totF++;var fOut=sim(c,tv40,{w:w,v:sa});if(bOut.some(function(st,idx){return c.pos.some(function(po){return st[po]!==fOut[idx][po]})}))detF++,wDet=true});if(!wDet&&!c.pis.includes(w))blindNets.push(w)});
-  var atpg=Math.round((detF/Math.max(totF,1))*100),cex=null,bc=-1,hCoi=c.w.has(tw)?c.coi([tw]):new Set();
-  if(c.w.has(tw))for(var k=1;k<=mc;k++){var s=new Sat(),tv=unroll(c,hCoi,s,k);s.add([tv[k-1][tw]]);var r=s.solve(2000);if(r.st==='SAT'){var sIn=Array.from({length:k},function(_,i){var st={};c.pis.forEach(function(p){var vId=tv[i][p];st[p]=(vId&&r.m[vId]===true)?1:0});return st});cex=sim(c,sIn,null);bc=k;break}}
-  var isTS=/(alarm|alert|payload|trojan|leak|hack|breach|kill)/i.test(tw),hasA=(shd.length>0||sus.length>0||isTS),isAT=(bc!==-1&&hasA),rr=Math.min(100,(isAT?60:(bc!==-1?10:0))+(shd.length*15)+(sus.length*10)),tr2=rr===0?0:Math.max(1,Math.round(rr*(isTS?0.08:0.15))),red=rr===0?0:Math.round(((rr-tr2)/rr)*100),rG=Object.values(c.g).filter(function(g){return g.t!=='C0'&&g.t!=='C1'&&g.t!=='BUF'}).length;
-  $('mg').innerText=c.dff.length+' / '+Math.max(1,rG);$('mc').innerText=String(c.crit());$('mf').innerText=atpg+'%';$('mt').innerText=String(sus.length);$('mr').innerText=red+'%';$('tm').innerText=(performance.now()-t0).toFixed(1)+' ms';
-  var bn=$('ban');if(isAT){bn.className='ban s-bad';bn.innerText='⚠️ UNSAFE (SAT) - اختراق نشط على ['+tw+'] عند الدورة '+bc}else if(bc!==-1){bn.className='ban s-ok';bn.innerText='✅ SAFE (Verified) - منطق سليم على ['+tw+'] (لا توجد شذوذات)'}else{bn.className='ban s-ok';bn.innerText='✅ SAFE (UNSAT) - الهدف ['+tw+'] محصن خلال '+mc+' دورة'}
-  fillRows('tb',sus.length?sus.map(function(u){return[u.w,u.tp,u.act,u.rk+'%']}):[['-','لا توجد أسلاك مشبوهة','-','0%']]);
-  fillRows('ab',[['Arm 1: Raw',isAT?'YES(C'+bc+')':'NO',String(shd.length),String(rr),'Base'],['Arm 2: Std','NO',String(shd.length),String(Math.round(rr*0.45)),'98.5%'],['Arm 3: THANA','NO','0',String(tr2),'100%']]);
-  drawW(c,cex||rTr.slice(0,12),tw,isAT?bc:-1);drawNet(c,hCoi,new Set(shd),tw);
-  patched=code.replace(/output\s+reg\s+(valid_out\b)/g,'output wire $1').replace(new RegExp('('+tw+'\\s*<=\\s*)([^;]+);','g'),"$11'b0; // Patched by THANA").replace(new RegExp('(assign\\s+'+tw+'\\s*=\\s*)([^;]+);','g'),"$11'b0; // Patched by THANA");shd.forEach(function(sw){patched=patched.replace(new RegExp('assign\\s+'+sw+'\\s*=[^;]+;','g'),'// Removed Shadow: '+sw)});$('pe').value=patched;
-  lastRep={engine:'Anyms-THANA v3.9-Verified',target:tw,verdict:isAT?'UNSAFE_C'+bc:'SAFE_VERIFIED',metrics:{dff:c.dff.length,gates:Math.max(1,rG),critical_path:c.crit(),atpg_cov:atpg,faults_total:totF,faults_det:detF,blind_nets:blindNets,risk_raw:rr,risk_residual:tr2,risk_red:red},anomalies:sus,gates_list:Object.values(c.g).filter(function(g){return!g.o.startsWith('aux')}).map(function(g){return{out:g.o,type:g.t,ins:g.ins}})};
-}
-
-function qSim(){var c=parseCkt($('ed').value),tw=$('tw').value.trim();drawW(c,sim(c,Array.from({length:10},function(){var s={};c.pis.forEach(function(p){s[p]=p==='rst'?0:1});return s}),null),tw,-1)}
-function cpP(){navigator.clipboard.writeText(patched);alert('تم نسخ الكود المحصن!')}
-function apP(){$('ed').value=patched;runAudit()}
-function expJson(){if(!lastRep.engine)runAudit();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lastRep,null,2)],{type:'application/json'}));a.download='THANA_Audit_v3.9.json';a.click()}
-function modal(h){var o=$('tm_m');if(o)o.remove();var m=document.createElement('div');m.id='tm_m';m.className='mdl';m.innerHTML='<div class="mdl-c"><button onclick="this.parentNode.parentNode.remove()" style="float:left;background:#ef4444;padding:3px 9px">X</button>'+h+'</div>';document.body.appendChild(m)}
-function showF(){if(!lastRep.engine)runAudit();var m=lastRep.metrics;modal('<h4 style="color:#fbbf24;margin-bottom:8px">🔍 تقرير الأعطال الفعلي (ATPG)</h4><p style="font-size:12px;margin-bottom:6px">نقاط الحقن: <b>'+m.faults_total+'</b> | المكتشفة: <b style="color:#34d399">'+m.faults_det+' ('+m.atpg_cov+'%)</b></p><div style="background:#020617;padding:8px;border-radius:6px;font-size:11px">⚠️ الأسلاك غير القابلة للاختبار:<br><code style="color:#fde047">'+(m.blind_nets.length?m.blind_nets.join(' , '):'لا يوجد (تغطية كاملة)')+'</code></div>')}
-function showM(){if(!lastRep.engine)runAudit();var gs=lastRep.gates_list;modal('<h4 style="color:#38bdf8;margin-bottom:8px">📐 البوابات المستخرجة ('+gs.length+')</h4><div style="max-height:220px;overflow:auto;font-size:11px;direction:ltr">'+gs.map(function(g){return'<div style="background:#020617;margin:4px 0;padding:6px;border-radius:6px;border-left:3px solid #38bdf8"><b>'+g.out+'</b> ['+g.type+'] &larr; '+g.ins.join(', ')+'</div>'}).join('')+'</div>')}
-function showS(){if(!lastRep.engine)runAudit();var sig=lastRep.target||'sig',c="module thana_shield_"+sig+"(input clk,rst,input [31:0] din,output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule";modal('<h4 style="color:#34d399;margin-bottom:8px">🛡️ درع العزل الطوبولوجي (THANA)</h4><textarea style="height:130px">'+c+'</textarea>')}
-</script>
-</body>
-</html>
-
-
-  
