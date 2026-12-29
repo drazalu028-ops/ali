@@ -115,7 +115,8 @@ endmodule</textarea>
 var $=function(id){return document.getElementById(id)},patched="",lastRep={};
 function sw(id,b){document.querySelectorAll(".pane,.tab").forEach(function(x){x.classList.remove("act")});$(id).classList.add("act");b.classList.add("act")}
 function clrEd(){$("ed").value="";$("tw").value="";$("ban").className="ban s-ok";$("ban").innerText="تم المسح... الصق كود Verilog"}
-function dlV(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("ed").value],{type:"text/plain"}));a.download="design.v";a.click()}
+function 
+function dlV(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(new Array($("ed").value),{type:"text/plain"}));a.download="design.v";a.click()}
 function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$("ed").value=v.target.result};r.readAsText(f)}
 function loadEx(){$("ed").value="module test_trojan (\n  input clk, trig_a, trig_b, normal_in,\n  output reg system_breach,\n  output normal_out\n);\n  wire trigger_active;\n  assign trigger_active = trig_a & trig_b;\n  assign normal_out = normal_in ^ trig_a;\n  always @(posedge clk) begin\n    if (trigger_active) system_breach <= 1'b1;\n    else system_breach <= 1'b0;\n  end\nendmodule";$("tw").value="system_breach";runAudit()}
 function fillRows(id,rows){var el=$(id);if(!el)return;el.innerHTML="";rows.forEach(function(r){var tr=document.createElement("tr");r.forEach(function(c){var td=document.createElement("td");td.textContent=c;tr.appendChild(td)});el.appendChild(tr)})}
