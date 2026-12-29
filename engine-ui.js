@@ -32,19 +32,19 @@ function upF(e) {
 
 function loadEx() {
   $('ed').value = [
-    'module test_trojan (',
-    '  input clk, trig_a, trig_b, normal_in,',
-    '  output reg system_breach,',
-    '  output normal_out',
-    ');',
-    '  wire trigger_active;',
-    '  assign trigger_active = trig_a & trig_b;',
-    '  assign normal_out = normal_in ^ trig_a;',
-    '  always @(posedge clk) begin',
-    '    if (trigger_active) system_breach <= 1\'b1;',
-    '    else system_breach <= 1\'b0;',
-    '  end',
-    'endmodule'
+    "module test_trojan (",
+    "  input clk, trig_a, trig_b, normal_in,",
+    "  output reg system_breach,",
+    "  output normal_out",
+    ");",
+    "  wire trigger_active;",
+    "  assign trigger_active = trig_a & trig_b;",
+    "  assign normal_out = normal_in ^ trig_a;",
+    "  always @(posedge clk) begin",
+    "    if (trigger_active) system_breach <= 1'b1;",
+    "    else system_breach <= 1'b0;",
+    "  end",
+    "endmodule"
   ].join('\n');
   $('tw').value = 'system_breach';
   runAudit();
