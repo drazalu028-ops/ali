@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-
- <script>
-window.onerror = function(msg, url, line) {
-  alert("الخطأ: " + msg + "\nالملف: " + url + "\nالسطر: " + line);
-};
-</script> 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Anyms-THANA EDA v3.9</title>
@@ -38,12 +32,10 @@ canvas{background:#070a12;border:1px solid var(--b);border-radius:8px;display:bl
 table{width:100%;border-collapse:collapse;font-size:11px;direction:ltr;text-align:left}
 th,td{padding:6px;border-bottom:1px solid var(--b)}th{color:var(--a);background:#020617}
 .dock{position:fixed;bottom:0;left:0;right:0;background:#090d16;border-top:1px solid var(--b);padding:6px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:99}
-.mdl{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;display:flex;align-items:center;justify-content:center;padding:12px}
-.mdl-c{background:var(--c);border:1px solid #475569;border-radius:12px;width:100%;max-width:460px;padding:12px}
 </style>
 </head>
 <body>
-<div class="hdr"><h1>🛡️ Anyms-THANA EDA</h1><span class="bdg">v3.9 Offline</span></div>
+<div class="hdr"><h1>🛡️ Anyms-THANA EDA</h1><span class="bdg">v3.9 Verified</span></div>
 <div class="card">
   <div class="row" style="margin-bottom:6px">
     <b style="color:var(--a)">1. محرر الدائرة (RTL)</b>
@@ -96,8 +88,8 @@ endmodule</textarea>
     <button class="tab" onclick="sw('pa',this)">⚖️ المقارنة</button>
     <button class="tab" onclick="sw('pp',this)">🛡️ التحصين</button>
   </div>
-  <div id="pw" class="pane act"><canvas id="wc" width="320" height="160"></canvas></div>
-  <div id="pn" class="pane"><canvas id="sc" width="320" height="180"></canvas></div>
+  <div id="pw" class="pane act"><canvas id="wc"></canvas></div>
+  <div id="pn" class="pane"><canvas id="sc"></canvas></div>
   <div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Class</th><th>Rarity</th><th>Threat</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div id="pa" class="pane"><table><thead><tr><th>Arm</th><th>Hazard</th><th>Shadow</th><th>Risk</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
   <div id="pp" class="pane"><div class="row" style="margin-bottom:6px"><button class="bs" onclick="cpP()">📋 نسخ</button><button class="bs" onclick="apP()">⬆️ اعتماد</button></div><textarea id="pe" readonly></textarea></div>
@@ -111,17 +103,6 @@ endmodule</textarea>
 <script src="app.js"></script>
 <script src="sat.js"></script>
 <script src="Wave.js"></script>
-<script>
-var $=function(id){return document.getElementById(id)},patched="",lastRep={};
-function sw(id,b){document.querySelectorAll(".pane,.tab").forEach(function(x){x.classList.remove("act")});$(id).classList.add("act");b.classList.add("act")}
-function clrEd(){$("ed").value="";$("tw").value="";$("ban").className="ban s-ok";$("ban").innerText="تم المسح... الصق كود Verilog"}
-function 
-function dlV(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(new Array($("ed").value),{type:"text/plain"}));a.download="design.v";a.click()}
-function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$("ed").value=v.target.result};r.readAsText(f)}
-function loadEx(){$("ed").value="module test_trojan (\n  input clk, trig_a, trig_b, normal_in,\n  output reg system_breach,\n  output normal_out\n);\n  wire trigger_active;\n  assign trigger_active = trig_a & trig_b;\n  assign normal_out = normal_in ^ trig_a;\n  always @(posedge clk) begin\n    if (trigger_active) system_breach <= 1'b1;\n    else system_breach <= 1'b0;\n  end\nendmodule";$("tw").value="system_breach";runAudit()}
-function fillRows(id,rows){var el=$(id);if(!el)return;el.innerHTML="";rows.forEach(function(r){var tr=document.createElement("tr");r.forEach(function(c){var td=document.createElement("td");td.textContent=c;tr.appendChild(td)});el.appendChild(tr)})}
-function sim(c,seq,flt){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(flt&&flt.w===p)?flt.v:((sp[p]||0)&1)});c.dff.forEach(function(d){w[d.o]=(flt&&flt.w===d.o)?flt.v:st[d.o]});c.ord.forEach(function(g){if(flt&&flt.w===g.o){w[g.o]=flt.v;return}var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==="C0"?0:g.t==="C1"?1:g.t==="BUF"?i[0]:g.t==="NOT"?1-i[0]:g.t==="AND"?+i.every(function(x){return x===1}):g.t==="NAND"?+!i.every(function(x){return x===1}):g.t==="OR"?+i.some(function(x){return x===1}):g.t==="NOR"?+!i.some(function(x){return x===1}):g.t==="XOR"?i.reduce(function(a,b){return a^b},0):1-i.reduce(function(a,b){return a^b},0)});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
-</script>
 <script src="core.js"></script>
 </body>
 </html>
