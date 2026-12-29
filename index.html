@@ -115,14 +115,6 @@ endmodule</textarea>
 
 <script src="app.js"></script>
 <script src="sat.js"></script>
-<script>
-var $=function(id){return document.getElementById(id)},patched='',lastRep={};
-function sw(id,b){document.querySelectorAll('.pane,.tab').forEach(function(x){x.classList.remove('act')});$(id).classList.add('act');b.classList.add('act')}
-function clrEd(){$('ed').value='';$('tw').value='';$('ban').className='ban s-ok';$('ban').innerText='تم مسح المحرر... الصق كود Verilog'}
-function dlV(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('ed').value],{type:'text/plain'}));a.download='design.v';a.click()}
-function upF(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){$('ed').value=v.target.result};r.readAsText(f)}
-function loadEx(){$('ed').value="module test_trojan (\n    input clk,\n    input trig_a,\n    input trig_b,\n    input normal_in,\n    output reg system_breach,\n    output normal_out\n);\n    wire trigger_active;\n    assign trigger_active = trig_a & trig_b;\n    assign normal_out = normal_in ^ trig_a;\n\n    always @(posedge clk) begin\n        if (trigger_active)\n            system_breach <= 1'b1;\n        else\n            system_breach <= 1'b0;\n    end\nendmodule";$('tw').value='system_breach';runAudit()}
-function fillRows(id,rows){var el=$(id);if(el)el.innerHTML=rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join('')+'</tr>'}).join('')}
-
-function sim(c,seq,flt){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(flt&&flt.w===p)?flt.v:((sp[p]||0)&1)});c.dff.forEach(function(d){w[d.o]=(flt&&flt.w===d.o)?flt.v:st[d.o]});c.ord.forEach(function(g){if(flt&&flt.w===g.o){w[g.o]=flt.v;return}var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==='C0'?0:g.t==='C1'?1:g.t==='BUF'?i[0]:g.t==='NOT'?1-i[0]:g.t==='AND'?+i.every(function(x){return x===1}):g.t==='NAND'?+!i.every(function(x){return x===1}):g.t==='OR'?+i.some(function(x){return x===1}):g.t==='NOR'?+!i.some(function(x){return x===1}):g.t==='XOR'?i.reduce(function(a,b){return a^b},0):1-i.reduce(function(a,b){return a^b},0)});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
-
+<script src="engine-ui.js"></script>
+</body>
+</html>
