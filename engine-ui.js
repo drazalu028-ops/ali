@@ -31,18 +31,41 @@ function upF(e) {
 }
 
 function loadEx() {
-  $('ed').value = "module test_trojan (\n    input clk,\n    input trig_a,\n    input trig_b,\n    input normal_in,\n    output reg system_breach,\n    output normal_out\n);\n    wire trigger_active;\n    assign trigger_active = trig_a & trig_b;\n    assign normal_out = normal_in ^ trig_a;\n\n    always @(posedge clk) begin\n        if (trigger_active)\n            system_breach <= 1'b1;\n        else\n            system_breach <= 1'b0;\n    end\nendmodule";
+  $('ed').value = [
+    'module test_trojan (',
+    '    input clk,',
+    '    input trig_a,',
+    '    input trig_b,',
+    '    input normal_in,',
+    '    output reg system_breach,',
+    '    output normal_out',
+    ');',
+    '    wire trigger_active;',
+    '    assign trigger_active = trig_a & trig_b;',
+    '    assign normal_out = normal_in ^ trig_a;',
+    '    always @(posedge clk) begin',
+    '        if (trigger_active) system_breach <= 1\'b1;',
+    '        else system_breach <= 1\'b0;',
+    '    end',
+    'endmodule'
+  ].join('\n');
   $('tw').value = 'system_breach';
   runAudit();
 }
 
 function fillRows(id, rows) {
   var el = $(id);
-  if (el) {
-    el.innerHTML = rows.map(function(r) {
-      return '<tr>' + r.map(function(c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
-    }).join('');
-  }
+  if (!el) return;
+  el.innerHTML = '';
+  rows.forEach(function(r) {
+    var tr = document.createElement('tr');
+    r.forEach(function(cell) {
+      var td = document.createElement('td');
+      td.textContent = cell;
+      tr.appendChild(td);
+    });
+    el.appendChild(tr);
+  });
 }
 
 function sim(c, seq, flt) {
@@ -276,9 +299,3 @@ function qSim() {
   var tw = $('tw').value.trim();
   drawW(c, sim(c, Array.from({ length: 10 }, function() {
     var s = {};
-    c.pis.forEach(function(p) { s[p] = p === 'rst' ? 0 : 1; });
-    return s;
-  }), null), tw, -1);
-}
-
-function cpP() { navigator.clipboard.writeText(patched); alert('تم نسخ الكود المحصن!'); }
