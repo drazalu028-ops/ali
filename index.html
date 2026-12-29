@@ -165,6 +165,9 @@ function modal(h){var o=$('tm_m');if(o)o.remove();var m=document.createElement('
 function showF(){if(!lastRep.engine)runAudit();var m=lastRep.metrics;modal('<h4 style="color:#fbbf24;margin-bottom:8px">🔍 تقرير الأعطال الفعلي (ATPG)</h4><p style="font-size:12px;margin-bottom:6px">نقاط الحقن: <b>'+m.faults_total+'</b> | المكتشفة: <b style="color:#34d399">'+m.faults_det+' ('+m.atpg_cov+'%)</b></p><div style="background:#020617;padding:8px;border-radius:6px;font-size:11px">⚠️ الأسلاك غير القابلة للاختبار:<br><code style="color:#fde047">'+(m.blind_nets.length?m.blind_nets.join(' , '):'لا يوجد (تغطية كاملة)')+'</code></div>')}
 function showM(){if(!lastRep.engine)runAudit();var gs=lastRep.gates_list;modal('<h4 style="color:#38bdf8;margin-bottom:8px">📐 البوابات المستخرجة ('+gs.length+')</h4><div style="max-height:220px;overflow:auto;font-size:11px;direction:ltr">'+gs.map(function(g){return'<div style="background:#020617;margin:4px 0;padding:6px;border-radius:6px;border-left:3px solid #38bdf8"><b>'+g.out+'</b> ['+g.type+'] &larr; '+g.ins.join(', ')+'</div>'}).join('')+'</div>')}
 function showS(){if(!lastRep.engine)runAudit();var sig=lastRep.target||'sig',c="module thana_shield_"+sig+"(input clk,rst,input [31:0] din,output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule";modal('<h4 style="color:#34d399;margin-bottom:8px">🛡️ درع العزل الطوبولوجي (THANA)</h4><textarea style="height:130px">'+c+'</textarea>')}
+</script>
+</body>
+</html>
 
 
   
