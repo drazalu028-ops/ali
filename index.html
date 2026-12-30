@@ -140,8 +140,9 @@ function parseVerilog(code){
   cl.replace(/\bparameter\s+([a-zA-Z0-9_]+)\s*=\s*(\d+)/g,function(_,p,v){params[p]=parseInt(v,10)});
   function ev(s){return Function("with(this)return "+s.replace(/\b[a-zA-Z_]\w*\b/g,function(m){return params[m]!==undefined?params[m]:m}))()}
   function ex(kw,ls){
-    var re=new RegExp("\\b"+kw+"\\b\\s*(?:reg|wire)?\\s*(?:\\[([^:\\]]+):([^\\]]+)\\])?\\s*([^;\\)]+)","g"),m;
-    while((m=re.exec(cl))!==null){
+
+
+    var re=new RegExp("\\b"+kw+"\\b\\s*(?:reg|wire)?\\s*(?:\\[([^:\\]]+):([^\\]]+)\\])?\\s*([^;\\)]+)","g"),m;((m=re.exec(cl))!==null){
       var hi=m[1]?ev(m[1]):0,lo=m[2]?ev(m[2]):0,bw=m[1]?(Math.abs(hi-lo)+1):1;
       m[3].split(",").forEach(function(it){
         var n=it.trim().split(/\s+/)[0];
