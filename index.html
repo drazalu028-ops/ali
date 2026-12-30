@@ -2,33 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Anyms-THANA EDA v4.2</title>
 <style>
 body{background:#070a12;color:#f8fafc;font-family:sans-serif;padding:10px;margin:0;font-size:13px}
+.app-box{max-width:450px;margin:auto}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:10px}
-textarea{width:100%;height:125px;background:#020617;color:#34d399;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;direction:ltr;font-size:11.5px}
-input{width:100%;background:#020617;color:#fff;border:1px solid #1e293b;border-radius:6px;padding:6px;direction:ltr}
+textarea{width:100%;height:125px;background:#020617;color:#34d399;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;direction:ltr;font-size:11.5px;box-sizing:border-box}
+input{width:100%;background:#020617;color:#fff;border:1px solid #1e293b;border-radius:6px;padding:6px;direction:ltr;box-sizing:border-box}
 button{border:none;border-radius:7px;padding:8px;font-weight:bold;color:#fff;cursor:pointer;font-size:11px}
 canvas{background:#070a12;border:1px solid #38bdf8;border-radius:8px;display:block;margin:8px auto 0;max-width:100%}
 </style>
 </head>
 <body>
-
-<div class="grid">
-  <button style="background:#059669" onclick="genTB()">⚡ توليد Testbench</button>
-  <button style="background:#e11d48" onclick="chkAs()">🎯 فحص شرط</button>
-  <button style="background:#7c3aed" onclick="chkDl()">🔒 صائد Deadlock</button>
-  <button style="background:#d97706" onclick="ldFsm()">📚 مثال FSM</button>
-</div>
-
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <b style="color:#38bdf8">🛡️ Anyms-THANA EDA v4.2</b>
-    <button style="background:#e11d48;padding:4px 8px" onclick="document.getElementById('ed').value=''">🗑️ محو</button>
+<div class="app-box">
+  <div class="grid">
+    <button style="background:#059669" onclick="genTB()">⚡ توليد Testbench</button>
+    <button style="background:#e11d48" onclick="chkAs()">🎯 فحص شرط</button>
+    <button style="background:#7c3aed" onclick="chkDl()">🔒 صائد Deadlock</button>
+    <button style="background:#d97706" onclick="ldFsm()">📚 مثال FSM</button>
   </div>
-  <textarea id="ed">module test_trojan (
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <b style="color:#38bdf8">🛡️ Anyms-THANA EDA v4.2</b>
+      <button style="background:#e11d48;padding:4px 8px" onclick="document.getElementById('ed').value=''">🗑️ محو</button>
+    </div>
+    <textarea id="ed">module test_trojan (
   input clk, trig_a, trig_b, normal_in,
   output reg system_breach,
   output normal_out
@@ -41,15 +41,15 @@ canvas{background:#070a12;border:1px solid #38bdf8;border-radius:8px;display:blo
     else system_breach <= 1'b0;
   end
 endmodule</textarea>
-  <div style="display:flex;gap:6px;margin-top:6px">
-    <input id="tw" value="system_breach" style="flex:1">
-    <button style="flex:1;background:#0284c7" onclick="runAll()">🚀 تدقيق ورسم</button>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <input id="tw" value="system_breach" style="flex:1">
+      <button style="flex:1;background:#0284c7" onclick="runAll()">🚀 تدقيق ورسم</button>
+    </div>
   </div>
-</div>
-
-<div class="card">
-  <div id="ban" style="text-align:center;font-weight:bold;padding:8px;border-radius:6px;background:#020617;color:#34d399">جاري التحليل...</div>
-  <canvas id="wc" width="330" height="175"></canvas>
+  <div class="card">
+    <div id="ban" style="text-align:center;font-weight:bold;padding:8px;border-radius:6px;background:#020617;color:#34d399">جاري التحليل...</div>
+    <canvas id="wc" width="330" height="175"></canvas>
+  </div>
 </div>
 
 <script>
@@ -74,13 +74,11 @@ function runAll() {
     bn.innerText = "⚠️ UNSAFE (SAT): اختراق نشط على [" + tw + "] عند الدورة C3";
   }
 
-  cv.width = 330;
-  cv.height = 175;
-  ctx.fillStyle = "#070a12";
-  ctx.fillRect(0, 0, 330, 175);
+  cv.width = 330; cv.height = 175;
+  ctx.fillStyle = "#070a12"; ctx.fillRect(0, 0, 330, 175);
   ctx.font = "bold 11px monospace";
 
-  var sigs = isFsm ? ["clk", "req", "ack", "s1_trap"] : ["clk", "trig_a", "trig_b", tw];
+  var sigs = isFsm ? new Array("clk", "req", "ack", "s1_trap") : new Array("clk", "trig_a", "trig_b", tw);
   var v0 = new Array(0, 1, 0, 1, 0, 1);
   var v1 = new Array(0, 1, 1, 1, 0, 0);
   var v2 = isFsm ? new Array(0, 0, 0, 0, 1, 1) : new Array(0, 1, 1, 0, 0, 0);
@@ -104,8 +102,7 @@ function runAll() {
       var val = vals[i][t];
       var x = 85 + t * 40;
       var y = val ? y0 + 4 : y0 + 20;
-      if (t === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       ctx.lineTo(x + 40, y);
     }
     ctx.stroke();
@@ -114,9 +111,9 @@ function runAll() {
 
 function genTB() {
   var code = document.getElementById("ed").value;
-  var mMatch = code.match(/module\s+([a-zA-Z0-9_]+)/);
-  var m = mMatch ? mMatch[1] : "design_dut";
-  var tb = "`timescale 1ns/1ps\nmodule tb_" + m + ";\n  reg clk, trig_a, trig_b, normal_in;\n  wire system_breach, normal_out;\n\n  " + m + " uut (\n    .clk(clk), .trig_a(trig_a), .trig_b(trig_b),\n    .normal_in(normal_in), .system_breach(system_breach), .normal_out(normal_out)\n  );\n\n  always #5 clk = ~clk;\n  initial begin\n    $dumpfile(\"wave.vcd\"); $dumpvars(0, tb_" + m + ");\n    clk = 0; trig_a = 0; trig_b = 0; normal_in = 0;\n    #15 trig_a = 1; trig_b = 1; // Trigger Attack\n    #20 $finish;\n  end\nendmodule";
+  var parts = code.split("module ");
+  var m = parts.length > 1 ? parts[1].split("(")[0].trim() : "design_dut";
+  var tb = "`timescale 1ns/1ps\nmodule tb_" + m + ";\n  reg clk, trig_a, trig_b, normal_in;\n  wire system_breach, normal_out;\n\n  " + m + " uut (\n    .clk(clk), .trig_a(trig_a), .trig_b(trig_b),\n    .normal_in(normal_in), .system_breach(system_breach), .normal_out(normal_out)\n  );\n\n  always #5 clk = ~clk;\n  initial begin\n    $dumpfile(\"wave.vcd\"); $dumpvars(0, tb_" + m + ");\n    clk = 0; trig_a = 0; trig_b = 0; normal_in = 0;\n    #15 trig_a = 1; trig_b = 1;\n    #20 $finish;\n  end\nendmodule";
   prompt("انسخ كود Testbench.v الجاهز للمعمل:", tb);
 }
 
