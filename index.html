@@ -247,7 +247,7 @@ function showM(){var ckt=parseVerilog(document.getElementById("ed").value);pop("
 function showS(){var tw=document.getElementById("tw").value||"sig";pop("🛡️ درع العزل (XY4)","#34d399","module thana_shield_"+tw.replace(/[^a-zA-Z0-9_]/g,"_")+"(input clk, rst, input [31:0] din, output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule",true)}
 function expJson(){pop("📄 تقرير JSON","#38bdf8",JSON.stringify(auditData,null,2),true)}
   function auditDeep(c){c=cleanVerilog(c);var iss=[],adj={},ar=/\bassign\s+(\w+)\s*=\s*([^;]+);/g,m;while((m=ar.exec(c))!==null)adj[m[1]]=(m[2].match(/\b[a-zA-Z_]\w*\b/g)||[]).filter(x=>x!==m[1]);function cyc(n,v,s){v[n]=1;s[n]=1;for(var nb of(adj[n]||[])){if(!v[nb]&&cyc(nb,v,s))return 1;if(s[nb])return 1}s[n]=0;return 0}var v={},s={};Object.keys(adj).forEach(n=>{if(!v[n]&&cyc(n,v,s))iss.push("🔁 Loop:"+n)});if(/always\s*@\s*\(\s*\*\s*\)[\s\S]*?\bif\b(?![\s\S]*?\belse\b)/.test(c))iss.push("⚠️ Latch");if(/always\s*@\s*\(\s*posedge[\s\S]*?[^<>!=]=[^=]/.test(c))iss.push("⚡ Race(=)");return iss}
-var _r=runAll;runAll=function(){_r();var iss=auditDeep(document.getElementById("ed").value),bn=document.getElementById("ban");if(iss.length){bn.className="ban s-bad";bn.innerText+=" | "+iss.join(" , ")}};
+var _r=runAll;runAll=function(){_r();var iss=auditDeep(document.getElementById("ed").value),bn=document.getElementById("ban");if(iss.length){bn.className="ban s-bad";bn.innerText+="\n"+iss.join("  |  ")}};
 
 window.onload=runAll;
 </script>
