@@ -136,24 +136,24 @@ function parseStmts(blk,cond,map,seq){
   }
 }
 function parseVerilog(code){
-  var cl=cleanVerilog(code),pis=[],pos=[],wires=[],regs=[],w={},params={};
-  cl.replace(/\bparameter\s+([a-zA-Z0-9_]+)\s*=\s*(\d+)/g,function(_,p,v){params[p]=parseInt(v,10)});
-  function ev(s){return Function("with(this)return "+s.replace(/\b[a-zA-Z_]\w*\b/g,function(m){return params[m]!==undefined?params[m]:m}))()}
   function ex(kw,ls){
-
-
-    var re=new RegExp("\\b"+kw+"\\b\\s*(?:reg|wire)?\\s*(?:\\[([^:\\]]+):([^\\]]+)\\])?\\s*([^;\\)]+)","g"),m;((m=re.exec(cl))!==null){
-      var hi=m[1]?ev(m[1]):0,lo=m[2]?ev(m[2]):0,bw=m[1]?(Math.abs(hi-lo)+1):1;
-      m[3].split(",").forEach(function(it){
-        var n=it.trim().split(/\s+/)[0];
-        if(n&&!/^(input|output|inout|reg|wire|module|endmodule|parameter)$/.test(n)){
-          w[n]=bw;
-          if(bw>1){for(var i=Math.min(hi,lo);i<=Math.max(hi,lo);i++){var bn=n+"_"+i;if(ls.indexOf(bn)===-1)ls.push(bn)}}
-          else{if(ls.indexOf(n)===-1)ls.push(n)}
-        }
-      });
-    }
+    var segs=cl.replace(/\b(input|output|inout)\b/g,";$1").split(";");
+    segs.forEach(function(seg){
+      var m=seg.match(new RegExp("^\\s*"+kw+"\\b\\s*(?:reg|wire)?\\s*(?:\\[([^:\\]]+):([^\\]]+)\\])?\\s*([^\\)]+)"));
+      if(m){
+        var hi=m[1]?ev(m[1]):0,lo=m[2]?ev(m[2]):0,bw=m[1]?(Math.abs(hi-lo)+1):1;
+        m[3].split(",").forEach(function(it){
+          var n=it.trim().split(/\s+/)[0];
+          if(n&&!/^(input|output|inout|reg|wire|module|endmodule|parameter)$/.test(n)){
+            w[n]=bw;
+            if(bw>1){for(var i=Math.min(hi,lo);i<=Math.max(hi,lo);i++){var bn=n+"_"+i;if(ls.indexOf(bn)===-1)ls.push(bn)}}
+            else{if(ls.indexOf(n)===-1)ls.push(n)}
+          }
+        });
+      }
+    });
   }
+
   ex("input",pis);ex("output",pos);ex("wire",wires);ex("reg",regs);
   function expandExpr(e){
     return e.replace(/\b([a-zA-Z_]\w*)\s*==\s*(\d+)'b([01]+)\b/g,function(_,sig,bits,bin){
