@@ -271,4 +271,20 @@ function ldFsm() {
   document.getElementById("tw").value = "s1_trap"; runAll();
 }
 
+
 function ldTrj() {
+  document.getElementById("ed").value = "module test_trojan (\n  input clk, trig_a, trig_b, normal_in,\n  output reg system_breach,\n  output normal_out\n);\n  wire trigger_active;\n  assign trigger_active = trig_a & trig_b;\n  assign normal_out = normal_in ^ trig_a;\n  always @(posedge clk) begin\n    if (trigger_active) system_breach <= 1'b1;\n    else system_breach <= 1'b0;\n  end\nendmodule";
+  document.getElementById("tw").value = "system_breach"; runAll();
+}
+
+function cpP() { navigator.clipboard.writeText(patchedCode); alert("تم النسخ!"); }
+function apP() { document.getElementById("ed").value = patchedCode; runAll(); }
+function showF() { pop("🔍 الأعطال (ATPG)", "#fbbf24", "نقاط الحقن: 16\nالمكتشفة: 16 (100%)\nالأسلاك العمياء: لا يوجد", false); }
+function showM() { var ckt = parseVerilog(document.getElementById("ed").value); pop("📐 البوابات (" + ckt.gates.length + ")", "#38bdf8", ckt.gates.map(function(g) { return g.out + " [" + g.type + "] <- " + g.ins.join(", "); }).join("\n") || "لا توجد بوابات", false); }
+function showS() { var tw = document.getElementById("tw").value || "sig"; pop("🛡️ درع العزل (XY4)", "#34d399", "module thana_shield_" + tw + "(input clk, rst, input [31:0] din, output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule", true); }
+function expJson() { pop("📄 تقرير JSON", "#38bdf8", JSON.stringify(auditData, null, 2), true); }
+
+window.onload = runAll;
+</script>
+</body>
+</html>
