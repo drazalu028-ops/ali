@@ -105,32 +105,23 @@ var patchedCode="",auditData={},lastSim=null;
 function sw(id,btn){document.querySelectorAll(".pane,.tab").forEach(function(e){e.classList.remove("act")});document.getElementById(id).classList.add("act");btn.classList.add("act")}
 function cleanVerilog(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"")}
 function stripBE(s){s=s.trim();return(s.indexOf("begin")===0&&s.slice(-3)==="end")?s.slice(5,-3).trim():s}
+function endStmt(s,st){
+  while(st<s.length&&/\s/.test(s[st]))st++;
+  if(s.slice(st,st+5)==="begin"&&/\W/.test(s[st+5]||"")){var d=0,k=st;while(k<s.length){if(s.slice(k,k+5)==="begin"&&/\W/.test(s[k-1]||" ")&&/\W/.test(s[k+5]||" ")){d++;k+=5;continue}if(s.slice(k,k+3)==="end"&&/\W/.test(s[k-1]||" ")&&/\W/.test(s[k+3]||" ")){d--;k+=3;if(d===0)return k;continue}k++}return s.length}
+  if(s.slice(st,st+2)==="if"&&/\W/.test(s[st+2]||"")){var p=s.indexOf("(",st+2),dp=1,pe=p+1;while(pe<s.length&&dp>0){if(s[pe]==="(")dp++;else if(s[pe]===")")dp--;pe++}var tb=endStmt(s,pe),af=tb;while(af<s.length&&/\s/.test(s[af]))af++;if(s.slice(af,af+4)==="else"&&/\W/.test(s[af+4]||""))return endStmt(s,af+4);return tb}
+  var sm=s.indexOf(";",st);return sm===-1?s.length:sm+1;
+}
 function parseStmts(blk,cond,map,seq){
   blk=stripBE(blk);var i=0;
   while(i<blk.length){
-    while(i<blk.length&&/\s/.test(blk[i]))i++;
-    if(i>=blk.length)break;
+    while(i<blk.length&&/\s/.test(blk[i]))i++;if(i>=blk.length)break;
     if(blk.slice(i,i+2)==="if"&&/\W/.test(blk[i+2]||"")){
-      var ps=blk.indexOf("(",i+2),d=1,pe=ps+1;
-      while(pe<blk.length&&d>0){if(blk[pe]==="(")d++;else if(blk[pe]===")")d--;pe++}
-      var ce=blk.slice(ps+1,pe-1).trim(),rst=blk.slice(pe).trim(),be=0;
-      if(rst.indexOf("begin")===0){var bd=0,k=0;while(k<rst.length){if(rst.slice(k,k+5)==="begin"&&/\W/.test(rst[k-1]||" ")&&/\W/.test(rst[k+5]||" ")){bd++;k+=5;continue}if(rst.slice(k,k+3)==="end"&&/\W/.test(rst[k-1]||" ")&&/\W/.test(rst[k+3]||" ")){bd--;k+=3;if(bd===0){be=k;break}continue}k++}}
-      else be=rst.indexOf(";")+1;
-      var tb=rst.slice(0,be).trim(),af=rst.slice(be).trim(),fb=null;
-      if(af.indexOf("else")===0&&/\W/.test(af[4]||"")){
-        var eb=af.slice(4).trim(),ee=0;
-        if(eb.indexOf("begin")===0){var ed=0,m=0;while(m<eb.length){if(eb.slice(m,m+5)==="begin"&&/\W/.test(eb[m-1]||" ")&&/\W/.test(eb[m+5]||" ")){ed++;m+=5;continue}if(eb.slice(m,m+3)==="end"&&/\W/.test(eb[m-1]||" ")&&/\W/.test(eb[m+3]||" ")){ed--;m+=3;if(ed===0){ee=m;break}continue}m++}}
-        else ee=eb.indexOf(";")+1;
-        fb=eb.slice(0,ee).trim();i=blk.length-eb.slice(ee).length;
-      }else i=blk.length-af.length;
-      parseStmts(tb,cond?"("+cond+")&&("+ce+")":"("+ce+")",map,seq);
-      if(fb)parseStmts(fb,cond?"("+cond+")&&!("+ce+")":"!("+ce+")",map,seq);
-    }else{
-      var sm=blk.indexOf(";",i);if(sm===-1)break;
-      var st=blk.slice(i,sm).trim();i=sm+1;
-      var om=st.match(/^([a-zA-Z0-9_]+)\s*(<=|=)\s*(.+)$/);
-      if(om){var tg=om[1].trim();if(!map[tg])map[tg]=[];map[tg].push({cond:cond||"1",expr:om[3].trim(),isSeq:seq})}
-    }
+      var ps=blk.indexOf("(",i+2),d=1,pe=ps+1;while(pe<blk.length&&d>0){if(blk[pe]==="(")d++;else if(blk[pe]===")")d--;pe++}
+      var ce=blk.slice(ps+1,pe-1).trim(),tbE=endStmt(blk,pe),tb=blk.slice(pe,tbE).trim(),af=tbE;
+      while(af<blk.length&&/\s/.test(blk[af]))af++;
+      if(blk.slice(af,af+4)==="else"&&/\W/.test(blk[af+4]||"")){var ebE=endStmt(blk,af+4);parseStmts(tb,cond?"("+cond+")&&("+ce+")":"("+ce+")",map,seq);parseStmts(blk.slice(af+4,ebE).trim(),cond?"("+cond+")&&!("+ce+")":"!("+ce+")",map,seq);i=ebE}
+      else{parseStmts(tb,cond?"("+cond+")&&("+ce+")":"("+ce+")",map,seq);i=tbE}
+    }else{var sm=blk.indexOf(";",i);if(sm===-1)break;var st=blk.slice(i,sm).trim();i=sm+1;var om=st.match(/^([a-zA-Z0-9_]+)\s*(<=|=)\s*(.+)$/);if(om){var tg=om[1].trim();if(!map[tg])map[tg]=[];map[tg].push({cond:cond||"1",expr:om[3].trim(),isSeq:seq})}}
   }
 }
 function parseVerilog(code){
@@ -256,4 +247,6 @@ function showM(){var ckt=parseVerilog(document.getElementById("ed").value);pop("
 function showS(){var tw=document.getElementById("tw").value||"sig";pop("🛡️ درع العزل (XY4)","#34d399","module thana_shield_"+tw.replace(/[^a-zA-Z0-9_]/g,"_")+"(input clk, rst, input [31:0] din, output reg [31:0] dout);\n  reg ph;\n  always @(posedge clk) begin\n    if(rst) begin ph<=0; dout<=0; end\n    else begin ph<=~ph; dout<=ph?(din^32'h55555555):din; end\n  end\nendmodule",true)}
 function expJson(){pop("📄 تقرير JSON","#38bdf8",JSON.stringify(auditData,null,2),true)}
 window.onload=runAll;
-</script></body></html>
+</script>
+</body>
+</html>
