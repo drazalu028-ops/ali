@@ -133,6 +133,7 @@ function ldFsm(){
   document.getElementById("ed").value="module fsm_trap(input clk,req,ack,output s1,s0);\n  wire t,ns1,ns0;\n  assign t=s1&s0;\n  assign ns1=t|((~s1)&s0&req&(~ack));\n  assign ns0=t|((~s1)&(~s0)&req);\n  always @(posedge clk) begin s1<=ns1; s0<=ns0; end\nendmodule";
   document.getElementById("tw").value="s1";runAudit();setTimeout(chkDl,200);
 }
+
 window.onload=function(){setTimeout(runAudit,200)};
 </script>
 <script src="Wave.js"></script>
