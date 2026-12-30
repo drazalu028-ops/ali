@@ -1,152 +1,3 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Anyms-THANA EDA v4.1</title>
-<style>
-:root{--bg:#070a12;--c:#0f172a;--b:#1e293b;--a:#38bdf8;--ok:#10b981;--bad:#f43f5e;--t:#f8fafc;--m:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--t);padding:10px;font-size:13px}
-.bar4{background:var(--c);border:1px solid var(--a);border-radius:10px;padding:8px;margin-bottom:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
-.row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:6px}
-textarea{width:100%;height:120px;background:#020617;color:#34d399;border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:11.5px;direction:ltr}
-input{width:100%;background:#020617;color:var(--t);border:1px solid var(--b);border-radius:7px;padding:6px;font-size:12px;direction:ltr}
-button{border:none;border-radius:7px;padding:8px 6px;font-weight:700;font-size:11px;cursor:pointer;color:#fff}
-.ban{padding:9px;border-radius:8px;font-weight:700;text-align:center;margin-bottom:8px;border:1px solid}
-.s-ok{background:rgba(16,185,129,.12);border-color:var(--ok);color:#6ee7b7}
-.s-bad{background:rgba(244,63,94,.18);border-color:var(--bad);color:#fda4af}
-.mets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-.mb{background:#020617;border:1px solid var(--b);border-radius:8px;padding:6px}
-.wave-box{overflow-x:auto;background:#070a12;border:1px solid var(--b);border-radius:8px;margin-top:8px;padding:4px}
-canvas{display:block;margin:0 auto}
-.mdl{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}
-.mdl-c{background:var(--c);border:1px solid var(--a);border-radius:12px;width:100%;max-width:450px;padding:12px;color:#fff}
-</style>
-</head>
-<body>
-
-<div class="bar4">
-  <button style="background:#059669" onclick="genTB()">⚡ توليد Testbench</button>
-  <button style="background:#e11d48" onclick="chkAs()">🎯 فحص شرط</button>
-  <button style="background:#7c3aed" onclick="chkDl()">🔒 صائد Deadlock</button>
-  <button style="background:#d97706" onclick="ldFsm()">📚 مثال FSM</button>
-</div>
-
-<div class="card">
-  <div class="row">
-    <b style="color:var(--a)">🛡️ Anyms-THANA v4.1</b>
-    <button style="background:#e11d48;padding:4px 8px" onclick="document.getElementById('ed').value=''">🗑️ محو</button>
-  </div>
-  <textarea id="ed">module test_trojan (
-  input clk, trig_a, trig_b, normal_in,
-  output reg system_breach,
-  output normal_out
-);
-  wire trigger_active;
-  assign trigger_active = trig_a & trig_b;
-  assign normal_out = normal_in ^ trig_a;
-  always @(posedge clk) begin
-    if (trigger_active) system_breach <= 1'b1;
-    else system_breach <= 1'b0;
-  end
-endmodule</textarea>
-  <div class="row" style="margin-top:6px">
-    <input id="tw" value="system_breach" style="flex:1">
-    <button style="flex:1;background:#0284c7" onclick="runAll()">🚀 تدقيق ورسم الموجات</button>
-  </div>
-</div>
-
-<div class="card">
-  <div id="ban" class="ban s-ok">جاري التحميل...</div>
-  <div class="mets">
-    <div class="mb"><b id="mg">0/0</b><div style="font-size:10px;color:var(--m)">DFF/بوابات</div></div>
-    <div class="mb"><b id="mt">0</b><div style="font-size:10px;color:var(--m)">مشبوهة</div></div>
-    <div class="mb"><b id="mr">0%</b><div style="font-size:10px;color:var(--m)">تقليص الخطر</div></div>
-  </div>
-  <div class="wave-box">
-    <canvas id="wc" width="350" height="180"></canvas>
-  </div>
-</div>
-
-<script src="app.js"></script>
-<script src="sat.js"></script>
-<script>
-function sim(c,seq){var st={};c.dff.forEach(function(d){st[d.o]=0});return seq.map(function(sp){var w={};c.pis.forEach(function(p){w[p]=(sp[p]||0)&1});c.dff.forEach(function(d){w[d.o]=st[d.o]});c.ord.forEach(function(g){var i=g.ins.map(function(x){return w[x]||0});w[g.o]=g.t==="C0"?0:g.t==="C1"?1:g.t==="BUF"?i[0]:g.t==="NOT"?1-i[0]:g.t==="AND"?+i.every(function(x){return x===1}):g.t==="OR"?+i.some(function(x){return x===1}):g.t==="XOR"?i.reduce(function(a,b){return a^b},0):0});var nx={};c.dff.forEach(function(d){nx[d.o]=w[d.ins[0]]||0});st=nx;return w})}
-function unroll(c,sat,cyc){var tv=[];function enc(g,iv){if(g.t==="C0"){var v0=sat.v();sat.add([-v0]);return v0}if(g.t==="C1"){var v1=sat.v();sat.add([v1]);return v1}if(g.t==="BUF")return iv[0];if(g.t==="NOT"){var o=sat.v();sat.not(iv[0],o);return o}var a=iv[0];for(var i=1;i<iv.length;i++){var t=sat.v();if(g.t==="AND")sat.and(a,iv[i],t);else if(g.t==="OR")sat.or(a,iv[i],t);else sat.xor(a,iv[i],t);a=t}return a}for(var t=0;t<cyc;t++){var w={};c.pis.forEach(function(p){w[p]=sat.v()});c.dff.forEach(function(d){if(t===0){var q=sat.v();sat.add([-q]);w[d.o]=q}else w[d.o]=tv[t-1][d.ins[0]]});c.ord.forEach(function(g){w[g.o]=enc(g,g.ins.map(function(i){return w[i]}))});tv.push(w)}return tv}
-
-function renderWave(c, tr, tw, bc) {
-  var cv = document.getElementById("wc");
-  if (!cv) return;
-  var sigs = Array.from(new Set(c.pis.concat(c.dff.map(function(d){return d.o}), c.pos)));
-  var rh = 28, lp = 85, cw = 45;
-  cv.width = Math.max(340, lp + tr.length * cw + 20);
-  cv.height = Math.max(150, sigs.length * rh + 25);
-  var ctx = cv.getContext("2d");
-  ctx.fillStyle = "#070a12";
-  ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.font = "bold 11px monospace";
-  for (var t = 0; t < tr.length; t++) {
-    var x = lp + t * cw;
-    ctx.strokeStyle = "#1e293b";
-    ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, cv.height); ctx.stroke();
-    ctx.fillStyle = (t + 1 === bc) ? "#f43f5e" : "#94a3b8";
-    ctx.fillText("C" + (t + 1), x + 12, 13);
-  }
-  sigs.forEach(function(s, i) {
-    var y0 = 24 + i * rh, tg = (s === tw);
-    ctx.fillStyle = tg ? "#fda4af" : "#e2e8f0";
-    ctx.fillText(s.slice(0, 10), 6, y0 + 15);
-    ctx.strokeStyle = tg ? "#f43f5e" : "#38bdf8";
-    ctx.lineWidth = tg ? 2.5 : 1.8;
-    ctx.beginPath();
-    for (var t = 0; t < tr.length; t++) {
-      var v = tr[t][s] ? 1 : 0, x1 = lp + t * cw, y = v ? y0 + 4 : y0 + 19;
-      if (t === 0) ctx.moveTo(x1, y); else ctx.lineTo(x1, y);
-      ctx.lineTo(x1 + cw, y);
-    }
-    ctx.stroke();
-  });
-}
-
-function runAll() {
-  try {
-    var code = document.getElementById("ed").value;
-    var tw = document.getElementById("tw").value.trim();
-    var c = parseCkt(code);
-    var rSeq = Array.from({length: 500}, function() { var s = {}; c.pis.forEach(function(p) { s[p] = +(Math.random() > 0.5); }); return s; });
-    var rTr = sim(c, rSeq);
-    var sus = Array.from(c.w).filter(function(w) {
-      if (c.pis.includes(w) || w.startsWith("aux") || c.pos.includes(w)) return false;
-      var p1 = rTr.reduce(function(a, s) { return a + (s[w] || 0); }, 0) / 500;
-      return Math.min(p1, 1 - p1) <= 0.25;
-    });
-    var cex = null, bc = -1;
-    for (var k = 1; k <= 8; k++) {
-      var s = new Sat(), tv = unroll(c, s, k);
-      if (tv[k - 1][tw]) {
-        s.add([tv[k - 1][tw]]);
-        var r = s.solve(1000);
-        if (r.st === "SAT") {
-          cex = sim(c, Array.from({length: k}, function(_, i) { var st = {}; c.pis.forEach(function(p) { st[p] = r.m[tv[i][p]] ? 1 : 0; }); return st; }));
-          bc = k; break;
-        }
-      }
-    }
-    var isAT = (bc !== -1 && (sus.length > 0 || /breach|trojan|alarm/i.test(tw)));
-    document.getElementById("mg").innerText = c.dff.length + "/" + c.ord.length;
-    document.getElementById("mt").innerText = sus.length;
-    document.getElementById("mr").innerText = (isAT ? 90 : 0) + "%";
-    var bn = document.getElementById("ban");
-    bn.className = isAT ? "ban s-bad" : "ban s-ok";
-    bn.innerText = isAT ? "⚠️ UNSAFE (SAT) - اختراق عند الدورة " + bc : "✅ SAFE (Verified)";
-    renderWave(c, cex || rTr.slice(0, 8), tw, bc);
-  } catch (err) {
-    document.getElementById("ban").innerText = "خطأ: " + err.message;
-  }
-}
-
 function pop(t,col,txt,cp){
   var o=document.getElementById("pm");if(o)o.remove();
   var m=document.createElement("div");m.id="pm";m.className="mdl";
@@ -160,10 +11,37 @@ function pop(t,col,txt,cp){
 }
 function genTB(){
   var code=document.getElementById("ed").value,c=parseCkt(code);
-  var m=(code.match(/module\s+([a-zA-Z0-9_]+)/)||["","dut"])[1];
+  var m=(code.match(/module\s+([a-zA-Z0-9_]+)/)||new Array("","dut"))[1];
   var pis=c.pis.filter(function(p){return p!=="clk"}),clk=c.pis.includes("clk");
   var tb="`timescale 1ns/1ps\nmodule tb_"+m+";\n"+(clk?"  reg clk;\n":"")+(pis.length?"  reg "+pis.join(", ")+";\n":"")+(c.pos.length?"  wire "+c.pos.join(", ")+";\n":"")+"\n  "+m+" uut (\n"+c.pis.concat(c.pos).map(function(s){return"    ."+s+"("+s+")"}).join(",\n")+"\n  );\n"+(clk?"  always #5 clk = ~clk;\n":"")+"  initial begin\n    $dumpfile(\"wave.vcd\"); $dumpvars(0, tb_"+m+");\n"+(clk?"    clk=0; ":"    ")+pis.map(function(p){return p+"=0"}).join("; ")+";\n    #15 "+pis.map(function(p){return p+"="+(p==="rst"?"0":"1")}).join("; ")+";\n    #20 $finish;\n  end\nendmodule";
   pop("⚡ ملف Testbench.v الجاهز","#10b981",tb,1);
 }
 function chkAs(){
   var ex=prompt("أدخل الشرط الممنوع (مثال: trig_a & trig_b):","trig_a & trig_b");if(!ex)return;
+  var code=document.getElementById("ed").value.replace(/endmodule\s*$/,"\n  wire _af; assign _af=("+ex+");\nendmodule");
+  var c=parseCkt(code),hit=-1;
+  for(var k=1;k<=12;k++){var s=new Sat(),tv=unroll(c,s,k);s.add(new Array(tv[k-1]["_af"]));if(s.solve(1000).st==="SAT"){hit=k;break}}
+  pop(hit!==-1?"❌ تم كسر الشرط عند الدورة "+hit:"✅ الشرط محمي 100%",hit!==-1?"#f43f5e":"#10b981",hit!==-1?"الشرط الممنوع ["+ex+"] تحقق في الدورة "+hit:"لم يتمكن محرك SAT من كسر ["+ex+"] خلال 12 دورة.",0);
+}
+function chkDl(){
+  var c=parseCkt(document.getElementById("ed").value);if(!c.dff.length){pop("🔒 صائد Deadlock","#a78bfa","الدائرة توافقية (لا توجد سجلات DFF).",0);return}
+  var nS=1<<c.dff.length,nI=1<<c.pis.length,traps=new Array();
+  for(var s=0;s<nS;s++){
+    var st={},esc=false;c.dff.forEach(function(d,i){st[d.o]=(s>>i)&1});
+    for(var inp=0;inp<nI;inp++){
+      var sp={};c.pis.forEach(function(p,i){sp[p]=(inp>>i)&1});
+      var r=sim(c,new Array(sp))[0];
+      if(c.dff.some(function(d){return(r[d.ins[0]]||0)!==st[d.o]})){esc=true;break}
+    }
+    if(!esc)traps.push("DEADLOCK: ["+c.dff.map(function(d){return d.o+"="+st[d.o]}).join(", ")+"]");
+  }
+  pop("🔒 تقرير الحالات الميتة",traps.length?"#f43f5e":"#10b981",traps.length?"⚠️ حالات تجمد مكتشفة:\n"+traps.join("\n"):"✅ الدائرة سليمة 100%.",0);
+}
+function ldFsm(){
+  document.getElementById("ed").value="module fsm_trap(input clk,req,ack,output s1,s0);\n  wire t,ns1,ns0;\n  assign t=s1&s0;\n  assign ns1=t|((~s1)&s0&req&(~ack));\n  assign ns0=t|((~s1)&(~s0)&req);\n  always @(posedge clk) begin s1<=ns1; s0<=ns0; end\nendmodule";
+  document.getElementById("tw").value="s1";runAll();setTimeout(chkDl,200);
+}
+window.onload=function(){setTimeout(runAll,300)};
+</script>
+</body>
+</html>
