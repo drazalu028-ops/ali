@@ -170,15 +170,38 @@ function parseStmts(blk,cond,map,seq){
       else{parseStmts(tb,cond?"("+cond+")&&("+ce+")":"("+ce+")",map,seq);i=tbE}
     }else{var sm=blk.indexOf(";",i);if(sm===-1)break;var st=blk.slice(i,sm).trim();i=sm+1;var om=st.match(/^([a-zA-Z0-9_]+)\s*(<=|=)\s*(.+)$/);if(om){var tg=om[1].trim();if(!map[tg])map[tg]=[];map[tg].push({cond:cond||"1",expr:om[3].trim(),isSeq:seq})}}
   }
+}function flattenModules(code){
+  var cl=cleanVerilog(code),mods={};
+  var mRe=/\bmodule\s+(\w+)\s*\(([^)]*)\)\s*;([\s\S]*?)\bendmodule\b/g,m;
+  while((m=mRe.exec(cl))!==null)mods[m[1]]={ports:m[2].split(",").map(function(p){return p.trim().split(/\s+/).pop()}),body:m[3]};
+  var names=Object.keys(mods);if(names.length<2)return cl;
+  var top=mods[names[names.length-1]].body;
+  names.slice(0,-1).forEach(function(mn){
+    var insRe=new RegExp("\\b"+mn+"\\s+(\\w+)\\s*\\(([^;]+)\\)\\s*;","g");
+    top=top.replace(insRe,function(_,inst,conns){
+      var sub=mods[mn].body,map={};
+      conns.replace(/\.(\w+)\s*\(([^)]+)\)/g,function(__,p,w){map[p]=w.trim()});
+      Object.keys(map).forEach(function(p){sub=sub.replace(new RegExp("\\b"+p+"\\b","g"),map[p])});
+      sub=sub.replace(/\b(input|output|wire|reg)\b[^;]*;/g,"");
+      return"\n// Elaborated "+inst+"\n"+sub;
+    });
+  });
+  var topHeader=cl.match(new RegExp("\\bmodule\\s+"+names[names.length-1]+"\\s*\\([^)]*\\)\\s*;"))[0];
+return topHeader+"\n"+top+"\nendmodule";
+
 }
 function parseVerilog(code){
-  var cl=cleanVerilog(code),pis=[],pos=[],wires=[],regs=[],w={};
+  var cl=flattenModules(code),pis=[],pos=[],wires=[],regs=[],w={};
   function ex(kw,ls){var re=new RegExp("\\b"+kw+"\\b\\s*(?:reg|wire)?\\s*(?:\\[(\\d+):(\\d+)\\])?\\s*([^;\\)]+)","g"),m;while((m=re.exec(cl))!==null){var bw=m[1]?(Math.abs(parseInt(m[1],10)-parseInt(m[2],10))+1):1;m[3].split(",").forEach(function(it){var n=it.trim().split(/\s+/)[0];if(n&&!/^(input|output|inout|reg|wire|module|endmodule)$/.test(n)){if(ls.indexOf(n)===-1)ls.push(n);w[n]=bw}})}}
   ex("input",pis);ex("output",pos);ex("wire",wires);ex("reg",regs);
   var map={},ar=/\bassign\s+([a-zA-Z0-9_]+)\s*=\s*([^;]+);/g,am;
   while((am=ar.exec(cl))!==null){var lh=am[1].trim();if(!map[lh])map[lh]=[];map[lh].push({cond:"1",expr:am[2].trim(),isSeq:false})}
-  var alr=/\balways\s*@\s*\(([^)]+)\)\s*begin([\s\S]*?)end/g,al;
-  while((al=alr.exec(cl))!==null)parseStmts(al[2],null,map,/posedge|negedge/.test(al[1]));
+  var alr=/\balways\s*@\s*\(([^)]+)\)/g,al;
+  while((al=alr.exec(cl))!==null){
+    var startB=al.index+al[0].length,endB=endStmt(cl,startB);
+    parseStmts(cl.slice(startB,endB),null,map,/posedge|negedge/.test(al[1]));
+    alr.lastIndex=endB;
+  }
   var gts=[],dffs=[];
   Object.keys(map).forEach(function(lh){
     var rl=map[lh],sq=rl.some(function(r){return r.isSeq}),ins=[];
@@ -189,6 +212,7 @@ function parseVerilog(code){
   });
   return{pis:pis,pos:pos,wires:wires,regs:regs,widths:w,gates:gts,dffList:dffs,dffs:dffs.length};
 }
+
 function evalEx(ex,env){
   var js=ex.replace(/(\d+)'b([01_]+)/gi,function(_,w,b){return String(parseInt(b.replace(/_/g,""),2))}).replace(/(\d+)'h([0-9a-f_]+)/gi,function(_,w,h){return String(parseInt(h.replace(/_/g,""),16))}).replace(/(\d+)'d(\d+)/gi,"$2").replace(/~&/g,"!").replace(/~/g,"!").replace(/&/g,"&&").replace(/\|/g,"||").replace(/\^/g,"!=");
   js=js.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g,function(id){return(id==="true"||id==="false")?id:(env[id]!==undefined?String(env[id]):"0")});
