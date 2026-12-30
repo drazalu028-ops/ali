@@ -120,7 +120,7 @@ function parseVerilog(c){
     });
   }
   ex("input",pis);ex("output",pos);ex("wire",wires);ex("reg",regs);
-  function xp(e){return e.replace(/\b([a-zA-Z_]\w*)\s*==\s*(\d+)'b([01]+)\b/g,function(_,s,b,bn){var t=[];for(var i=0;i<bn.length;i++)t.push((bn[i]==="0"?"~":"")+s+"_"+(bn.length-1-i));return"("+t.join("&")+")"}).replace(/\b([a-zA-Z_]\w*)\[(\d+)\]/g,"$1_$2")}
+    function xp(e){return e.replace(/([a-zA-Z_]\w*)\s*==\s*\d+'b([01]+)/g,function(_,s,bn){var t=[];for(var i=0;i<bn.length;i++)t.push((bn[i]==="0"?"~":"")+s+"_"+(bn.length-1-i));return"("+t.join("&")+")"}).replace(/([a-zA-Z_]\w*)\[(\d+)\]/g,"$1_$2")}
   var mp={},ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g,am;
   while((am=ar.exec(cl))!==null){var lh=am[1].trim().replace(/\[(\d+)\]/g,"_$1");if(!mp[lh])mp[lh]=[];mp[lh].push({cond:"1",expr:xp(am[2].trim()),isSeq:false})}
   var alr=/\balways\s*@\s*\(([^)]+)\)/g,al;
