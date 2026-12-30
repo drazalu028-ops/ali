@@ -309,7 +309,6 @@ function expJson(){pop("📄 تقرير JSON","#38bdf8",JSON.stringify(auditData
 var _r=runAll;runAll=function(){_r();var ed=document.getElementById("ed").value,iss=auditDeep(ed),bn=document.getElementById("ban");if(iss.length){bn.className="ban s-bad";bn.innerText+="\n"+iss.join("  |  ")}patchedCode=patchedCode.replace(/(always\s*@\s*\(\s*posedge[\s\S]*?end)/g,function(b){return b.replace(/([^<>!=])=([^=])/g,"$1<=$2")});var pe=document.getElementById("pe");if(pe)pe.value=patchedCode};
 
 window.onload=runAll;
-</script>
 function toDIMACS(ckt){
   var vm={},nv=1,cl=[];
   function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
