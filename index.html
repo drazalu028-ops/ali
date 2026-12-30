@@ -120,7 +120,7 @@ function parseVerilog(c){
     });
   }
   ex("input",pis);ex("output",pos);ex("wire",wires);ex("reg",regs);
-    cl=cl.replace(/\b([a-zA-Z_]\w*)\s*(<=|=)\s*\d+'b([01]+)\s*;/g,function(_,s,op,bn){if((w[s]||1)<=1)return s+" "+op+" 1'b"+bn+";";var r=[];for(var i=0;i<bn.length;i++)r.push(s+"_"+(bn.length-1-i)+" "+op+" 1'b"+bn[i]+";");return"begin "+r.join(" ")+" end"});
+      cl=cl.replace(/\b([a-zA-Z_]\w*)\s*(<=|=)\s*\1\s*\+\s*1\s*;/g,function(_,s,op){var bw=w[s]||1;if(bw<=1)return s+" "+op+" ~"+s+";";var r=[s+"_0 "+op+" ~"+s+"_0;"];for(var i=1;i<bw;i++){var c=[];for(var j=0;j<i;j++)c.push(s+"_"+j);r.push(s+"_"+i+" "+op+" "+s+"_0?("+s+"_"+i+"^("+c.join("&")+")):"+s+"_"+i+";")}return"begin "+r.join(" ")+" end"}).replace(/\b([a-zA-Z_]\w*)\s*(<=|=)\s*\d+'b([01]+)\s*;/g,function(_,s,op,bn){if((w[s]||1)<=1)return s+" "+op+" 1'b"+bn+";";var r=[];for(var i=0;i<bn.length;i++)r.push(s+"_"+(bn.length-1-i)+" "+op+" 1'b"+bn[i]+";");return"begin "+r.join(" ")+" end"});
     function xp(e){return e.replace(/([a-zA-Z_]\w*)\s*==\s*\d+'b([01]+)/g,function(_,s,bn){var t=[];for(var i=0;i<bn.length;i++)t.push((bn[i]==="0"?"~":"")+s+"_"+(bn.length-1-i));return"("+t.join("&")+")"}).replace(/([a-zA-Z_]\w*)\[(\d+)\]/g,"$1_$2")}
   var mp={},ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g,am;
   while((am=ar.exec(cl))!==null){var lh=am[1].trim().replace(/\[(\d+)\]/g,"_$1");if(!mp[lh])mp[lh]=[];mp[lh].push({cond:"1",expr:xp(am[2].trim()),isSeq:false})}
@@ -148,7 +148,7 @@ function stepCkt(ckt,st,iv){
   return{env:env,nextState:ns};
 }
 function solveBMC(ckt,tp,mc){
-  var dp=ckt.pis.filter(function(p){return p!=="clk"}),nc=Math.min(1<<dp.length,64);
+    var dp=ckt.pis.filter(function(p){return p!=="clk"}),sigs=["clk"].concat(dp,ckt.dffList).filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,8);
   function bVec(m){var v={};dp.forEach(function(p,i){var w=ckt.widths[p]||1;v[p]=w===1?((m>>i)&1):(m%(1<<Math.min(w,4)))});if(v.rst!==undefined)v.rst=0;return v}
   var ist={};ckt.dffList.forEach(function(d){ist[d]=0});
   var q=[{state:ist,trace:[]}],vis={},bt=null;
@@ -239,7 +239,9 @@ function drawTopo(ckt,tw,bad){
   nd.forEach(function(n){var p=pos[n],b=(n===tw&&bad);ctx.fillStyle=b?"#881337":"#0f172a";ctx.strokeStyle=b?"#f43f5e":"#38bdf8";ctx.lineWidth=1.6;ctx.fillRect(p.x-28,p.y-12,56,24);ctx.strokeRect(p.x-28,p.y-12,56,24);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(n.slice(0,8),p.x,p.y+4)});
 }
 function ldTrj(){document.getElementById("ed").value="module test_trojan (\n  input clk, trig_a, trig_b, normal_in,\n  output reg system_breach,\n  output normal_out\n);\n  wire trigger_active;\n  assign trigger_active = trig_a & trig_b;\n  assign normal_out = normal_in ^ trig_a;\n  always @(posedge clk) begin\n    if (trigger_active) system_breach <= 1'b1;\n    else system_breach <= 1'b0;\n  end\nendmodule";document.getElementById("tw").value="system_breach";runAll()}
-function ldFsm(){document.getElementById("ed").value="module fsm_trap (\n  input clk, req, ack,\n  output reg s1, s0\n);\n  wire trap = s1 & s0;\n  always @(posedge clk) begin\n    s1 <= trap | ((~s1) & s0 & req & (~ack));\n    s0 <= trap | ((~s1) & (~s0) & req);\n  end\nendmodule";document.getElementById("tw").value="s1 & s0";runAll()}
+
+var exIdx=0;function ldFsm(){var exs=[{c:"module fsm_vec (\n  input clk, rst, go,\n  output trap\n);\n  reg [1:0] state;\n  assign trap = (state == 2'b11);\n  always @(posedge clk) begin\n    if (rst) state <= 2'b00;\n    else if (state == 2'b00 && go) state <= 2'b01;\n    else if (state == 2'b01) state <= 2'b11;\n  end\nendmodule",t:"trap"},{c:"module counter_trap (\n  input clk, rst,\n  output overflow\n);\n  reg [1:0] cnt;\n  assign overflow = (cnt == 2'b11);\n  always @(posedge clk) begin\n    if (rst) cnt <= 2'b00;\n    else cnt <= cnt + 1;\n  end\nendmodule",t:"overflow"},{c:"module param_match #(parameter W = 3) (\n  input [W-1:0] data,\n  output match\n);\n  assign match = (data == 3'b101);\nendmodule",t:"match"},{c:"module cdc_demo (\n  input clk_a, clk_b, din,\n  output reg dout\n);\n  reg sync1;\n  always @(posedge clk_a) begin\n    sync1 <= din;\n  end\n  always @(posedge clk_b) begin\n    dout <= sync1;\n  end\nendmodule",t:"dout"}];var x=exs[exIdx++%exs.length];document.getElementById("ed").value=x.c;document.getElementById("tw").value=x.t;runAll()}
+               
 function clrAll(){document.getElementById("ed").value="";document.getElementById("tw").value="";document.getElementById("ban").className="ban s-ok";document.getElementById("ban").innerText="جاهز للفحص..."}
 function cpP(){var e=document.getElementById("pe");e.select();document.execCommand("copy")}
 function apP(){document.getElementById("ed").value=document.getElementById("pe").value;runAll()}
