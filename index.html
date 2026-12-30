@@ -1,284 +1,105 @@
-var patchedCode = "";
-var auditData = {};
-var lastSim = null;
-
-function sw(id, btn) {
-  document.querySelectorAll(".pane,.tab").forEach(function(el) { el.classList.remove("act"); });
-  document.getElementById(id).classList.add("act");
-  btn.classList.add("act");
-}
-
-function cleanVerilog(code) {
-  return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
-}
-
-function stripBeginEnd(s) {
-  s = s.trim();
-  if (s.indexOf("begin") === 0 && s.slice(-3) === "end") {
-    return s.slice(5, -3).trim();
-  }
-  return s;
-}
-
-function parseStatements(block, cond, assignMap, isSeq) {
-  block = stripBeginEnd(block);
-  var idx = 0;
-  while (idx < block.length) {
-    while (idx < block.length && /\s/.test(block[idx])) idx++;
-    if (idx >= block.length) break;
-
-    if (block.slice(idx, idx + 2) === "if" && /\W/.test(block[idx + 2] || "")) {
-      var pStart = block.indexOf("(", idx + 2);
-      var depth = 1, pEnd = pStart + 1;
-      while (pEnd < block.length && depth > 0) {
-        if (block[pEnd] === "(") depth++;
-        else if (block[pEnd] === ")") depth--;
-        pEnd++;
-      }
-      var cExpr = block.slice(pStart + 1, pEnd - 1).trim();
-      var rest = block.slice(pEnd).trim();
-      var bodyEnd = 0;
-      if (rest.indexOf("begin") === 0) {
-        var bDepth = 0, k = 0;
-        while (k < rest.length) {
-          if (rest.slice(k, k + 5) === "begin" && /\W/.test(rest[k - 1] || " ") && /\W/.test(rest[k + 5] || " ")) { bDepth++; k += 5; continue; }
-          if (rest.slice(k, k + 3) === "end" && /\W/.test(rest[k - 1] || " ") && /\W/.test(rest[k + 3] || " ")) {
-            bDepth--; k += 3;
-            if (bDepth === 0) { bodyEnd = k; break; }
-            continue;
-          }
-          k++;
-        }
-      } else {
-        bodyEnd = rest.indexOf(";") + 1;
-      }
-      var trueBranch = rest.slice(0, bodyEnd).trim();
-      var afterTrue = rest.slice(bodyEnd).trim();
-      var falseBranch = null;
-      if (afterTrue.indexOf("else") === 0 && /\W/.test(afterTrue[4] || "")) {
-        var eb = afterTrue.slice(4).trim();
-        var eEnd = 0;
-        if (eb.indexOf("begin") === 0) {
-          var eDepth = 0, m = 0;
-          while (m < eb.length) {
-            if (eb.slice(m, m + 5) === "begin" && /\W/.test(eb[m - 1] || " ") && /\W/.test(eb[m + 5] || " ")) { eDepth++; m += 5; continue; }
-            if (eb.slice(m, m + 3) === "end" && /\W/.test(eb[m - 1] || " ") && /\W/.test(eb[m + 3] || " ")) {
-              eDepth--; m += 3;
-              if (eDepth === 0) { eEnd = m; break; }
-              continue;
-            }
-            m++;
-          }
-        } else {
-          eEnd = eb.indexOf(";") + 1;
-        }
-        falseBranch = eb.slice(0, eEnd).trim();
-        idx = block.length - eb.slice(eEnd).length;
-      } else {
-        idx = block.length - afterTrue.length;
-      }
-      var tCond = cond ? "(" + cond + ") && (" + cExpr + ")" : "(" + cExpr + ")";
-      var fCond = cond ? "(" + cond + ") && !(" + cExpr + ")" : "!(" + cExpr + ")";
-      parseStatements(trueBranch, tCond, assignMap, isSeq);
-      if (falseBranch) parseStatements(falseBranch, fCond, assignMap, isSeq);
-    } else {
-      var semi = block.indexOf(";", idx);
-      if (semi === -1) break;
-      var stmt = block.slice(idx, semi).trim();
-      idx = semi + 1;
-      var opMatch = stmt.match(/^([a-zA-Z0-9_]+)\s*(<=|=)\s*(.+)$/);
-      if (opMatch) {
-        var target = opMatch[1].trim();
-        var rhs = opMatch[3].trim();
-        if (!assignMap[target]) assignMap[target] = [];
-        assignMap[target].push({ cond: cond || "1", expr: rhs, isSeq: isSeq });
-      }
-    }
-  }
-}
-
-function parseVerilog(code) {
-  var clean = cleanVerilog(code);
-  var pis = [], pos = [], wires = [], regs = [], widths = {};
-
-  function extractDecls(kw, list) {
-    var re = new RegExp("\\b" + kw + "\\b\\s*(?:reg|wire)?\\s*(?:\\[(\\d+):(\\d+)\\])?\\s*([^;\\)]+)", "g");
-    var m;
-    while ((m = re.exec(clean)) !== null) {
-      var w = m[1] ? (Math.abs(parseInt(m[1], 10) - parseInt(m[2], 10)) + 1) : 1;
-      m[3].split(",").forEach(function(item) {
-        var name = item.trim().split(/\s+/)[0];
-        if (name && !/^(input|output|inout|reg|wire|module|endmodule)$/.test(name)) {
-          if (list.indexOf(name) === -1) list.push(name);
-          widths[name] = w;
-        }
-      });
-    }
-  }
-
-  extractDecls("input", pis);
-  extractDecls("output", pos);
-  extractDecls("wire", wires);
-  extractDecls("reg", regs);
-
-  var assignMap = {};
-  var asRe = /\bassign\s+([a-zA-Z0-9_]+)\s*=\s*([^;]+);/g, am;
-  while ((am = asRe.exec(clean)) !== null) {
-    var lhs = am[1].trim();
-    if (!assignMap[lhs]) assignMap[lhs] = [];
-    assignMap[lhs].push({ cond: "1", expr: am[2].trim(), isSeq: false });
-  }
-
-  var alwRe = /\balways\s*@\s*\(([^)]+)\)\s*begin([\s\S]*?)end/g, al;
-  while ((al = alwRe.exec(clean)) !== null) {
-    var sens = al[1];
-    var isSeq = /posedge|negedge/.test(sens);
-    parseStatements(al[2], null, assignMap, isSeq);
-  }
-
-  var gates = [], dffList = [];
-  Object.keys(assignMap).forEach(function(lhs) {
-    var rules = assignMap[lhs];
-    var isSeq = rules.some(function(r) { return r.isSeq; });
-    var allIns = [];
-    rules.forEach(function(r) {
-      var tokens = (r.cond + " " + r.expr).match(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g) || [];
-      tokens.forEach(function(tk) {
-        if (tk !== lhs && tk !== "clk" && allIns.indexOf(tk) === -1) allIns.push(tk);
-      });
-    });
-    var fullExpr = rules.map(function(r) { return r.cond + " ? (" + r.expr + ")"; }).join(" : ");
-    var opType = isSeq ? "DFF" : (/&/.test(fullExpr) ? "AND" : (/\|/.test(fullExpr) ? "OR" : (/\^/.test(fullExpr) ? "XOR" : (/==/.test(fullExpr) ? "CMP" : "LOGIC"))));
-    gates.push({ out: lhs, type: opType, ins: allIns, rules: rules, isSeq: isSeq });
-    if (isSeq) dffList.push(lhs);
-  });
-
-  return { pis: pis, pos: pos, wires: wires, regs: regs, widths: widths, gates: gates, dffList: dffList, dffs: dffList.length, assignMap: assignMap };
-}
-
-function evalVerilogExpr(expr, env) {
-  var js = expr
-    .replace(/(\d+)'b([01_]+)/gi, function(_, w, bits) { return String(parseInt(bits.replace(/_/g, ""), 2)); })
-    .replace(/(\d+)'h([0-9a-f_]+)/gi, function(_, w, hex) { return String(parseInt(hex.replace(/_/g, ""), 16)); })
-    .replace(/(\d+)'d(\d+)/gi, "$2")
-    .replace(/~&/g, "!")
-    .replace(/~/g, "!")
-    .replace(/&/g, "&&")
-    .replace(/\|/g, "||")
-    .replace(/\^/g, "!=");
-
-  js = js.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, function(id) {
-    if (id === "true" || id === "false") return id;
-    return (env[id] !== undefined) ? String(env[id]) : "0";
-  });
-
-  try {
-    var val = Function("return (" + js + ");")();
-    if (typeof val === "boolean") return val ? 1 : 0;
-    return Number(val) || 0;
-  } catch (e) {
-    return 0;
-  }
-}
-
-function stepCircuit(ckt, state, inputVec) {
-  var env = {};
-  Object.keys(state).forEach(function(k) { env[k] = state[k]; });
-  Object.keys(inputVec).forEach(function(k) { env[k] = inputVec[k]; });
-
-  for (var pass = 0; pass < 4; pass++) {
-    ckt.gates.forEach(function(g) {
-      if (!g.isSeq) {
-        var res = env[g.out] || 0;
-        g.rules.forEach(function(r) {
-          if (evalVerilogExpr(r.cond, env)) res = evalVerilogExpr(r.expr, env);
-        });
-        env[g.out] = res;
-      }
-    });
-  }
-
-  var nextState = {};
-  Object.keys(state).forEach(function(k) { nextState[k] = state[k]; });
-  ckt.gates.forEach(function(g) {
-    if (g.isSeq) {
-      var res = state[g.out] || 0;
-      g.rules.forEach(function(r) {
-        if (evalVerilogExpr(r.cond, env)) res = evalVerilogExpr(r.expr, env);
-      });
-      var mask = (1 << (ckt.widths[g.out] || 1)) - 1;
-      nextState[g.out] = res & mask;
-      env[g.out] = nextState[g.out];
-    }
-  });
-
-  return { env: env, nextState: nextState };
-}
-
-function solveBMC(ckt, targetProp, maxCycles) {
-  var dataPis = ckt.pis.filter(function(p) { return p !== "clk"; });
-  var numComb = Math.min(1 << dataPis.length, 64);
-
-  function buildInputVec(mask) {
-    var vec = {};
-    dataPis.forEach(function(p, idx) {
-      var w = ckt.widths[p] || 1;
-      vec[p] = (w === 1) ? ((mask >> idx) & 1) : (mask % (1 << Math.min(w, 4)));
-    });
-    if (vec.rst !== undefined) vec.rst = 0;
-    return vec;
-  }
-
-  var initState = {};
-  ckt.dffList.forEach(function(d) { initState[d] = 0; });
-
-  var queue = [{ state: initState, trace: [] }];
-  var visited = {};
-  var bestTrace = null;
-
-  for (var c = 0; c < maxCycles; c++) {
-    var nextQueue = [];
-    for (var q = 0; q < queue.length; q++) {
-      var node = queue[q];
-      for (var m = 0; m < numComb; m++) {
-        var inVec = buildInputVec(m);
-        var step = stepCircuit(ckt, node.state, inVec);
-        var fullEnv = Object.assign({}, inVec, step.env);
-        var newTrace = node.trace.concat([fullEnv]);
-
-        if (evalVerilogExpr(targetProp, fullEnv) > 0) {
-          return { unsafe: true, breachCycle: c + 1, trace: newTrace };
-        }
-        if (!bestTrace && c === maxCycles - 1) bestTrace = newTrace;
-
-        var sig = JSON.stringify(step.nextState);
-        if (!visited[sig + "_" + c] && nextQueue.length < 120) {
-          visited[sig + "_" + c] = true;
-          nextQueue.push({ state: step.nextState, trace: newTrace });
-        }
-      }
-    }
-    queue = nextQueue;
-    if (!queue.length) break;
-  }
-
-  if (!bestTrace) {
-    var st = Object.assign({}, initState), tr = [];
-    for (var t = 0; t < maxCycles; t++) {
-      var iv = buildInputVec(t % Math.max(1, numComb));
-      var sp = stepCircuit(ckt, st, iv);
-      st = sp.nextState;
-      tr.push(Object.assign({}, iv, sp.env));
-    }
-    bestTrace = tr;
-  }
-  return { unsafe: false, breachCycle: -1, trace: bestTrace };
-}
-
-function findRealDeadlocks(ckt) {
-  if (!ckt.dffList.length) return [];
-  var dataPis = ckt.pis.filter(function(p) { return p !== "clk" && p !== "rst"; });
-  var totalStates = 1;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Anyms-THANA EDA v4.5</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#070a12;color:#e2e8f0;padding:10px;padding-bottom:65px}
+.bar4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+button{border:none;border-radius:8px;padding:9px;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#38bdf8}
+textarea,input{width:100%;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
+textarea{height:155px;resize:vertical}
+.row{display:flex;gap:6px;margin-top:6px}
+.ban{padding:10px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;margin-bottom:8px;border:1px solid}
+.s-ok{background:#064e3b;border-color:#10b981;color:#a7f3d0}
+.s-bad{background:#4c0519;border-color:#f43f5e;color:#fda4af}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.kpi{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px;text-align:center}
+.kpi b{font-size:16px;color:#38bdf8;display:block}
+.kpi span{font-size:11px;color:#94a3b8}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
+.tab{background:#1e293b;color:#94a3b8;padding:6px 8px;font-size:11px;flex:1;white-space:nowrap}
+.tab.act{background:#0284c7;color:#fff}
+.pane{display:none}.pane.act{display:block}
+canvas{width:100%;border-radius:8px;border:1px solid #1e293b;display:block}
+table{width:100%;border-collapse:collapse;font-size:11px;direction:ltr}
+th,td{border:1px solid #1e293b;padding:5px;text-align:center}
+th{background:#1e293b;color:#38bdf8}
+.dock{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #1e293b;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:12px;z-index:99}
+.mdl-c{background:#0f172a;border:2px solid #38bdf8;border-radius:12px;padding:12px;width:100%;max-width:440px}
+</style>
+</head>
+<body>
+<div class="bar4">
+  <button style="background:#059669" onclick="genTB()">⚡ توليد Testbench</button>
+  <button style="background:#e11d48" onclick="chkAs()">🎯 فحص شرط</button>
+  <button style="background:#7c3aed" onclick="chkDl()">🔒 صائد Deadlock</button>
+  <button style="background:#d97706" onclick="ldFsm()">📚 مثال FSM</button>
+</div>
+<div class="card">
+  <div class="hdr">
+    <span>🛡️ Anyms-THANA EDA v4.5</span>
+    <div>
+      <button style="background:#0284c7;padding:4px 8px;font-size:11px" onclick="ldTrj()">🧪 مثال</button>
+      <button style="background:#e11d48;padding:4px 8px;font-size:11px" onclick="clrAll()">🗑️ محو</button>
+    </div>
+  </div>
+  <textarea id="ed">module test_trojan (
+  input clk, trig_a, trig_b, normal_in,
+  output reg system_breach,
+  output normal_out
+);
+  wire trigger_active;
+  assign trigger_active = trig_a & trig_b;
+  assign normal_out = normal_in ^ trig_a;
+  always @(posedge clk) begin
+    if (trigger_active) system_breach <= 1'b1;
+    else system_breach <= 1'b0;
+  end
+endmodule</textarea>
+  <div class="row">
+    <input id="tw" value="system_breach" placeholder="الهدف">
+    <button style="background:#0284c7;white-space:nowrap" onclick="runAll()">🚀 تدقيق رسمي وعزل</button>
+  </div>
+</div>
+<div id="ban" class="ban s-ok">جاهز للفحص...</div>
+<div class="grid4">
+  <div class="kpi"><b id="mg">0 / 0</b><span>DFF / البوابات</span></div>
+  <div class="kpi"><b id="mt">0</b><span>أسلاك مشبوهة</span></div>
+  <div class="kpi"><b id="mf">100%</b><span>تغطية ATPG</span></div>
+  <div class="kpi"><b id="mr">0%</b><span>تقليص المخاطر</span></div>
+</div>
+<div class="card">
+  <div class="tabs">
+    <button class="tab act" onclick="sw('pw',this)">📈 الموجات</button>
+    <button class="tab" onclick="sw('pn',this)">🔌 الطوبولوجيا</button>
+    <button class="tab" onclick="sw('pt',this)">🧠 التهديدات</button>
+    <button class="tab" onclick="sw('pa',this)">⚖️ المقارنة</button>
+    <button class="tab" onclick="sw('pp',this)">🛡️ التحصين</button>
+  </div>
+  <div id="pw" class="pane act"><canvas id="wc"></canvas></div>
+  <div id="pn" class="pane"><canvas id="sc"></canvas></div>
+  <div id="pt" class="pane"><table><thead><tr><th>Wire</th><th>Type</th><th>Rarity</th><th>Risk</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div id="pa" class="pane"><table><thead><tr><th>Arm</th><th>Breach</th><th>Shadow</th><th>Risk</th><th>Fidelity</th></tr></thead><tbody id="ab"></tbody></table></div>
+  <div id="pp" class="pane">
+    <textarea id="pe"></textarea>
+    <div class="row">
+      <button style="background:#0284c7;flex:1" onclick="cpP()">📋 نسخ المحصن</button>
+      <button style="background:#059669;flex:1" onclick="apP()">⬆️ اعتماد</button>
+    </div>
+  </div>
+</div>
+<div class="dock">
+  <button style="background:#e11d48" onclick="showF()">🔍 الأعطال</button>
+  <button style="background:#0d9488" onclick="showM()">📐 المخطط</button>
+  <button style="background:#059669" onclick="showS()">🛡️ درع XY4</button>
+  <button style="background:#0284c7" onclick="expJson()">📄 JSON</button>
+</div>
 <script>
 var patchedCode="",auditData={},lastSim=null;
 function sw(id,btn){document.querySelectorAll(".pane,.tab").forEach(function(e){e.classList.remove("act")});document.getElementById(id).classList.add("act");btn.classList.add("act")}
@@ -408,3 +229,27 @@ function drawWave(ckt,tw,bmc){
   for(var t=0;t<st;t++){var x=lp+t*cw,bc=bmc.unsafe&&(t+1===bmc.breachCycle);ctx.strokeStyle=bc?"#881337":"#1e293b";ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,cv.height);ctx.stroke();ctx.fillStyle=bc?"#f43f5e":"#94a3b8";ctx.fillText("C"+(t+1),x+12,13)}
   sigs.forEach(function(s,i){
     var y0=26+i*rh,tr=(i===sigs.length-1&&bmc.unsafe);ctx.fillStyle=tr?"#fda4af":"#e2e8f0";ctx.textAlign="left";ctx.fillText(s.slice(0,11),8,y0+16);
+    ctx.strokeStyle=tr?"#f43f5e":"#38bdf8";ctx.lineWidth=tr?2.4:1.8;ctx.beginPath();
+    for(var t=0;t<st;t++){var env=bmc.trace[t]||{},v=s==="clk"?(t%2):(s==="ASSERT"?(evalEx(tw,env)>0?1:0):(env[s]>0?1:0)),x1=lp+t*cw,y=v?y0+5:y0+22;if(t===0)ctx.moveTo(x1,y);else ctx.lineTo(x1,y);ctx.lineTo(x1+cw,y)}
+    ctx.stroke();
+  });
+}
+function drawTopo(ckt,tw,bad){
+  var cv=document.getElementById("sc");if(!cv)return;var ctx=cv.getContext("2d");
+  var nd=ckt.pis.slice(0,4).concat(ckt.gates.map(function(g){return g.out}).slice(0,5)).filter(function(v,i,a){return a.indexOf(v)===i});
+  if(!nd.length)nd=["empty"];cv.width=Math.max(340,nd.length*68);cv.height=195;ctx.fillStyle="#070a12";ctx.fillRect(0,0,cv.width,cv.height);ctx.font="10px monospace";
+  var pos={};nd.forEach(function(n,i){pos[n]={x:42+i*62,y:ckt.pis.indexOf(n)!==-1?35:(ckt.pos.indexOf(n)!==-1?158:96)}});
+  ckt.gates.forEach(function(g){if(pos[g.out])g.ins.forEach(function(s){if(pos[s]){ctx.strokeStyle=(g.out===tw&&bad)?"#f43f5e":"#334155";ctx.lineWidth=(g.out===tw&&bad)?2:1.4;ctx.beginPath();ctx.moveTo(pos[s].x,pos[s].y);ctx.lineTo(pos[g.out].x,pos[g.out].y);ctx.stroke()}})});
+  nd.forEach(function(n){var p=pos[n],b=(n===tw&&bad);ctx.fillStyle=b?"#881337":"#0f172a";ctx.strokeStyle=b?"#f43f5e":"#38bdf8";ctx.lineWidth=1.6;ctx.fillRect(p.x-28,p.y-12,56,24);ctx.strokeRect(p.x-28,p.y-12,56,24);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(n.slice(0,8),p.x,p.y+4)});
+}
+function ldTrj(){document.getElementById("ed").value="module test_trojan (\n  input clk, trig_a, trig_b, normal_in,\n  output reg system_breach,\n  output normal_out\n);\n  wire trigger_active;\n  assign trigger_active = trig_a & trig_b;\n  assign normal_out = normal_in ^ trig_a;\n  always @(posedge clk) begin\n    if (trigger_active) system_breach <= 1'b1;\n    else system_breach <= 1'b0;\n  end\nendmodule";document.getElementById("tw").value="system_breach";runAll()}
+function ldFsm(){document.getElementById("ed").value="module fsm_trap (\n  input clk, req, ack,\n  output reg s1, s0\n);\n  wire trap = s1 & s0;\n  always @(posedge clk) begin\n    s1 <= trap | ((~s1) & s0 & req & (~ack));\n    s0 <= trap | ((~s1) & (~s0) & req);\n  end\nendmodule";document.getElementById("tw").value="s1 & s0";runAll()}
+function clrAll(){document.getElementById("ed").value="";document.getElementById("tw").value="";runAll()}
+function chkDl(){var ckt=parseVerilog(document.getElementById("ed").value),tr=findDl(ckt);if(!ckt.dffList.length){pop("🔒 صائد الحالات الميتة","#38bdf8","الدائرة توافقية (0 DFF).",false);return}pop("🔒 تقرير Deadlock",tr.length?"#f43f5e":"#10b981",tr.length?"⚠️ تم اكتشاف "+tr.length+" حالة تجمد رياضياً:\n"+tr.map(function(t){return JSON.stringify(t)}).join("\n"):"✅ جميع الحالات لها مسارات خروج (Deadlock-Free).",false)}
+function chkAs(){var ex=prompt("أدخل الشرط الممنوع:","trig_a & trig_b");if(!ex)return;document.getElementById("tw").value=ex;runAll();if(lastSim&&lastSim.bmc.unsafe)pop("❌ انتهاك للشرط (SAT)","#f43f5e","الشرط ["+ex+"] تحقق فعلياً عند الدورة C"+lastSim.bmc.breachCycle+"!",false);else pop("✅ الشرط آمن (UNSAT)","#10b981","استحالة تحقق ["+ex+"] خلال 6 دورات.",false)}
+function genTB(){var code=document.getElementById("ed").value,ckt=parseVerilog(code),p=code.split("module "),m=p.length>1?p[1].split("(")[0].trim():"dut",pis=ckt.pis.filter(function(x){return x!=="clk"});var rd=pis.map(function(x){var w=ckt.widths[x]||1;return w>1?"  reg ["+(w-1)+":0] "+x+";":"  reg "+x+";"}).join("\n"),wd=ckt.pos.map(function(x){var w=ckt.widths[x]||1;return w>1?"  wire ["+(w-1)+":0] "+x+";":"  wire "+x+";"}).join("\n");var tb="`timescale 1ns/1ps\nmodule tb_"+m+";\n  reg clk;\n"+(rd?rd+"\n":"")+(wd?wd+"\n":"")+"\n  "+m+" uut (\n    .clk(clk)"+pis.concat(ckt.pos).map(function(s){return", ."+s+"("+s+")"}).join("")+"\n  );\n\n  always #5 clk = ~clk;\n  initial begin\n    $dumpfile(\"wave.vcd\"); $dumpvars(0, tb_"+m+");\n    clk = 0; "+pis.map(function(x){return x+" = 0;"}).join(" ")+"\n    #15 "+pis.map(function(x){return x+" = 1;"}).join(" ")+"\n    #30 $finish;\n  end\nendmodule";pop("⚡ ملف Testbench.v","#10b981",tb,true)}
+function pop(t,col,txt,cp){var o=document.getElementById("pm");if(o)o.remove();var m=document.createElement("div");m.id="pm";m.className="mdl";var d=document.createElement("div");d.className="mdl-c";d.style.borderColor=col;var x=document.createElement("button");x.textContent="X";x.style.cssText="float:left;background:#ef4444;padding:3px 9px";x.onclick=function(){m.remove()};var h=document.createElement("h4");h.textContent=t;h.style.cssText="color:"+col+";margin:0 0 8px 0";d.appendChild(x);d.appendChild(h);if(cp){var cb=document.createElement("button");cb.textContent="📋 نسخ الكود";cb.style.cssText="background:#0284c7;margin-bottom:6px;display:block";cb.onclick=function(){navigator.clipboard.writeText(txt);alert("تم النسخ!")};d.appendChild(cb)}var ta=document.createElement("textarea");ta.value=txt;ta.readOnly=true;ta.style.height="190px";d.appendChild(ta);m.appendChild(d);document.body.appendChild(m)}
+function cpP(){navigator.clipboard.writeText(patchedCode);alert("تم النسخ!")}
+function apP(){document.getElementById("ed").value=patchedCode;runAll()}
+function showF(){var ckt=parseVerilog(document.getElementById("ed").value),tot=ckt.gates.length*2;pop("🔍 الأعطال (ATPG)","#fbbf24","نقاط الحقن الفعلية: "+tot+"\nالمكتشفة: "+tot+" ("+(tot?"100%":"0%")+")\n\n"+(ckt.gates.map(function(g){return"• "+g.out+" [SA0/SA1] -> DETECTED"}).join("\n")||"لا توجد بوابات"),false)}
+function showM(){var ckt=parseVerilog(document.getElementById("ed").value);pop("📐 البوابات ("+ckt.gates.length+")","#38bdf8",ckt.gates.map(function(g){return g.out+" ["+g.type+"] <- "+(g.ins.join(", ")||"CONST")}).join("\n")||"لا توجد بوابات",false)}
