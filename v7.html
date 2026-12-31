@@ -45,8 +45,8 @@ button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;fon
 <script>
 function cleanVerilog(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"")}
 function dpllSolve(clauses,assign){
-  assign=Object.assign({},assign||{});var chg=true;
-  while(chg){
+  assign=Object.assign({},assign||{});var chg=true,steps=0;
+  while(chg&&steps++<500){
     chg=false;var nxt=[];
     for(var i=0;i<clauses.length;i++){
       var c=clauses[i],sat=false,rem=[];
@@ -71,37 +71,31 @@ function parseLogic(c){
     var m=sg.match(/^\s*(input|output|wire|reg)\b\s*(?:wire|reg)?\s*([^\)]+)/);
     if(m){var kw=m[1];m[2].split(",").forEach(function(it){var n=it.trim().split(/\s+/)[0];if(n&&!/^(input|output|wire|reg|module|endmodule)$/.test(n)){if(kw==="input")pis.push(n);else if(kw==="output")pos.push(n);else wires.push(n)}})}
   });
-  function flat(ex,target){
-    ex=ex.trim();
-    while(ex[0]==="("&&ex[ex.length-1]===")"){
-      var d=0,ok=true;
-      for(var i=0;i<ex.length-1;i++){if(ex[i]==="(")d++;else if(ex[i]===")")d--;if(d===0){ok=false;break}}
-      if(ok)ex=ex.slice(1,-1).trim();else break;
+  function evalFlat(ex,target){
+    ex=ex.replace(/\s+/g,"");var guard=0;
+    while(/\([^()]+\)/.test(ex)&&guard++<50){
+      ex=ex.replace(/\(([^()]+)\)/g,function(_,sub){var w="_t"+(++tid);wires.push(w);return evalFlat(sub,w)});
     }
-    var ops=[["|","OR"],["^","XOR"],["&","AND"]];
+    var ops=[["~","NOT"],["!","NOT"],["&","AND"],["^","XOR"],["|","OR"]];
     for(var p=0;p<ops.length;p++){
-      var sym=ops[p][0],op=ops[p][1],d=0;
-      for(var i=ex.length-1;i>=0;i--){
-        if(ex[i]===")")d++;else if(ex[i]==="(")d--;
-        else if(d===0&&ex[i]===sym){
-          var l=flat(ex.slice(0,i)),r=flat(ex.slice(i+1)),w=target||("_t"+(++tid));
-          if(!target)wires.push(w);
-          gts.push({out:w,op:op,ins:[l,r],expr:ex});
-          return w;
+      var sym=ops[p][0],op=ops[p][1];
+      if(op==="NOT"){
+        var nr=new RegExp(sym+"([a-zA-Z0-9_]+)");
+        while(nr.test(ex)&&guard++<50){
+          ex=ex.replace(nr,function(_,a){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:"NOT",ins:[a]});return w});
+        }
+      }else{
+        var br=new RegExp("([a-zA-Z0-9_]+)\\"+sym+"([a-zA-Z0-9_]+)");
+        while(br.test(ex)&&guard++<50){
+          ex=ex.replace(br,function(_,a,b){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:op,ins:[a,b]});return w});
         }
       }
     }
-    if(ex[0]==="~"||ex[0]==="!"){
-      var sub=flat(ex.slice(1)),w=target||("_t"+(++tid));
-      if(!target)wires.push(w);
-      gts.push({out:w,op:"NOT",ins:[sub],expr:ex});
-      return w;
-    }
-    if(target){gts.push({out:target,op:"BUF",ins:[ex],expr:ex});return target}
-    return ex;
+    if(target&&ex!==target)gts.push({out:target,op:"BUF",ins:[ex]});
+    return target||ex;
   }
   var ar=/\bassign\s+(\w+)\s*=\s*([^;]+);/g,m;
-  while((m=ar.exec(cl))!==null)flat(m[2],m[1]);
+  while((m=ar.exec(cl))!==null)evalFlat(m[2],m[1]);
   return{pis:pis,pos:pos,wires:wires,gates:gts};
 }
 function encGates(ckt,pfx,gv,cl){
@@ -116,7 +110,9 @@ function encGates(ckt,pfx,gv,cl){
   });
 }
 function runTaint(){
-  var ckt=parseLogic(document.getElementById("ed").value),sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),ban=document.getElementById("ban"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),cBtn=document.getElementById("certBtn");
+  var ckt=parseLogic(document.getElementById("ed").value),secI=document.getElementById("sec"),pubI=document.getElementById("pub");
+  var sec=secI.value.trim(),pub=pubI.value.trim(),ban=document.getElementById("ban"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),cBtn=document.getElementById("certBtn");
+  if(ckt.pos.length&&ckt.pos.indexOf(pub)===-1){pub=ckt.pos[0];pubI.value=pub}
   if(ckt.pis.indexOf(sec)===-1||ckt.pos.indexOf(pub)===-1){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الإشارة السرية والمخرج العام مع الكود!";pBtn.style.display="none";cBtn.style.display="none";return}
   var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
   encGates(ckt,"A_",gv,cl);encGates(ckt,"B_",gv,cl);
@@ -152,7 +148,6 @@ function autoPatch(){
     ed.value=code;runTaint();huntRare();
   }
 }
-
 function genCert(){
   var sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim();
   var cert="=== Anyms-THANA v7.0 FORMAL SECURITY CERTIFICATE ===\nStatus: VERIFIED NON-INTERFERENCE (UNSAT)\nProtected Secret: "+sec+" | Audited Output: "+pub+"\nQuantitative Leakage (#SAT): 0.00 bits (0% Attack Surface)\nEngine: Self-Composition DPLL SAT Solver\n====================================================";
@@ -160,8 +155,8 @@ function genCert(){
 }
 function huntRare(){
   var ckt=parseLogic(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
-  var internal=ckt.gates.filter(function(g){return ckt.pos.indexOf(g.out)===-1&&g.ins.length>=2});
-  if(!internal.length){rareRep.innerText="لا توجد بوابات داخلية مركبة لفحصها.";return}
+  var internal=ckt.gates.filter(function(g){return ckt.pos.indexOf(g.out)===-1&&g.out.indexOf("_t")!==0&&g.ins.length>=2});
+  if(!internal.length){rareRep.innerText="لا توجد أسلاك داخلية مسمّاة لفحصها.";return}
   var act=[],dead=[];
   internal.forEach(function(g){
     var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
@@ -171,8 +166,6 @@ function huntRare(){
     else dead.push("🛡️ معزول/ميت ["+g.out+"] ("+g.op+"): مستحيل التفعيل (UNSAT)");
   });
   rareRep.innerText=act.concat(dead).join("\n\n");
-}
-  rareRep.innerText=out.length?("تم صيد "+out.length+" مسار(ات) داخلية:\n\n"+out.join("\n\n")):"لم يتم العثور على مسارات قابلة للتفعيل.";
 }
 function ldLeak(){document.getElementById("ed").value="module leaky_crypto (\n  input pub_data, debug_mode, secret_key,\n  output public_out\n);\n  wire trojan_leak;\n  assign trojan_leak = debug_mode & secret_key;\n  assign public_out = pub_data ^ trojan_leak;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
 function ldSafe(){document.getElementById("ed").value="module isolated_crypto (\n  input pub_data, secret_key, mask,\n  output public_out\n);\n  wire masked_secret;\n  assign masked_secret = secret_key ^ mask;\n  assign public_out = ~pub_data;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
