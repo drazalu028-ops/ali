@@ -22,7 +22,7 @@ button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;fon
   <a href="v7.html" style="background:linear-gradient(90deg,#d97706,#7c3aed);color:#fff;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">👑 v7.5 Security</a>
 </div>
 <div class="card">
-  <div class="hdr"><span>👑 Anyms-THANA v7.5 — Bit-Blasted Security</span><div><button style="background:#e11d48;padding:4px 7px;font-size:10px" onclick="ldBusTrojan()">💣 ناقل 8-bit</button> <button style="background:#7c3aed;padding:4px 7px;font-size:10px" onclick="ldPrivEsc()">🔓 صلاحيات</button> <button style="background:#059669;padding:4px 7px;font-size:10px" onclick="ldSafeBus()">🛡️ معزول</button></div></div>
+  <div class="hdr"><span>👑 Anyms-THANA v7.5 — Bit-Blasted</span><div><button style="background:#e11d48;padding:4px 6px;font-size:10px" onclick="ldBusTrojan()">💣 8-bit</button> <button style="background:#7c3aed;padding:4px 6px;font-size:10px" onclick="ldPrivEsc()">🔓 صلاحيات</button> <button style="background:#059669;padding:4px 6px;font-size:10px" onclick="ldSafeBus()">🛡️ معزول</button> <button style="background:#475569;padding:4px 6px;font-size:10px" onclick="clrEd()">🗑️ محو</button></div></div>
   <textarea id="ed"></textarea>
   <div class="grid3">
     <div><span style="font-size:10px;color:#f43f5e">🔑 الناقل السري:</span><input id="sec" value="secret_key"></div>
@@ -226,29 +226,42 @@ async function runBitBlast(){
     pBtn.style.display="block";cBtn.style.display="none";
   }
 }
+function clrEd(){
+  document.getElementById("ed").value="";
+  document.getElementById("ban").className="ban s-ok";
+  document.getElementById("ban").innerText="تم مسح المحرر — الصق كود Verilog أو اختر مثالاً...";
+  document.getElementById("rep").innerText="في انتظار الكود...";
+  document.getElementById("rareRep").innerText="في انتظار الكود...";
+  document.getElementById("patchBtn").style.display="none";
+  document.getElementById("certBtn").style.display="none";
+}
 function autoPatchBus(){
   var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();
   var code=ed.value,rx=new RegExp("(\\b(?:assign\\s+[^;]+|[a-zA-Z0-9_\\[\\]]+\\s*<=)\\s*[^;]*?)\\b"+sec+"(\\[\\d+\\])?\\b([^;]*;)","g");
   if(rx.test(code)){
-    code=code.replace(rx,"$10$3");
+    code=code.replace(rx,"$11'b0$3");
     ed.value="// [THANA v7.5 Bit-Blasted Isolation Shield Applied]\n"+code;
     runBitBlast();huntRare();
   }
 }
 function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ الشهادة الموثقة ببصمة SHA-256 إلى الحافظة!")}
 function huntRare(){
-  var ckt=parseBitBlast(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
-  var targets=ckt.wires.concat(ckt.regs).filter(function(w,i,a){return a.indexOf(w)===i&&w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
-  if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة لفحصها.";return}
-  var act=[],dead=[];
-  targets.forEach(function(w){
-    var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
-    encUnrolled(ckt,"",2,gv,cl);cl.push([gv(w+"_t1")]);
-    var sat=cdclSolve(cl);
-    if(sat)act.push("🚨 نشط ["+w+"]: قابل للتفعيل");
-    else dead.push("🛡️ معزول/ميت ["+w+"]: مستحيل التفعيل (UNSAT)");
-  });
-  rareRep.innerText=act.concat(dead).join("\n\n");
+  var rareRep=document.getElementById("rareRep");
+  rareRep.innerText="⏳ جاري مسح الأسلاك والسجلات الداخلية بمحرك CDCL...";
+  setTimeout(function(){
+    var ckt=parseBitBlast(document.getElementById("ed").value);
+    var targets=ckt.wires.concat(ckt.regs).filter(function(w,i,a){return a.indexOf(w)===i&&w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
+    if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة لفحصها.";return}
+    var act=[],dead=[];
+    targets.forEach(function(w){
+      var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
+      encUnrolled(ckt,"",2,gv,cl);cl.push([gv(w+"_t1")]);
+      var sat=cdclSolve(cl);
+      if(sat)act.push("🚨 نشط ["+w+"]: قابل للتفعيل");
+      else dead.push("🛡️ معزول/ميت ["+w+"]: مستحيل التفعيل (UNSAT)");
+    });
+    rareRep.innerText=act.concat(dead).join("\n\n");
+  },120);
 }
 function ldBusTrojan(){document.getElementById("ed").value="module aes_bus_trojan (\n  input clk,\n  input [7:0] magic_cmd,\n  input [7:0] secret_key,\n  output reg public_out\n);\n  reg armed;\n  always @(posedge clk) begin\n    if (magic_cmd == 8'hA5) armed <= 1'b1;\n    public_out <= armed & secret_key[3];\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
 function ldPrivEsc(){document.getElementById("ed").value="module riscv_priv_ctrl (\n  input clk,\n  input [3:0] opcode,\n  input [7:0] secret_key,\n  output reg priv_root\n);\n  always @(posedge clk) begin\n    if (opcode == 4'b1101) priv_root <= secret_key[7];\n    else priv_root <= 1'b0;\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="priv_root";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
