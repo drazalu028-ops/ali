@@ -21,28 +21,27 @@ button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;fon
   <a href="v6.html" style="background:#1e293b;color:#94a3b8;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">⚖️ v6.0 Miter</a>
   <a href="v7.html" style="background:linear-gradient(90deg,#d97706,#7c3aed);color:#fff;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">👑 v7.5 Security</a>
 </div>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Anyms-THANA v7.5 Bit-Blasted CDCL & SHA-256 Lab</title>
-<style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#050811;color:#e2e8f0;padding:10px;padding-bottom:55px}
-.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#fbbf24}
-textarea,input,select{width:100%;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
-textarea{height:150px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
-button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-.ban{padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;margin-bottom:8px;border:1px solid;line-height:1.5}
-.s-ok{background:#064e3b;border-color:#10b981;color:#a7f3d0}.s-bad{background:#4c0519;border-color:#f43f5e;color:#fda4af}
-.box{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:11px;direction:ltr;white-space:pre-wrap;color:#94a3b8}
-</style>
-</head>
-<body>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">
-  <a href="index.html" style="background:#1e293b;color:#94a3b8;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">⚡ v5.1 BMC</a>
-  <a href="v6.html" style="background:#1e293b;color:#94a3b8;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">⚖️ v6.0 Miter</a>
-  <a href="v7.html" style="background:linear-gradient(90deg,#d97706,#7c3aed);color:#fff;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">👑 v7.5 Security</a>
+<div class="card">
+  <div class="hdr"><span>👑 Anyms-THANA v7.5 — Bit-Blasted</span><div><button style="background:#e11d48;padding:4px 6px;font-size:10px" onclick="ldBusTrojan()">💣 8-bit</button> <button style="background:#7c3aed;padding:4px 6px;font-size:10px" onclick="ldPrivEsc()">🔓 صلاحيات</button> <button style="background:#059669;padding:4px 6px;font-size:10px" onclick="ldSafeBus()">🛡️ معزول</button> <button style="background:#475569;padding:4px 6px;font-size:10px" onclick="clrEd()">🗑️ محو</button></div></div>
+  <textarea id="ed"></textarea>
+  <div class="grid3">
+    <div><span style="font-size:10px;color:#f43f5e">🔑 الناقل السري:</span><input id="sec" value="secret_key"></div>
+    <div><span style="font-size:10px;color:#38bdf8">📢 المخرج العام:</span><input id="pub" value="public_out"></div>
+    <div><span style="font-size:10px;color:#fbbf24">⏱️ دورات الفحص:</span><select id="cyc"><option value="1">1 دورة</option><option value="3" selected>3 دورات</option><option value="4">4 دورات</option></select></div>
+  </div>
+  <button style="background:linear-gradient(90deg,#7c3aed,#d97706);width:100%;margin-top:8px" onclick="runBitBlast()">🚀 تفكيك المتجهات وإثبات العزل (Bit-Blasted CDCL)</button>
+</div>
+<div id="ban" class="ban s-ok">جاهز لتفكيك المتجهات [N:0] وفحص التسريب على مستوى البت...</div>
+<div class="card">
+  <div class="hdr"><span>📊 التقرير الرياضي وبصمة الأمان (SHA-256)</span></div>
+  <div id="rep" class="box">اضغط على زر الفحص لتحليل جميع البتات عبر الزمن...</div>
+  <button id="patchBtn" style="background:#059669;width:100%;margin-top:6px;display:none" onclick="autoPatchBus()">🛡️ عزل الناقل السري آلياً وإعادة الإثبات</button>
+  <button id="certBtn" style="background:#0284c7;width:100%;margin-top:6px;display:none" onclick="genSignedCert()">🏅 نسخ الشهادة الموثقة ببصمة SHA-256</button>
+</div>
+<div class="card">
+  <div class="hdr"><span>🎯 صائد المسارات النادرة الذاتي</span></div>
+  <button style="background:#d97706;width:100%;margin-bottom:6px" onclick="huntRare()">🕵️ اكتشاف الأسلاك المخفية ذاتياً</button>
+  <div id="rareRep" class="box">يقوم المحرك بفحص الأسلاك والسجلات الداخلية وتوجيه CDCL تلقائياً...</div>
 </div>
 <script>
 function cleanVerilog(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"")}
