@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Anyms-THANA v9.0 Arithmetic & CDCL Security Lab</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#050811;color:#e2e8f0;padding:10px;padding-bottom:55px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#fbbf24;font-size:13px}
+textarea,input,select{width:100%;background:#020617;color:#38bdf8;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
+textarea{height:145px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+button{width:100%;border:none;border-radius:8px;padding:9px;color:#fff;font-weight:700;cursor:pointer;font-size:12px;margin-top:5px}
+.ban{padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-bottom:8px;font-size:13px}
+.s-ok{background:#064e3b;border:1px solid #10b981;color:#a7f3d0}.s-bad{background:#4c0519;border:1px solid #f43f5e;color:#fda4af}
+.box{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap;direction:ltr;color:#cbd5e1}
+canvas{width:100%;border-radius:8px;border:1px solid #1e293b;background:#020617}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.nav a{text-align:center;padding:7px;border-radius:8px;text-decoration:none;color:#fff;font-weight:700;font-size:11px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="v9.html" style="background:#d97706">👑 v9.0 Arithmetic</a>
+  <a href="v7.html" style="background:#334155">🛡️ v7.0 Security</a>
+  <a href="index.html" style="background:#1e293b">⚡ v5.1 BMC</a>
+</div>
+<div class="card">
+  <div class="hdr"><span>👑 Anyms-THANA v9.0 — Bit-Blasted Arithmetic + CDCL</span><span style="background:#7c3aed;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px">8-bit Full Adder</span></div>
+  <textarea id="ed"></textarea>
+  <div class="grid3">
+    <div><span style="font-size:10px;color:#94a3b8">🔑 الناقل السري:</span><input id="sec" value="secret_key"></div>
+    <div><span style="font-size:10px;color:#94a3b8">📢 المخرج العام:</span><input id="pub" value="public_out"></div>
+    <div><span style="font-size:10px;color:#94a3b8">⏱️ دورات الفحص:</span><select id="cyc"><option value="3">3 دورات</option><option value="5" selected>5 دورات</option><option value="8">8 دورات</option></select></div>
+  </div>
+  <button style="background:linear-gradient(90deg,#7c3aed,#2563eb)" onclick="runBitBlast()">🚀 تفكيك المتجهات والعمليات الحسابية وإثبات العزل (CDCL)</button>
+  <div class="grid3">
+    <button style="background:#059669" onclick="ldArithTrojan()">مثال جمع سري</button>
+    <button style="background:#d97706" onclick="ldDirectLeak()">مثال تسريب مباشر</button>
+    <button style="background:#334155" onclick="ldSafeBus()">مثال آمن</button>
+  </div>
+</div>
+<div id="ban" class="ban s-ok">جاهز لفحص الدوائر الحسابية والمنطقية...</div>
+<div class="card">
+  <div class="hdr"><span>📈 موجة الهجوم الزمنية الحية (Self-Composition Wave)</span></div>
+  <canvas id="atkWave" height="140"></canvas>
+</div>
+<div class="card">
+  <div class="hdr"><span>📊 التقرير الرياضي وبصمة الأمان (SHA-256)</span></div>
+  <div id="rep" class="box">اضغط على زر الفحص لبدء التحليل الرسمي...</div>
+  <button id="patchBtn" style="background:#10b981;display:none" onclick="autoPatchBus()">🛡️ عزل الناقل السري آلياً وإعادة الإثبات</button>
+  <button id="expBtn" style="background:#e11d48;display:none" onclick="genExploitTB()">⚡ نسخ كود الهجوم الآلي (Exploit_TB.v)</button>
+  <button id="certBtn" style="background:#334155;display:none" onclick="genSignedCert()">📜 نسخ شهادة الأمان SHA-256</button>
+</div>
+<div class="card">
+  <div class="hdr"><span>🎯 صائد الثغرات النادرة (Rare Trigger Hunter)</span></div>
+  <button style="background:#d97706" onclick="huntRare()">🔍 فحص الشروط الحسابية والمنطقية النادرة</button>
+  <div id="rareRep" class="box" style="margin-top:6px">جاهز لتحليل الشروط...</div>
+</div>
+<script>
+function cleanVerilog(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"");}
+function cdclSolve(initClauses){
+  var clauses=initClauses.map(function(c){return c.slice();}),maxV=0;
+  clauses.forEach(function(c){c.forEach(function(l){var v=Math.abs(l);if(v>maxV)maxV=v;});});
+  var val=new Int8Array(maxV+2),lvl=new Int32Array(maxV+2),reason=new Array(maxV+2),act=new Float64Array(maxV+2);
+  var trail=[],lim=[],qHead=0,learned=0;
+  function litVal(l){var v=Math.abs(l),s=val[v];return s===0?0:(l>0?s:-s);}
+  function enqueue(l,dl,rsn){var v=Math.abs(l);val[v]=l>0?1:-1;lvl[v]=dl;reason[v]=rsn;trail.push(l);}
+  function backtrack(btLvl){var target=lim[btLvl];while(trail.length>target){var l=trail.pop();val[Math.abs(l)]=0;reason[Math.abs(l)]=null;}lim.length=btLvl;qHead=trail.length;}
+  function propagate(){
+    while(qHead<trail.length){
+      var p=trail[qHead++];
+      for(var i=0;i<clauses.length;i++){
+        var c=clauses[i],sat=false,unassigned=0,lastLit=0;
+        for(var j=0;j<c.length;j++){var lv=litVal(c[j]);if(lv===1){sat=true;break;}if(lv===0){unassigned++;lastLit=c[j];}}
+        if(sat)continue;if(unassigned===0)return c;if(unassigned===1)enqueue(lastLit,lim.length,c);
+      }
+    }return null;
+  }
+  function analyze(confl){
+    var dl=lim.length;if(dl===0)return{bt:-1,learnt:[]};
+    var seen={},learnt=[],c=confl,p=0,tIdx=trail.length-1,pathC=0;
+    do{
+      for(var i=0;i<c.length;i++){var l=c[i],v=Math.abs(l);if(!seen[v]&&lvl[v]>0){seen[v]=true;act[v]+=1;if(lvl[v]>=dl)pathC++;else learnt.push(l);}}
+      while(tIdx>=0&&!seen[Math.abs(trail[tIdx])])tIdx--;
+      if(tIdx<0)break;p=trail[tIdx--];seen[Math.abs(p)]=false;pathC--;c=reason[Math.abs(p)];
+    }while(pathC>0&&c);
+    learnt.unshift(-p);var bt=0;for(var k=1;k<learnt.length;k++)if(lvl[Math.abs(learnt[k])]>bt)bt=lvl[Math.abs(learnt[k])];
+    return{bt:bt,learnt:learnt};
+  }
+  for(var i=0;i<clauses.length;i++)if(clauses[i].length===1){var u=clauses[i][0];if(litVal(u)===-1)return null;if(litVal(u)===0)enqueue(u,0,null);}
+  var guard=0;
+  while(guard++<8000){
+    var confl=propagate();
+    if(confl){
+      var res=analyze(confl);if(res.bt<0)return null;backtrack(res.bt);
+      if(res.learnt.length===1)enqueue(res.learnt[0],0,null);else{clauses.push(res.learnt);learned++;enqueue(res.learnt[0],res.bt,res.learnt);}
+    }else{
+      var bestV=0,bestA=-1;for(var v=1;v<=maxV;v++)if(val[v]===0&&act[v]>bestA){bestA=act[v];bestV=v;}
+      if(!bestV){val._learned=learned;return val;}
+      lim.push(trail.length);enqueue(bestV,lim.length,null);
+    }
+  }return null;
+}
+function parseBitBlast(c){
+  var cl=cleanVerilog(c),pis=[],pos=[],wires=[],regs=[],gts=[],wMap={};
+  var sg=/\b(input|output|wire|reg)\s+(?:(?:reg|wire)\s+)?(?:\[(\d+):(\d+)\]\s*)?([^;]+);/g,m;
+  while((m=sg.exec(cl))!==null){
+    var kw=m[1],hi=m[2]!==undefined?parseInt(m[2]):0,lo=m[3]!==undefined?parseInt(m[3]):0,bw=Math.abs(hi-lo)+1;
+    m[4].split(",").forEach(function(it){
+      var n=it.trim().split(/\s+/)[0];if(!n||/^(input|output|reg|wire)$/.test(n))return;
+      wMap[n]=bw;var tgt=(kw==="input")?pis:(kw==="output"?pos:(kw==="reg"?regs:wires));
+      if(bw>1){for(var b=Math.min(hi,lo);b<=Math.max(hi,lo);b++)tgt.push(n+"_"+b);}
+      else{tgt.push(n);if(kw==="output"&&/output\s+reg/.test(m[0]))regs.push(n);}
+    });
+  }
+  function litBits(tok,bw){
+    var m=tok.match(/^(\d+)'([bhd])([0-9a-fA-F_]+)$/i);if(!m)return null;
+    var base=m[2].toLowerCase()==="h"?16:(m[2].toLowerCase()==="d"?10:2);
+    var val=parseInt(m[3].replace(/_/g,""),base),res=[];
+    for(var i=0;i<bw;i++)res.push(((val>>i)&1)?"1'b1":"1'b0");return res;
+  }
+  function synAdd(vA,vB,seq){
+    var sum=[],cin="1'b0";
+    for(var i=0;i<vA.length;i++){
+      var a=vA[i]||"1'b0",b=vB[i]||"1'b0",id=gts.length;
+      var x1="_fx"+id,s="_fs"+id,a1="_fa"+id,a2="_fb"+id,co="_fc"+id;
+      gts.push({out:x1,op:"XOR",ins:[a,b],seq:seq});gts.push({out:s,op:"XOR",ins:[x1,cin],seq:seq});
+      gts.push({out:a1,op:"AND",ins:[a,b],seq:seq});gts.push({out:a2,op:"AND",ins:[cin,x1],seq:seq});
+      gts.push({out:co,op:"OR",ins:[a1,a2],seq:seq});sum.push(s);cin=co;
+    }return sum;
+  }
+  function expandExpr(ex,lhs,seq){
+    ex=ex.replace(/([a-zA-Z_]\w*)\[(\d+)\]/g,"$1_$2");var lbw=wMap[lhs]||1;
+    ex=ex.replace(/\(?([a-zA-Z_]\w*|\d+'[bhd][0-9a-fA-F_]+)\s*\+\s*([a-zA-Z_]\w*|\d+'[bhd][0-9a-fA-F_]+)\)?/g,function(_,o1,o2){
+      var bw=wMap[o1]||wMap[o2]||lbw;
+      var vA=litBits(o1,bw)||Array.from({length:bw},function(_,i){return o1+"_"+i;});
+      var vB=litBits(o2,bw)||Array.from({length:bw},function(_,i){return o2+"_"+i;});
+      var tmp="_add"+gts.length,sw=synAdd(vA,vB,seq);wMap[tmp]=bw;
+      for(var i=0;i<bw;i++)gts.push({out:tmp+"_"+i,op:"BUF",ins:[sw[i]],seq:seq});return tmp;
+    });
+    ex=ex.replace(/\b([a-zA-Z_]\w*)\s*==\s*([^\s&|)^]+)/g,function(_,sig,val){
+      var bw=wMap[sig]||1,bs=litBits(val,bw);if(!bs)return sig+"=="+val;
+      if(bw===1)return(bs[0]==="1'b1"?sig:"(~"+sig+")");
+      var terms=[];for(var i=0;i<bw;i++)terms.push(bs[i]==="1'b1"?sig+"_"+i:"(~"+sig+"_"+i+")");return"("+terms.join("&")+")";
+    });
+    if(lbw>1){
+      var cb=litBits(ex.trim(),lbw);if(cb){for(var i=0;i<lbw;i++)evalFlat(cb[i],lhs+"_"+i,seq);return;}
+      for(var i=0;i<lbw;i++){var bitEx=ex.replace(/\b([a-zA-Z_]\w*)\b/g,function(w){return(wMap[w]>1)?w+"_"+i:w;});evalFlat(bitEx,lhs+"_"+i,seq);}
+    }else evalFlat(ex,lhs,seq);
+  }
+  function evalFlat(ex,target,seq){
+    ex=ex.replace(/\s+/g,"");var guard=0;
+    while(/\(([^()]+)\)/.test(ex)&&guard++<40)ex=ex.replace(/\(([^()]+)\)/g,function(_,sub){return evalFlat(sub,null,seq);});
+    var ops=[["~","NOT"],["!","NOT"],["&","AND"],["^","XOR"],["|","OR"]];
+    for(var p=0;p<ops.length;p++){
+      var sym=ops[p][0],op=ops[p][1];
+      if(op==="NOT"){var nr=new RegExp(sym+"([a-zA-Z0-9_']+)");while(nr.test(ex)&&guard++<60)ex=ex.replace(nr,function(_,a){var w="_n"+gts.length;gts.push({out:w,op:"NOT",ins:[a],seq:seq});return w;});}
+      else{var br=new RegExp("([a-zA-Z0-9_']+)\\"+sym+"([a-zA-Z0-9_']+)");while(br.test(ex)&&guard++<60)ex=ex.replace(br,function(_,a,b){var w="_g"+gts.length;gts.push({out:w,op:op,ins:[a,b],seq:seq});return w;});}
+    }
+    if(target)gts.push({out:target,op:"BUF",ins:[ex],seq:seq});return target||ex;
+  }
+  var ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g;while((m=ar.exec(cl))!==null)expandExpr(m[2],m[1].replace(/\[(\d+)\]/,"_$1"),false);
+  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)[^)]+\)\s*begin([\s\S]*?)end/g,sm;
+  while((sm=sr.exec(cl))!==null){
+    var blk=sm[1].replace(/\bif\s*\(([^)]+)\)\s*([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+);/g,function(_,cnd,lhs,rhs){return lhs+" <= (("+cnd+") & ("+rhs+"));";});
+    var nb=/\b([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+);/g,xm;while((xm=nb.exec(blk))!==null)expandExpr(xm[2],xm[1].replace(/\[(\d+)\]/,"_$1"),true);
+  }
+  return{pis:pis,pos:pos,wires:wires,regs:regs,gts:gts,wMap:wMap};
+}
+function encUnrolled(ckt,pfx,K,gv,cl){
+  cl.push([-gv("CONST_0")],[gv("CONST_1")]);
+  ckt.regs.forEach(function(r){cl.push([-gv(pfx+r+"_t0")]);});
+  for(var t=0;t<K;t++){
+    ckt.gts.forEach(function(g){
+      var sf=g.seq?("_t"+(t+1)):("_t"+t),y=gv(pfx+g.out+sf);
+      function ref(s){if(s==="1'b0"||s==="0")return gv("CONST_0");if(s==="1'b1"||s==="1")return gv("CONST_1");return gv(pfx+s+"_t"+t);}
+      var a=ref(g.ins[0]),b=g.ins[1]?ref(g.ins[1]):0;
+      if(g.op==="AND"&&b)cl.push([-a,-b,y],[a,-y],[b,-y]);
+      else if(g.op==="OR"&&b)cl.push([a,b,-y],[-a,y],[-b,y]);
+      else if(g.op==="XOR"&&b)cl.push([-a,-b,-y],[a,b,-y],[a,-b,y],[-a,b,y]);
+      else if(g.op==="NOT")cl.push([-a,-y],[a,y]);
+      else cl.push([-a,y],[a,-y]);
+    });
+  }
+}
+var lastCert="",lastExploit="";
+function drawAtkWave(K,breachT,sBit,pBit,trA,trB){
+  var cv=document.getElementById("atkWave"),ctx=cv.getContext("2d");
+  cv.width=360;cv.height=140;ctx.fillStyle="#020617";ctx.fillRect(0,0,360,140);
+  var lp=92,cw=Math.floor((350-lp)/K);
+  for(var t=0;t<K;t++){var x=lp+t*cw;ctx.strokeStyle=(t===breachT)?"#f43f5e":"#1e293b";ctx.beginPath();ctx.moveTo(x,12);ctx.lineTo(x,132);ctx.stroke();ctx.fillStyle=(t===breachT)?"#f43f5e":"#94a3b8";ctx.font="9px monospace";ctx.fillText(t===breachT?"BREACH C"+(t+1):"C"+(t+1),x+3,10);}
+  var rows=[{lbl:"clk",col:"#64748b",arr:Array(K).fill(1)},{lbl:sBit||"secret",col:"#fbbf24",arr:trA.sec},{lbl:pBit+" (A)",col:"#38bdf8",arr:trA.pub},{lbl:pBit+" (B)",col:"#f43f5e",arr:trB.pub}];
+  rows.forEach(function(r,idx){
+    var y0=24+idx*28;ctx.fillStyle=r.col;ctx.font="10px monospace";ctx.fillText(r.lbl.slice(0,11),5,y0+12);
+    ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.beginPath();
+    for(var t=0;t<K;t++){var v=r.arr[t]||0,x1=lp+t*cw,x2=x1+cw,y=v?y0:y0+16;if(t===0)ctx.moveTo(x1,y);else ctx.lineTo(x1,y);ctx.lineTo(x2,y);}ctx.stroke();
+  });
+}
+async function runBitBlast(){
+  var rawCode=document.getElementById("ed").value,sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),K=parseInt(document.getElementById("cyc").value);
+  var ban=document.getElementById("ban"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),eBtn=document.getElementById("expBtn"),cBtn=document.getElementById("certBtn");
+  var ckt=parseBitBlast(rawCode);
+  var secBits=ckt.pis.filter(function(p){return p===sec||p.indexOf(sec+"_")===0;});
+  var pubBits=ckt.pos.filter(function(p){return p===pub||p.indexOf(pub+"_")===0;});
+  if(!secBits.length||!pubBits.length){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الناقل السري أو المخرج العام مع الكود!";return;}
+  var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n];}
+  encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
+  var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk";});
+  for(var t=0;t<K;t++)pubInputs.forEach(function(pi){var a=gv("A_"+pi+"_t"+t),b=gv("B_"+pi+"_t"+t);cl.push([-a,b],[a,-b]);});
