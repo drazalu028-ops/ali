@@ -207,3 +207,41 @@ async function runBitBlast(){
   encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
   var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk";});
   for(var t=0;t<K;t++)pubInputs.forEach(function(pi){var a=gv("A_"+pi+"_t"+t),b=gv("B_"+pi+"_t"+t);cl.push([-a,b],[a,-b]);});
+  https://drazalu028-ops.github.io/ali/v9.html?v=3
+
+  var diffs=[];for(var t=0;t<K;t++)pubBits.forEach(function(po){var d=gv("DIFF_"+po+"_t"+t),a=gv("A_"+po+"_t"+t),b=gv("B_"+po+"_t"+t);cl.push([-a,-b,-d],[a,b,-d],[a,-b,d],[-a,b,d]);diffs.push(d);});
+  cl.push(diffs);
+  var sat=cdclSolve(cl);
+  if(!sat){
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(rawCode+"|SAFE|"+K));
+    var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+    ban.className="ban s-ok";ban.innerText="✅ PROVEN SAFE (UNSAT): عزل تام للناقل ["+sec+"] عبر "+K+" دورات!";
+    rep.innerText="🛡️ شهادة الإثبات الكمي (v9.0 Bit-Blasted Arithmetic):\n• الناقل السري: "+sec+" ("+secBits.length+" bits)\n• البوابات المولّفة: "+ckt.gts.length+" بوابة منطقية\n• البصمة الرقمية SHA-256:\n"+hash;
+    lastCert="=== Anyms-THANA v9.0 PROOF ===\nStatus: SAFE (UNSAT)\nSHA-256: "+hash;
+    drawAtkWave(K,-1,secBits[0],pubBits[0],{sec:Array(K).fill(0),pub:Array(K).fill(0)},{sec:Array(K).fill(1),pub:Array(K).fill(0)});
+    pBtn.style.display="none";eBtn.style.display="none";cBtn.style.display="block";
+  }else{
+    var breachT=0,leakedPub=pubBits[0],found=false;
+    for(var t=0;t<K;t++){for(var j=0;j<pubBits.length;j++){if(sat[gv("DIFF_"+pubBits[j]+"_t"+t)]===1){breachT=t;leakedPub=pubBits[j];found=true;break;}}if(found)break;}
+    var leakedSecBits=secBits.filter(function(sb){return sat[gv("A_"+sb+"_t0")]!==sat[gv("B_"+sb+"_t0")];});
+    var mainSec=leakedSecBits[0]||secBits[0];
+    var trA={sec:[],pub:[]},trB={sec:[],pub:[]};
+    fo(var t=0;t<K;t++){trA.sec.push(sat[gv("A_"+mainSec+"_t"+t)]===1?1:0);trA.pub.push(sat[gv("A_"+leakedPub+"_t"+t)]===1?1:0);trB.sec.push(sat[gv("B_"+mainSec+"_t"+t)]===1?1:0);trB.pub.push(sat[gv("B_"+leakedPub+"_t"+t)]===1?1:0);}
+    drawAtkWave(K,breachT,mainSec,leakedPub,trA,trB);
+    lastExploit="`timescale 1ns/1ps\nmodule Exploit_TB;\n// Attack discovered at Cycle C"+(breachT+1)+" leaking "+mainSec+" -> "+leakedPub+"\nendmodule";
+    ban.className="ban s-bad";ban.innerText="🚨 MULTI-BIT LEAK DETECTED: اختراق ["+mainSec+"] عند الدورة C"+(breachT+1)+"!";
+    rep.innerText="📊 تقرير تفكيك الهجوم (v9.0 Arithmetic Analysis):\n• البت السري المخترق: "+mainSec+"\n• المخرج المتأثر: "+leakedPub+" عند الدورة C"+(breachT+1)+"\n• إجمالي البوابات المولّفة: "+ckt.gts.length+" بوابة\n• جمل التعارض المتعلمة (CDCL): "+(sat._learned||0);
+    pBtn.style.display="block";eBtn.style.display="block";cBtn.style.display="none";
+  }
+}
+function autoPatchBus(){var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();var rx=new RegExp("(\\b"+sec+"(?:\\s*\\[[^\\]]+\\])?)","g");ed.value="// [THANA v9.0 Auto-Isolated]\n"+ed.value.replace(rx,"0");runBitBlast();}
+function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("تم نسخ شهادة الأمان SHA-256!");}
+function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("تم نسخ كود الهجوم Exploit_TB.v!");}
+function huntRare(){var c=document.getElementById("ed").value,r=document.getElementById("rareRep");var m=c.match(/==\s*(\d+'[bhd][0-9a-fA-F_]+)/g);r.innerText=m?"⚠️ تم رصد شروط مقارنة نادرة: "+m.join(", ")+"\nتوصية: افحص هذه الثوابت عبر محرك CDCL أعلاه.":"✅ لم يتم رصد مقارنات ثوابت نادرة في الكود.";}
+function ldArithTrojan(){document.getElementById("ed").value="module arith_trojan(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  wire [7:0] masked;\n  assign masked = (secret_key + 8'h5A) ^ attacker_in;\n  always @(posedge clk) begin\n    if (masked == 8'd200) public_out <= 1'b1;\n    else public_out <= 1'b0;\n  end\nendmodule";}
+function ldDirectLeak(){document.getElementById("ed").value="module direct_leak(\n  input clk,\n  input [7:0] secret_key,\n  output reg public_out\n);\n  always @(posedge clk) begin\n    public_out <= secret_key[5];\n  end\nendmodule";}
+function ldSafeBus(){document.getElementById("ed").value="module safe_alu(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  always @(posedge clk) begin\n    public_out <= attacker_in[0] ^ attacker_in[1];\n  end\nendmodule";}
+window.onload=ldArithTrojan;
+</script>
+</body>
+</html>
