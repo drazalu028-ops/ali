@@ -162,13 +162,16 @@ function huntRare(){
   var ckt=parseLogic(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
   var internal=ckt.gates.filter(function(g){return ckt.pos.indexOf(g.out)===-1&&g.ins.length>=2});
   if(!internal.length){rareRep.innerText="لا توجد بوابات داخلية مركبة لفحصها.";return}
-  var out=[];
+  var act=[],dead=[];
   internal.forEach(function(g){
     var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
     encGates(ckt,"",gv,cl);cl.push([gv(g.out)]);
     var sat=dpllSolve(cl,{});
-    if(sat){var trig={};ckt.pis.forEach(function(p){if(vm[p])trig[p]=sat[vm[p]]?1:0});out.push("• السلك الداخلي ["+g.out+"] ("+g.op+"):\n  شرط التفعيل: "+JSON.stringify(trig))}
+    if(sat){var trig={};ckt.pis.forEach(function(p){if(vm[p])trig[p]=sat[vm[p]]?1:0});act.push("🚨 نشط ["+g.out+"] ("+g.op+"):\n  شرط التفعيل: "+JSON.stringify(trig))}
+    else dead.push("🛡️ معزول/ميت ["+g.out+"] ("+g.op+"): مستحيل التفعيل (UNSAT)");
   });
+  rareRep.innerText=act.concat(dead).join("\n\n");
+}
   rareRep.innerText=out.length?("تم صيد "+out.length+" مسار(ات) داخلية:\n\n"+out.join("\n\n")):"لم يتم العثور على مسارات قابلة للتفعيل.";
 }
 function ldLeak(){document.getElementById("ed").value="module leaky_crypto (\n  input pub_data, debug_mode, secret_key,\n  output public_out\n);\n  wire trojan_leak;\n  assign trojan_leak = debug_mode & secret_key;\n  assign public_out = pub_data ^ trojan_leak;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
