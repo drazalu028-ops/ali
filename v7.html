@@ -206,6 +206,12 @@ async function runBitBlast(){
   var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
   encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
   var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk"});
+    encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
+  var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk"});
+  for(var t=0;t<K;t++){
+    cl.push([-gv("A_CONST_0_t"+t)],[gv("A_CONST_1_t"+t)],[-gv("B_CONST_0_t"+t)],[gv("B_CONST_1_t"+t)]);
+    pubInputs.forEach(function(p){var va=gv("A_"+p+"_t"+t),vb=gv("B_"+p+"_t"+t);cl.push([-va,vb],[va,-vb])});
+  }
   for(var t=0;t<K;t++)pubInputs.forEach(function(p){var va=gv("A_"+p+"_t"+t),vb=gv("B_"+p+"_t"+t);cl.push([-va,vb],[va,-vb])});
   var diffs=[];
   for(var t=0;t<K;t++)pubBits.forEach(function(o){var ya=gv("A_"+o+"_t"+t),yb=gv("B_"+o+"_t"+t),df=gv("D_"+o+"_t"+t);cl.push([-ya,-yb,-df],[ya,yb,-df],[ya,-yb,df],[-ya,yb,df]);diffs.push(df)});
