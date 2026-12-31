@@ -155,16 +155,18 @@ function genCert(){
 }
 function huntRare(){
   var ckt=parseLogic(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
-  var internal=ckt.gates.filter(function(g){return ckt.pos.indexOf(g.out)===-1&&g.out.indexOf("_t")!==0&&g.ins.length>=2});
-  if(!internal.length){rareRep.innerText="لا توجد أسلاك داخلية مسمّاة لفحصها.";return}
+  var targets=ckt.wires.filter(function(w){return w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
+  if(!targets.length){rareRep.innerText="لا توجد أسلاك داخلية مسمّاة في هذا التصميم.";return}
   var act=[],dead=[];
-  internal.forEach(function(g){
+  targets.forEach(function(w){
     var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
-    encGates(ckt,"",gv,cl);cl.push([gv(g.out)]);
+    encGates(ckt,"",gv,cl);cl.push([gv(w)]);
     var sat=dpllSolve(cl,{});
-    if(sat){var trig={};ckt.pis.forEach(function(p){if(vm[p])trig[p]=sat[vm[p]]?1:0});act.push("🚨 نشط ["+g.out+"] ("+g.op+"):\n  شرط التفعيل: "+JSON.stringify(trig))}
-    else dead.push("🛡️ معزول/ميت ["+g.out+"] ("+g.op+"): مستحيل التفعيل (UNSAT)");
+    if(sat){var trig={};ckt.pis.forEach(function(p){if(vm[p])trig[p]=sat[vm[p]]?1:0});act.push("🚨 نشط ["+w+"]:\n  شرط التفعيل: "+JSON.stringify(trig))}
+    else dead.push("🛡️ معزول/ميت ["+w+"]: مستحيل التفعيل (UNSAT)");
   });
+  rareRep.innerText=act.concat(dead).join("\n\n");
+}
   rareRep.innerText=act.concat(dead).join("\n\n");
 }
 function ldLeak(){document.getElementById("ed").value="module leaky_crypto (\n  input pub_data, debug_mode, secret_key,\n  output public_out\n);\n  wire trojan_leak;\n  assign trojan_leak = debug_mode & secret_key;\n  assign public_out = pub_data ^ trojan_leak;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
