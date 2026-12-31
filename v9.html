@@ -207,8 +207,6 @@ async function runBitBlast(){
   encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
   var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk";});
   for(var t=0;t<K;t++)pubInputs.forEach(function(pi){var a=gv("A_"+pi+"_t"+t),b=gv("B_"+pi+"_t"+t);cl.push([-a,b],[a,-b]);});
-  https://drazalu028-ops.github.io/ali/v9.html?v=3
-
   var diffs=[];for(var t=0;t<K;t++)pubBits.forEach(function(po){var d=gv("DIFF_"+po+"_t"+t),a=gv("A_"+po+"_t"+t),b=gv("B_"+po+"_t"+t);cl.push([-a,-b,-d],[a,b,-d],[a,-b,d],[-a,b,d]);diffs.push(d);});
   cl.push(diffs);
   var sat=cdclSolve(cl);
@@ -226,7 +224,7 @@ async function runBitBlast(){
     var leakedSecBits=secBits.filter(function(sb){return sat[gv("A_"+sb+"_t0")]!==sat[gv("B_"+sb+"_t0")];});
     var mainSec=leakedSecBits[0]||secBits[0];
     var trA={sec:[],pub:[]},trB={sec:[],pub:[]};
-    fo(var t=0;t<K;t++){trA.sec.push(sat[gv("A_"+mainSec+"_t"+t)]===1?1:0);trA.pub.push(sat[gv("A_"+leakedPub+"_t"+t)]===1?1:0);trB.sec.push(sat[gv("B_"+mainSec+"_t"+t)]===1?1:0);trB.pub.push(sat[gv("B_"+leakedPub+"_t"+t)]===1?1:0);}
+    for(var t=0;t<K;t++){trA.sec.push(sat[gv("A_"+mainSec+"_t"+t)]===1?1:0);trA.pub.push(sat[gv("A_"+leakedPub+"_t"+t)]===1?1:0);trB.sec.push(sat[gv("B_"+mainSec+"_t"+t)]===1?1:0);trB.pub.push(sat[gv("B_"+leakedPub+"_t"+t)]===1?1:0);}
     drawAtkWave(K,breachT,mainSec,leakedPub,trA,trB);
     lastExploit="`timescale 1ns/1ps\nmodule Exploit_TB;\n// Attack discovered at Cycle C"+(breachT+1)+" leaking "+mainSec+" -> "+leakedPub+"\nendmodule";
     ban.className="ban s-bad";ban.innerText="🚨 MULTI-BIT LEAK DETECTED: اختراق ["+mainSec+"] عند الدورة C"+(breachT+1)+"!";
