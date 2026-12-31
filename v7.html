@@ -151,8 +151,9 @@ function parseBitBlast(c){
     if(lbw>1){
       var cb=litBits(ex.trim(),lbw);
       if(cb){for(var i=0;i<lbw;i++)evalFlat(cb[i],lhs+"_"+i,seq);return}
-      for(var i=0;i<lbw;i++){
-        var bitEx=ex.replace(/\b([a-zA-Z_]\w*)\b/g,function(id){return(wMap[id]>1)?(id+"_"+i):id});
+            for(var i=0;i<lbw;i++){
+        var bitEx=ex.replace(/\b(\d+)'([bh])([0-9a-fA-F_]+)\b/g,function(full){var bs=litBits(full,lbw);return bs?bs[i]:full});
+        bitEx=bitEx.replace(/\b([a-zA-Z_]\w*)\b/g,function(id){return(wMap[id]>1)?(id+"_"+i):id});
         evalFlat(bitEx,lhs+"_"+i,seq);
       }
     }else evalFlat(ex,lhs,seq);
