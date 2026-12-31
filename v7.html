@@ -237,13 +237,14 @@ function clrEd(){
 }
 function autoPatchBus(){
   var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();
-  var code=ed.value,rx=new RegExp("(\\b(?:assign\\s+[^;]+|[a-zA-Z0-9_\\[\\]]+\\s*<=)\\s*[^;]*?)\\b"+sec+"(\\[\\d+\\])?\\b([^;]*;)","g");
-  if(rx.test(code)){
-    code=code.replace(rx,function(_,p1,p2,p3){return p1+"1'b0"+p3});
-    ed.value="// [THANA v7.5 Bit-Blasted Isolation Shield Applied]\n"+code;
+  var code=ed.value,parts=code.split(");");
+  if(parts.length>1){
+    var body=parts.slice(1).join(");").replace(new RegExp("\\b"+sec+"(?:\\[\\d+\\])?\\b","g"),"1'b0");
+    ed.value="// [THANA v7.5 Bit-Blasted Isolation Shield Applied]\n"+parts[0]+");"+body;
     runBitBlast();huntRare();
   }
 }
+
 function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ الشهادة الموثقة ببصمة SHA-256 إلى الحافظة!")}
 function huntRare(){
   var rareRep=document.getElementById("rareRep");
