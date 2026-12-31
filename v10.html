@@ -255,7 +255,7 @@ function cdclSolve(initClauses){
   }
   for(var i=0;i<clauses.length;i++)if(clauses[i].length===1){var u=clauses[i][0];if(litVal(u)===-1)return null;if(litVal(u)===0)enqueue(u,0,null);}
   var guard=0;
-  while(guard++<12000){
+  while(guard++<150000){
     var confl=propagate();
     if(confl){
       var res=analyze(confl);if(res.bt<0)return null;backtrack(res.bt);
@@ -344,9 +344,3 @@ function exportDIMACS(){if(!lastDIMACS)runV10();navigator.clipboard.writeText(la
 function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("تم نسخ شهادة الأمان SHA-256!");}
 function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("تم نسخ كود الهجوم Exploit_TB.v!");}
 function autoPatchBus(){var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim(),idx=ed.value.indexOf(");");if(idx>-1){var h=ed.value.slice(0,idx+2),b=ed.value.slice(idx+2).replace(new RegExp("(\\b"+sec+"(?:\\s*\\[[^\\]]+\\])?)","g"),"8'd0");ed.value="// [THANA v10.0 Auto-Isolated]\n"+h+b;}runV10();}
-function ldNestedTrojan(){document.getElementById("ed").value="module ast_crypto_trojan(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  wire [7:0] diff_val;\n  assign diff_val = ((secret_key - 8'd10) + (attacker_in << 1));\n  always @(posedge clk) begin\n    if (diff_val > 8'd200) begin\n      public_out <= (attacker_in[0] ? secret_key[3] : 1'b0);\n    end else begin\n      public_out <= 1'b0;\n    end\n  end\nendmodule";}
-function ldSafeInduct(){document.getElementById("ed").value="module safe_inductive_alu(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  reg [7:0] acc;\n  always @(posedge clk) begin\n    acc <= (attacker_in + 8'd5) - 8'd2;\n    if (acc > 8'd100) public_out <= 1'b1;\n    else public_out <= 1'b0;\n  end\nendmodule";}
-window.onload=ldNestedTrojan;
-</script>
-</body>
-</html>
