@@ -150,8 +150,9 @@ function parseBitBlast(c){
       }
     }else evalFlat(ex,lhs,seq);
   }
-  function evalFlat(ex,target,seq){
-    ex=ex.replace(/\s+/g,"");var guard=0;
+    function evalFlat(ex,target,seq){
+    ex=ex.replace(/\s+/g,"").replace(/\d+'b0/g,"CONST_0").replace(/\d+'b1/g,"CONST_1");var guard=0;
+
     while(/\([^()]+\)/.test(ex)&&guard++<60){
       ex=ex.replace(/\(([^()]+)\)/g,function(_,sub){var w="_t"+(++tid);wires.push(w);return evalFlat(sub,w,false)});
     }
