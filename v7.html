@@ -169,12 +169,13 @@ function parseBitBlast(c){
     if(target)gts.push({out:target,op:"BUF",ins:[ex],seq:!!seq});
     return target||ex;
   }
-  var ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g,m;
-  while((m=ar.exec(cl))!==null)expandExpr(m[2],m[1].replace(/\[(\d+)\]/g,"_$1"),false);
-  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)[^)]+\)([\s\S]*?)(?=\balways\b|\bendmodule\b)/g,sm;
+    var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)[^)]+\)([\s\S]*?)(?=\balways\b|\bendmodule\b)/g,sm;
   while((sm=sr.exec(cl))!==null){
+    var blk=sm[1].replace(/\bif\s*\(([^)]+)\)\s*([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+);\s*else\s*\2\s*<=\s*([^;]+);/g,function(_,cnd,lhs,e1,e2){
+      return lhs+" <= (("+cnd+") & ("+e1+")) | (~("+cnd+") & ("+e2+"));";
+    });
     var nb=/\b([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+);/g,xm;
-    while((xm=nb.exec(sm[1]))!==null)expandExpr(xm[2],xm[1].replace(/\[(\d+)\]/g,"_$1"),true);
+    while((xm=nb.exec(blk))!==null)expandExpr(xm[2],xm[1].replace(/\[(\d+)\]/g,"_$1"),true);
   }
   return{pis:pis,pos:pos,wires:wires,regs:regs,widths:wMap,gates:gts};
 }
