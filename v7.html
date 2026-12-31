@@ -147,11 +147,12 @@ function autoPatch(){
   var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();
   var code=ed.value,rx=new RegExp("(\\bassign\\s+[^;]+)\\b"+sec+"\\b([^;]*;)","g");
   if(rx.test(code)){
-    var shielded="// [THANA Auto-Patch] Formal Taint Isolation\n  wire _zero_mask = "+sec+" ^ "+sec+";\n";
-    code=code.replace(/(;\s*\n)/,"$1"+shielded).replace(rx,"$1_zero_mask$2");
+    code=code.replace(rx,"$1_zero_mask$2");
+    code=code.replace(/(;\s*\n)/,"$1  // [THANA Auto-Patch] Formal Taint Isolation\n  wire _zero_mask;\n  assign _zero_mask = "+sec+" ^ "+sec+";\n");
     ed.value=code;runTaint();huntRare();
   }
 }
+
 function genCert(){
   var sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim();
   var cert="=== Anyms-THANA v7.0 FORMAL SECURITY CERTIFICATE ===\nStatus: VERIFIED NON-INTERFERENCE (UNSAT)\nProtected Secret: "+sec+" | Audited Output: "+pub+"\nQuantitative Leakage (#SAT): 0.00 bits (0% Attack Surface)\nEngine: Self-Composition DPLL SAT Solver\n====================================================";
