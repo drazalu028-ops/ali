@@ -167,11 +167,10 @@ function huntRare(){
   });
   rareRep.innerText=act.concat(dead).join("\n\n");
 }
-  rareRep.innerText=act.concat(dead).join("\n\n");
-}
 function ldLeak(){document.getElementById("ed").value="module leaky_crypto (\n  input pub_data, debug_mode, secret_key,\n  output public_out\n);\n  wire trojan_leak;\n  assign trojan_leak = debug_mode & secret_key;\n  assign public_out = pub_data ^ trojan_leak;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
 function ldSafe(){document.getElementById("ed").value="module isolated_crypto (\n  input pub_data, secret_key, mask,\n  output public_out\n);\n  wire masked_secret;\n  assign masked_secret = secret_key ^ mask;\n  assign public_out = ~pub_data;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
 window.onload=ldLeak;
 </script>
 </body>
 </html>
+
