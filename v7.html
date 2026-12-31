@@ -82,8 +82,10 @@ function cdclSolve(initClauses){
           if(lvl[v]>=dl)pathC++;else learnt.push(l);
         }
       }
-      while(!seen[Math.abs(trail[tIdx])])tIdx--;
+            while(tIdx>=0&&!seen[Math.abs(trail[tIdx])])tIdx--;
+      if(tIdx<0)break;
       p=trail[tIdx--];seen[Math.abs(p)]=false;pathC--;c=ante[Math.abs(p)];
+
     }while(pathC>0&&c);
     learnt.unshift(-p);
     var bt=0;for(var k=1;k<learnt.length;k++)if(lvl[Math.abs(learnt[k])]>bt)bt=lvl[Math.abs(learnt[k])];
