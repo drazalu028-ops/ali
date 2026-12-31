@@ -110,11 +110,8 @@ function cdclSolve(initClauses){
 function parseLogic(c){
   var cl=cleanVerilog(c),pis=[],pos=[],wires=[],regs=[],gts=[],tid=0;
   cl.replace(/\boutput\s+(?:reg|wire)\b/g,"output_reg").replace(/\b(input|output_reg|output|wire|reg)\b/g,";$1").split(";").forEach(function(sg){
-      cl.replace(/\boutput\s+(?:reg|wire)\b/g,"output_reg").replace(/\b(input|output_reg|output|wire|reg)\b/g,";$1").split(";").forEach(function(sg){
     var m=sg.match(/^\s*(input|output_reg|output|wire|reg)\b\s*([^\)]+)/);
     if(m){var kw=m[1];m[2].split(",").forEach(function(it){var n=it.trim().split(/\s+/)[0];if(n&&!/^(input|output|output_reg|wire|reg|module|endmodule)$/.test(n)){if(kw==="input")pis.push(n);else if(kw==="output"||kw==="output_reg"){pos.push(n);if(kw==="output_reg")regs.push(n)}else if(kw==="reg")regs.push(n);else wires.push(n)}})}
-  });
-    if(m){var kw=m[1];m[2].split(",").forEach(function(it){var n=it.trim().split(/\s+/)[0];if(n&&!/^(input|output|wire|reg|module|endmodule)$/.test(n)){if(kw==="input")pis.push(n);else if(kw==="output"){pos.push(n);if(/\breg\b/.test(sg))regs.push(n)}else if(kw==="reg")regs.push(n);else wires.push(n)}})}
   });
   function evalFlat(ex,target,seq){
     ex=ex.replace(/\s+/g,"");var guard=0;
@@ -202,7 +199,7 @@ function genCert(){
 }
 function huntRare(){
   var ckt=parseLogic(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
-  var targets=ckt.wires.concat(ckt.regs).filter(function(w){return w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
+  var targets=ckt.wires.concat(ckt.regs).filter(function(w,i,a){return a.indexOf(w)===i&&w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
   if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة لفحصها.";return}
   var act=[],dead=[];
   targets.forEach(function(w){
