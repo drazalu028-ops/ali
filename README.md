@@ -1,32 +1,36 @@
-# Anyms-THANA EDA v5.0 🛡️ (Formal RTL Audit & Verification Suite)
+# 🛡️ Anyms-THANA EDA Suite (`v5.1` – `v7.0`)
+**In-Browser Formal Verification, Logic Equivalence & Hardware Security Lab**
 
-[![Live App](https://shields.io)](https://github.io)
-
-**Anyms-THANA EDA** is a zero-installation, mobile-ready Electronic Design Automation (EDA), Formal Verification, and Deep RTL Security Audit platform built directly for the browser. Designed for Digital IC students, researchers, and FPGA developers to verify Verilog RTL designs, detect deep structural hazards, and generate industry-standard lab artifacts in seconds.
-
----
-
-### 🚀 Core Capabilities (v5.0)
-
-* **🧩 Hierarchical RTL Elaborator (`Module Instantiation`):** Automatically flattens and links multi-module Verilog designs (`.port(wire)` bindings) into a unified netlist for end-to-end formal analysis.
-* **🧮 Bounded Model Checking (BMC) & SAT Engine:** Unrolls sequential RTL circuits across clock cycles to mathematically prove safety (`UNSAT`) or pinpoint exact violation cycles (`SAT`) with cycle-accurate waveforms.
-* **🔬 Deep RTL Synthesis & Hazard Auditor (with Auto-Patcher):**
-  * **Clock Domain Crossing (`CDC`) Checker:** Isolates clock domains (`posedge clk_a` vs `posedge clk_b`) and flags single-stage (`1-FF`) crossings lacking a standard `2-FF Synchronizer`.
-  * **Combinational Loop Detector:** Performs Depth-First Search (DFS) cycle detection across continuous assignments to catch zero-delay oscillation loops.
-  * **Inferred Latch & Race Condition Auditor:** Detects missing `else` branches in `always @(*)` blocks and automatically patches blocking assignments (`=`) into non-blocking (`<=`) inside synchronous `posedge clk` blocks.
-* **🔒 FSM Deadlock Hunter:** Exhaustively explores Flip-Flop (`DFF`) state spaces across all input vectors to identify terminal trap states (`Next_State == Current_State`).
-* **📦 Multi-Format Lab Export (`VCD` / `DIMACS CNF` / `Testbench.v` / `JSON`):**
-  * **GTKWave Waveform Export (`.vcd`):** Generates standard Value Change Dump files directly from simulation traces.
-  * **Tseitin CNF Encoder (`.cnf`):** Translates gate-level logic into standard DIMACS CNF clauses for external SAT solvers (MiniSat, Kissat, Z3).
-  * **Automated Testbench Generator (`Testbench.v`):** Synthesizes ready-to-run Verilog testbenches with `$dumpfile` / `$dumpvars` for ModelSim and Vivado.
+منظومة هندسية متكاملة للتحقق الرسمي من الدوائر الرقمية (`Verilog RTL`) وأمن العتاد تعمل بالكامل داخل المتصفح بدون أي خوادم خارجية (**Zero-Backend / Client-Side SAT Engine**).
 
 ---
 
-### 🌐 Instant Access (No Installation Required)
-Launch directly on any mobile or desktop browser:  
-👉 **[https://github.io](https://github.io)**
+## 🌐 روابط الوصول المباشر للمنظومة
+* ⚡ **الإصدار الأساسي (`v5.1 BMC`):** [https://github.io](https://github.io)
+* ⚖️ **التكافؤ المنطقي (`v6.0 Miter`):** [https://github.io](https://github.io)
+* 🔐 **مختبر الأمن والتسريب الجانبي (`v7.0 Security`):** [https://github.io](https://github.io)
 
 ---
 
-### 🎓 Target Audience
-Digital Integrated Circuit (Digital IC) Design, Hardware Security, and FPGA Verification students & researchers.
+## 🚀 القدرات الهندسية والأمنية لكل إصدار
+
+### 1. [`index.html`](index.html) — Anyms-THANA v5.1 (Bounded Model Checking)
+* **محرك التحقق المتجهي (`BMC`):** تفكيك المتجهات `[N:0]`، المعاملات `parameter`، العدادات، وآلات الحالات `FSM` مع عرض الموجات التفاعلية.
+* **المدقق المعماري العميق:** كشف الحلقات التوافقية (`Combinational Loops`)، المزالج المستنتجة (`Latches`)، سباقات التزامن (`Race Conditions`)، ومخاطر عبور نطاقات الساعة (`CDC`).
+* **صائد الحالات الميتة (`Deadlock Hunter`):** فحص شامل لحالات تجمد آلة الحالة (`Next_State == Current_State`).
+* **التصدير الهندسي متعدد التنسيقات:** `Testbench.v`، `GTKWave VCD`، `DIMACS CNF`، و `JSON`.
+
+### 2. [`v6.html`](v6.html) — Anyms-THANA v6.0 Industrial (DPLL & Miter Equivalence)
+* **محرك `DPLL SAT Solver` حقيقي:** مزود بتقنية نشر الوحدات (`Unit Propagation`) ومفكك التعبيرات المنطقية المركبة والأقواس المتداخلة.
+* **مدقق التكافؤ المنطقي (`Miter Equivalence Checking`):** مقارنة تصميمين (`Golden RTL` مقابل `Revised RTL`) لإثبات التطابق الرياضي بنسبة 100% (`UNSAT`) أو استخراج المثال المضاد (`Counterexample`).
+
+### 3. [`v7.html`](v7.html) — Anyms-THANA v7.0 Security & Taint Lab
+* **إثبات عدم التسريب الجانبي (`Self-Composition Formal Information Flow`):** استنساخ الدائرة رياضياً (`Copy A` و `Copy B`) لإثبات عزل الإشارة السرية (`Secret Key`) عن المخارج العامة (`Public Out`).
+* **مقياس التسريب الكمي (`#SAT Quantitative Leakage Meter`):** حساب مساحة الهجوم الدقيقة (`Attack Surface %`) وعدد متجهات التسريب، مع إصدار **شهادة البراءة الأمنية الرسمية (`THANA-CERT`)**.
+* **صائد المسارات النادرة الذاتي (`Autonomous Rare-Trigger Hunter`):** اكتشاف الأسلاك المخفية وأحصنة طروادة في العتاد تلقائياً.
+* **الترقيع الآلي الذكي (`Auto-Patch Isolation`):** توليد درع عزل وإثبات إغلاق الثغرة رياضياً بضغطة زر.
+
+---
+
+## 🎓 الجمهور المستهدف
+طلاب هندسة الإلكترونيات والدوائر المتكاملة (`Digital IC`)، وباحثو أمن العتاد (`Hardware Security`)، ومطورو `FPGA` الراغبون في التحقق السريع من تصاميم `Verilog` عبر الهاتف أو الحاسوب.
