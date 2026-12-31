@@ -8,10 +8,10 @@
   "theme_color": "#7c3aed",
   "icons": [
     {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%237c3aed'/%3E%3Cpath d='M256 90 L400 160 V270 C400 360 335 425 256 450 C177 425 112 360 112 270 V160 Z' fill='%23050811' stroke='%23fbbf24' stroke-width='20'/%3E%3Ctext x='256' y='305' font-family='sans-serif' font-weight='bold' font-size='130' text-anchor='middle' fill='%2338bdf8'%3EEDA%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
