@@ -239,7 +239,7 @@ function autoPatchBus(){
   var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();
   var code=ed.value,rx=new RegExp("(\\b(?:assign\\s+[^;]+|[a-zA-Z0-9_\\[\\]]+\\s*<=)\\s*[^;]*?)\\b"+sec+"(\\[\\d+\\])?\\b([^;]*;)","g");
   if(rx.test(code)){
-    code=code.replace(rx,"$11'b0$3");
+    code=code.replace(rx,function(_,p1,p2,p3){return p1+"1'b0"+p3});
     ed.value="// [THANA v7.5 Bit-Blasted Isolation Shield Applied]\n"+code;
     runBitBlast();huntRare();
   }
@@ -247,12 +247,12 @@ function autoPatchBus(){
 function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ الشهادة الموثقة ببصمة SHA-256 إلى الحافظة!")}
 function huntRare(){
   var rareRep=document.getElementById("rareRep");
-  rareRep.innerText="⏳ جاري مسح الأسلاك والسجلات الداخلية بمحرك CDCL...";
+  rareRep.innerText="⏳ جاري المسح العميق للأسلاك والسجلات...";
   setTimeout(function(){
     var ckt=parseBitBlast(document.getElementById("ed").value);
     var targets=ckt.wires.concat(ckt.regs).filter(function(w,i,a){return a.indexOf(w)===i&&w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
-    if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة لفحصها.";return}
-    var act=[],dead=[];
+    if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة في هذا التصميم.";return}
+    var act=[],dead=[],tNow=new Date().toLocaleTimeString("en-GB");
     targets.forEach(function(w){
       var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
       encUnrolled(ckt,"",2,gv,cl);cl.push([gv(w+"_t1")]);
@@ -260,8 +260,8 @@ function huntRare(){
       if(sat)act.push("🚨 نشط ["+w+"]: قابل للتفعيل");
       else dead.push("🛡️ معزول/ميت ["+w+"]: مستحيل التفعيل (UNSAT)");
     });
-    rareRep.innerText=act.concat(dead).join("\n\n");
-  },120);
+    rareRep.innerText="["+tNow+"] نتائج الفحص:\n"+act.concat(dead).join("\n");
+  },150);
 }
 function ldBusTrojan(){document.getElementById("ed").value="module aes_bus_trojan (\n  input clk,\n  input [7:0] magic_cmd,\n  input [7:0] secret_key,\n  output reg public_out\n);\n  reg armed;\n  always @(posedge clk) begin\n    if (magic_cmd == 8'hA5) armed <= 1'b1;\n    public_out <= armed & secret_key[3];\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
 function ldPrivEsc(){document.getElementById("ed").value="module riscv_priv_ctrl (\n  input clk,\n  input [3:0] opcode,\n  input [7:0] secret_key,\n  output reg priv_root\n);\n  always @(posedge clk) begin\n    if (opcode == 4'b1101) priv_root <= secret_key[7];\n    else priv_root <= 1'b0;\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="priv_root";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
