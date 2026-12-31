@@ -213,11 +213,11 @@ function compileDesignV10(code){
         var lhs=toks[p++].v;if(toks[p]&&toks[p].v==="["){lhs+="["+toks[p+1].v+"]";p+=3;}
         if(toks[p]&&(toks[p].v==="<="||toks[p].v==="="))p++;
         var rhsRes=parseExprAST(toks,p);p=rhsRes.pos;if(toks[p]&&toks[p].v===";")p++;
-        var bw=wMap[lhs.split("[")[0]]||1,valVec=synthAST(rhsRes.node,bw,true);
+        var bw=wMap[lhs.split("[")[0]]||1,valVec=synthAST(rhsRes.node,bw,false);
         if(condNode){
-          var cv=synthAST(condNode,1,true)[0],ncv=gGate("NOT",[cv],true);
+          var cv=synthAST(condNode,1,false)[0],ncv=gGate("NOT",[cv],false);
           var curVec=bw>1?Array.from({length:bw},function(_,i){return lhs.split("[")[0]+"_"+i;}):[lhs];
-          valVec=valVec.map(function(nb,i){return gGate("OR",[gGate("AND",[cv,nb],true),gGate("AND",[ncv,curVec[i]||"1'b0"],true)],true);});
+          valVec=valVec.map(function(nb,i){return gGate("OR",[gGate("AND",[cv,nb],false),gGate("AND",[ncv,curVec[i]||"1'b0"],false)],false);});
         }bindLhs(lhs,valVec,true);return;
       }p++;
     }while(p<toks.length)parseStmt(null);
@@ -276,12 +276,7 @@ function encDesign(ckt,pfx,K,initZero,gv,cl){
   for(var t=0;t<K;t++){
     ckt.gts.forEach(function(g){
       var sf=g.seq?("_t"+(t+1)):("_t"+t),y=gv(pfx+g.out+sf);
-      function ref(s){
-        if(!s||s==="1'b0"||s==="0")return gv("CONST_0");
-        if(s==="1'b1"||s==="1")return gv("CONST_1");
-        if(!allKnown[s])return gv("CONST_0");
-        return gv(pfx+s+"_t"+t);
-      }
+      function ref(s){if(!s||s==="1'b0"||s==="0")return gv("CONST_0");if(s==="1'b1"||s==="1")return gv("CONST_1");if(!allKnown[s])return gv("CONST_0");return gv(pfx+s+"_t"+t);}
       var a=ref(g.ins[0]),b=g.ins[1]?ref(g.ins[1]):0;
       if(g.op==="AND"&&b)cl.push([-a,-b,y],[a,-y],[b,-y]);
       else if(g.op==="OR"&&b)cl.push([a,b,-y],[-a,y],[-b,y]);
@@ -291,7 +286,6 @@ function encDesign(ckt,pfx,K,initZero,gv,cl){
     });
   }
 }
-
 var lastDIMACS="",lastCert="",lastExploit="";
 function buildCNF(ckt,secBits,pubBits,K,isInduct){
   var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n];}
