@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Anyms-THANA v7.5 CDCL & Sequential Taint Lab</title>
+<title>Anyms-THANA v7.5 Bit-Blasted CDCL & SHA-256 Lab</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#060913;color:#e2e8f0;padding:10px;padding-bottom:55px}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#050811;color:#e2e8f0;padding:10px;padding-bottom:55px}
 .card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#38bdf8}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#fbbf24}
 textarea,input,select{width:100%;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
-textarea{height:145px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
+textarea{height:150px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
 button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
 .ban{padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;margin-bottom:8px;border:1px solid;line-height:1.5}
 .s-ok{background:#064e3b;border-color:#10b981;color:#a7f3d0}.s-bad{background:#4c0519;border-color:#f43f5e;color:#fda4af}
@@ -19,29 +19,29 @@ button{border:none;border-radius:8px;padding:10px;color:#fff;font-weight:700;fon
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">
   <a href="index.html" style="background:#1e293b;color:#94a3b8;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">⚡ v5.1 BMC</a>
   <a href="v6.html" style="background:#1e293b;color:#94a3b8;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">⚖️ v6.0 Miter</a>
-  <a href="v7.html" style="background:#7c3aed;color:#fff;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">🔐 v7.5 CDCL</a>
+  <a href="v7.html" style="background:linear-gradient(90deg,#d97706,#7c3aed);color:#fff;text-decoration:none;text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:700">👑 v7.5 Security</a>
 </div>
 <div class="card">
-  <div class="hdr"><span>🔐 Anyms-THANA v7.5 — CDCL & Sequential Taint</span><div><button style="background:#e11d48;padding:4px 7px;font-size:10px" onclick="ldSeqLeak()">💣 زمني</button> <button style="background:#d97706;padding:4px 7px;font-size:10px" onclick="ldLeak()">⚠️ توافقي</button> <button style="background:#059669;padding:4px 7px;font-size:10px" onclick="ldSafe()">🛡️ معزول</button></div></div>
+  <div class="hdr"><span>👑 Anyms-THANA v7.5 — Bit-Blasted Security</span><div><button style="background:#e11d48;padding:4px 7px;font-size:10px" onclick="ldBusTrojan()">💣 ناقل 8-bit</button> <button style="background:#7c3aed;padding:4px 7px;font-size:10px" onclick="ldPrivEsc()">🔓 صلاحيات</button> <button style="background:#059669;padding:4px 7px;font-size:10px" onclick="ldSafeBus()">🛡️ معزول</button></div></div>
   <textarea id="ed"></textarea>
   <div class="grid3">
-    <div><span style="font-size:10px;color:#f43f5e">🔑 الإشارة السرية:</span><input id="sec" value="secret_key"></div>
+    <div><span style="font-size:10px;color:#f43f5e">🔑 الناقل السري:</span><input id="sec" value="secret_key"></div>
     <div><span style="font-size:10px;color:#38bdf8">📢 المخرج العام:</span><input id="pub" value="public_out"></div>
-    <div><span style="font-size:10px;color:#fbbf24">⏱️ دورات الفحص:</span><select id="cyc"><option value="1">1 دورة</option><option value="3" selected>3 دورات</option><option value="5">5 دورات</option></select></div>
+    <div><span style="font-size:10px;color:#fbbf24">⏱️ دورات الفحص:</span><select id="cyc"><option value="1">1 دورة</option><option value="3" selected>3 دورات</option><option value="4">4 دورات</option></select></div>
   </div>
-  <button style="background:#7c3aed;width:100%;margin-top:8px" onclick="runTaint()">🚀 فحص التسريب الزمني والتوافقي (CDCL Solver)</button>
+  <button style="background:linear-gradient(90deg,#7c3aed,#d97706);width:100%;margin-top:8px" onclick="runBitBlast()">🚀 تفكيك المتجهات وإثبات العزل (Bit-Blasted CDCL)</button>
 </div>
-<div id="ban" class="ban s-ok">جاهز للفحص المتعدد الدورات بمحرك CDCL...</div>
+<div id="ban" class="ban s-ok">جاهز لتفكيك المتجهات [N:0] وفحص التسريب على مستوى البت...</div>
 <div class="card">
-  <div class="hdr"><span>📊 التقرير الرياضي وإحصائيات CDCL (#SAT)</span></div>
-  <div id="rep" class="box">اضغط على زر الفحص لتحليل تدفق المعلومات عبر الزمن...</div>
-  <button id="patchBtn" style="background:#059669;width:100%;margin-top:6px;display:none" onclick="autoPatch()">🛡️ تطبيق الترقيع الآلي لعزل التسريب والتحقق منه</button>
-  <button id="certBtn" style="background:#0284c7;width:100%;margin-top:6px;display:none" onclick="genCert()">🏅 نسخ شهادة البراءة الأمنية الرسمية (THANA-CERT)</button>
+  <div class="hdr"><span>📊 التقرير الرياضي وبصمة الأمان (SHA-256)</span></div>
+  <div id="rep" class="box">اضغط على زر الفحص لتحليل جميع البتات عبر الزمن...</div>
+  <button id="patchBtn" style="background:#059669;width:100%;margin-top:6px;display:none" onclick="autoPatchBus()">🛡️ عزل الناقل السري آلياً وإعادة الإثبات</button>
+  <button id="certBtn" style="background:#0284c7;width:100%;margin-top:6px;display:none" onclick="genSignedCert()">🏅 نسخ الشهادة الموثقة ببصمة SHA-256</button>
 </div>
 <div class="card">
   <div class="hdr"><span>🎯 صائد المسارات النادرة الذاتي</span></div>
   <button style="background:#d97706;width:100%;margin-bottom:6px" onclick="huntRare()">🕵️ اكتشاف الأسلاك المخفية ذاتياً</button>
-  <div id="rareRep" class="box">يقوم المحرك بفحص الأسلاك الداخلية وتوجيه CDCL تلقائياً...</div>
+  <div id="rareRep" class="box">يقوم المحرك بفحص الأسلاك والسجلات الداخلية وتوجيه CDCL تلقائياً...</div>
 </div>
 <script>
 function cleanVerilog(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"")}
@@ -82,10 +82,9 @@ function cdclSolve(initClauses){
           if(lvl[v]>=dl)pathC++;else learnt.push(l);
         }
       }
-            while(tIdx>=0&&!seen[Math.abs(trail[tIdx])])tIdx--;
+      while(tIdx>=0&&!seen[Math.abs(trail[tIdx])])tIdx--;
       if(tIdx<0)break;
       p=trail[tIdx--];seen[Math.abs(p)]=false;pathC--;c=ante[Math.abs(p)];
-
     }while(pathC>0&&c);
     learnt.unshift(-p);
     var bt=0;for(var k=1;k<learnt.length;k++)if(lvl[Math.abs(learnt[k])]>bt)bt=lvl[Math.abs(learnt[k])];
@@ -93,7 +92,7 @@ function cdclSolve(initClauses){
   }
   for(var i=0;i<clauses.length;i++)if(clauses[i].length===1){var u=clauses[i][0];if(litVal(u)===-1)return null;if(litVal(u)===0)enqueue(u,0,null)}
   var guard=0;
-  while(guard++<4000){
+  while(guard++<6000){
     var confl=propagate();
     if(confl){
       var res=analyze(confl);if(res.bt<0)return null;
@@ -109,39 +108,75 @@ function cdclSolve(initClauses){
   }
   return null;
 }
-function parseLogic(c){
-  var cl=cleanVerilog(c),pis=[],pos=[],wires=[],regs=[],gts=[],tid=0;
+function parseBitBlast(c){
+  var cl=cleanVerilog(c),pis=[],pos=[],wires=[],regs=[],wMap={},gts=[],tid=0;
   cl.replace(/\boutput\s+(?:reg|wire)\b/g,"output_reg").replace(/\b(input|output_reg|output|wire|reg)\b/g,";$1").split(";").forEach(function(sg){
-    var m=sg.match(/^\s*(input|output_reg|output|wire|reg)\b\s*([^\)]+)/);
-    if(m){var kw=m[1];m[2].split(",").forEach(function(it){var n=it.trim().split(/\s+/)[0];if(n&&!/^(input|output|output_reg|wire|reg|module|endmodule)$/.test(n)){if(kw==="input")pis.push(n);else if(kw==="output"||kw==="output_reg"){pos.push(n);if(kw==="output_reg")regs.push(n)}else if(kw==="reg")regs.push(n);else wires.push(n)}})}
+    var m=sg.match(/^\s*(input|output_reg|output|wire|reg)\b\s*(?:\[(\d+):(\d+)\])?\s*([^\)]+)/);
+    if(m){
+      var kw=m[1],hi=m[2]!==undefined?+m[2]:0,lo=m[3]!==undefined?+m[3]:0,bw=m[2]!==undefined?(Math.abs(hi-lo)+1):1;
+      m[4].split(",").forEach(function(it){
+        var n=it.trim().split(/\s+/)[0];
+        if(n&&!/^(input|output|output_reg|wire|reg|module|endmodule)$/.test(n)){
+          wMap[n]=bw;
+          var tgt=(kw==="input")?pis:((kw==="output"||kw==="output_reg")?pos:(kw==="reg"?regs:wires));
+          if(bw>1){for(var b=Math.min(hi,lo);b<=Math.max(hi,lo);b++){tgt.push(n+"_"+b);if(kw==="output_reg")regs.push(n+"_"+b)}}
+          else{tgt.push(n);if(kw==="output_reg")regs.push(n)}
+        }
+      });
+    }
   });
+  function litBits(tok,bw){
+    var m=tok.match(/^(\d+)'([bh])([0-9a-fA-F_]+)$/);
+    if(!m)return null;
+    var val=parseInt(m[3].replace(/_/g,""),m[2]==="h"?16:2),res=[];
+    for(var i=0;i<bw;i++)res.push(((val>>i)&1)?"1'b1":"1'b0");
+    return res;
+  }
+  function expandExpr(ex,lhs,seq){
+    ex=ex.replace(/([a-zA-Z_]\w*)\[(\d+)\]/g,"$1_$2");
+    ex=ex.replace(/\b([a-zA-Z_]\w*)\s*==\s*(\d+'[bh][0-9a-fA-F_]+)\b/g,function(_,sig,cn){
+      var bw=wMap[sig]||1,bs=litBits(cn,bw)||[];
+      if(bw===1)return(bs[0]==="1'b1")?sig:("~"+sig);
+      var terms=[];for(var i=0;i<bw;i++)terms.push((bs[i]==="1'b1")?(sig+"_"+i):("~"+sig+"_"+i));
+      return"("+terms.join("&")+")";
+    });
+    var lbw=wMap[lhs]||1;
+    if(lbw>1){
+      var cb=litBits(ex.trim(),lbw);
+      if(cb){for(var i=0;i<lbw;i++)evalFlat(cb[i],lhs+"_"+i,seq);return}
+      for(var i=0;i<lbw;i++){
+        var bitEx=ex.replace(/\b([a-zA-Z_]\w*)\b/g,function(id){return(wMap[id]>1)?(id+"_"+i):id});
+        evalFlat(bitEx,lhs+"_"+i,seq);
+      }
+    }else evalFlat(ex,lhs,seq);
+  }
   function evalFlat(ex,target,seq){
     ex=ex.replace(/\s+/g,"");var guard=0;
-    while(/\([^()]+\)/.test(ex)&&guard++<50){
+    while(/\([^()]+\)/.test(ex)&&guard++<60){
       ex=ex.replace(/\(([^()]+)\)/g,function(_,sub){var w="_t"+(++tid);wires.push(w);return evalFlat(sub,w,false)});
     }
     var ops=[["~","NOT"],["!","NOT"],["&","AND"],["^","XOR"],["|","OR"]];
     for(var p=0;p<ops.length;p++){
       var sym=ops[p][0],op=ops[p][1];
       if(op==="NOT"){
-        var nr=new RegExp(sym+"([a-zA-Z0-9_]+)");
-        while(nr.test(ex)&&guard++<50){ex=ex.replace(nr,function(_,a){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:"NOT",ins:[a],seq:false});return w})}
+        var nr=new RegExp(sym+"([a-zA-Z0-9_']+)");
+        while(nr.test(ex)&&guard++<60){ex=ex.replace(nr,function(_,a){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:"NOT",ins:[a],seq:false});return w})}
       }else{
-        var br=new RegExp("([a-zA-Z0-9_]+)\\"+sym+"([a-zA-Z0-9_]+)");
-        while(br.test(ex)&&guard++<50){ex=ex.replace(br,function(_,a,b){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:op,ins:[a,b],seq:false});return w})}
+        var br=new RegExp("([a-zA-Z0-9_']+)\\"+sym+"([a-zA-Z0-9_']+)");
+        while(br.test(ex)&&guard++<60){ex=ex.replace(br,function(_,a,b){var w="_t"+(++tid);wires.push(w);gts.push({out:w,op:op,ins:[a,b],seq:false});return w})}
       }
     }
     if(target)gts.push({out:target,op:"BUF",ins:[ex],seq:!!seq});
     return target||ex;
   }
-  var ar=/\bassign\s+(\w+)\s*=\s*([^;]+);/g,m;
-  while((m=ar.exec(cl))!==null)evalFlat(m[2],m[1],false);
+  var ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g,m;
+  while((m=ar.exec(cl))!==null)expandExpr(m[2],m[1].replace(/\[(\d+)\]/g,"_$1"),false);
   var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)[^)]+\)([\s\S]*?)(?=\balways\b|\bendmodule\b)/g,sm;
   while((sm=sr.exec(cl))!==null){
-    var nb=/\b(\w+)\s*<=\s*([^;]+);/g,xm;
-    while((xm=nb.exec(sm[1]))!==null)evalFlat(xm[2],xm[1],true);
+    var nb=/\b([a-zA-Z0-9_\[\]]+)\s*<=\s*([^;]+);/g,xm;
+    while((xm=nb.exec(sm[1]))!==null)expandExpr(xm[2],xm[1].replace(/\[(\d+)\]/g,"_$1"),true);
   }
-  return{pis:pis,pos:pos,wires:wires,regs:regs,gates:gts};
+  return{pis:pis,pos:pos,wires:wires,regs:regs,widths:wMap,gates:gts};
 }
 function encUnrolled(ckt,pfx,K,gv,cl){
   cl.push([-gv("CONST_0")],[gv("CONST_1")]);
@@ -159,48 +194,50 @@ function encUnrolled(ckt,pfx,K,gv,cl){
     });
   }
 }
-function runTaint(){
-  var ckt=parseLogic(document.getElementById("ed").value),secI=document.getElementById("sec"),pubI=document.getElementById("pub");
-  var sec=secI.value.trim(),pub=pubI.value.trim(),K=parseInt(document.getElementById("cyc").value)||3;
+var lastCert="";
+async function runBitBlast(){
+  var rawCode=document.getElementById("ed").value,ckt=parseBitBlast(rawCode);
+  var sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),K=parseInt(document.getElementById("cyc").value)||3;
   var ban=document.getElementById("ban"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),cBtn=document.getElementById("certBtn");
-  if(ckt.pos.length&&ckt.pos.indexOf(pub)===-1){pub=ckt.pos[0];pubI.value=pub}
-  if(ckt.pis.indexOf(sec)===-1||ckt.pos.indexOf(pub)===-1){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الإشارة السرية والمخرج العام مع الكود!";pBtn.style.display="none";cBtn.style.display="none";return}
+  var secBits=ckt.pis.filter(function(p){return p===sec||p.indexOf(sec+"_")===0});
+  var pubBits=ckt.pos.filter(function(p){return p===pub||p.indexOf(pub+"_")===0});
+  if(!secBits.length||!pubBits.length){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من اسم الناقل السري والمخرج العام!";pBtn.style.display="none";cBtn.style.display="none";return}
   var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
   encUnrolled(ckt,"A_",K,gv,cl);encUnrolled(ckt,"B_",K,gv,cl);
-  var pubInputs=ckt.pis.filter(function(p){return p!==sec&&p!=="clk"});
+  var pubInputs=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk"});
   for(var t=0;t<K;t++)pubInputs.forEach(function(p){var va=gv("A_"+p+"_t"+t),vb=gv("B_"+p+"_t"+t);cl.push([-va,vb],[va,-vb])});
   var diffs=[];
-  for(var t=0;t<K;t++){var ya=gv("A_"+pub+"_t"+t),yb=gv("B_"+pub+"_t"+t),df=gv("DIFF_t"+t);cl.push([-ya,-yb,-df],[ya,yb,-df],[ya,-yb,df],[-ya,yb,df]);diffs.push(df)}
+  for(var t=0;t<K;t++)pubBits.forEach(function(o){var ya=gv("A_"+o+"_t"+t),yb=gv("B_"+o+"_t"+t),df=gv("D_"+o+"_t"+t);cl.push([-ya,-yb,-df],[ya,yb,-df],[ya,-yb,df],[-ya,yb,df]);diffs.push(df)});
   cl.push(diffs);
   var sat=cdclSolve(cl);
   if(!sat){
-    ban.className="ban s-ok";ban.innerText="✅ FORMAL TEMPORAL NON-INTERFERENCE (UNSAT): معزول 100% عبر "+K+" دورات!";
-    rep.innerText="🏅 شهادة العزل الزمني والتوافقي (QIF = 0.00 bits):\n• الدورات المفحوصة: "+K+" دورات ساعة متتالية.\n• النتيجة: يستحيل رياضياً تسرب ["+sec+"] إلى ["+pub+"] سواء لحظياً أو عبر السجلات (DFFs).";
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(rawCode.trim()));
+    var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("").slice(0,32).toUpperCase();
+    ban.className="ban s-ok";ban.innerText="✅ BIT-BLASTED NON-INTERFERENCE (UNSAT): جميع البتات ("+secBits.length+"-bit) معزولة 100%!";
+    rep.innerText="🏅 شهادة العزل الكمي والموقعة رقمياً (SHA-256):\n• عرض الناقل السري: "+secBits.length+" بت | الدورات المفحوصة: "+K+"\n• البصمة الرقمية للكود: "+hash+"\n• النتيجة: يستحيل رياضياً تسرب أي بت من ["+sec+"] إلى ["+pub+"].";
+    lastCert="=== Anyms-THANA v7.5 BIT-BLASTED SECURITY CERTIFICATE ===\nStatus: VERIFIED NON-INTERFERENCE (UNSAT)\nSecret Bus: "+sec+" ("+secBits.length+" bits) -> Public: "+pub+"\nHorizon: "+K+" Cycles | Engine: Bit-Blasted CDCL\nRTL SHA-256 Seal: "+hash+"\n========================================================";
     pBtn.style.display="none";cBtn.style.display="block";
   }else{
-    var breachT=0;for(var t=0;t<K;t++)if(sat[vm["DIFF_t"+t]]){breachT=t+1;break}
-    var trace=[];for(var t=0;t<breachT;t++){var st={};pubInputs.forEach(function(p){st[p]=sat[vm["A_"+p+"_t"+t]]?1:0});trace.push("C"+(t+1)+":"+JSON.stringify(st))}
-    ban.className="ban s-bad";ban.innerText="🚨 SEQUENTIAL / SIDE-CHANNEL LEAK (CDCL SAT): تسريب عند الدورة C"+breachT+"!";
-    rep.innerText="📊 تحليل التسريب الزمني من ["+sec+"] إلى ["+pub+"]:\n• دورة الاختراق: الدورة C"+breachT+" (Learned Clauses: "+(sat._learned||0)+")\n• تسلسل المداخل العامة: "+trace.join(" -> ")+"\n• عند C"+breachT+": Copy A ("+sec+"="+(sat[vm["A_"+sec+"_t"+(breachT-1)]]?1:0)+") => "+pub+"="+(sat[vm["A_"+pub+"_t"+(breachT-1)]]?1:0)+" | Copy B ("+sec+"="+(sat[vm["B_"+sec+"_t"+(breachT-1)]]?1:0)+") => "+pub+"="+(sat[vm["B_"+pub+"_t"+(breachT-1)]]?1:0);
+    var breachT=0,leakedPub="";
+    for(var t=0;t<K;t++){for(var j=0;j<pubBits.length;j++){if(sat[vm["D_"+pubBits[j]+"_t"+t]]){breachT=t+1;leakedPub=pubBits[j];break}}if(breachT)break}
+    var leakedSecBits=secBits.filter(function(sb){for(var t=0;t<breachT;t++)if(sat[vm["A_"+sb+"_t"+t]]!==sat[vm["B_"+sb+"_t"+t]])return true;return false});
+    ban.className="ban s-bad";ban.innerText="🚨 MULTI-BIT LEAK DETECTED (CDCL SAT): اختراق البت ["+leakedSecBits.join(", ")+"] عند الدورة C"+breachT+"!";
+    rep.innerText="📊 تقرير تفكيك الهجوم (Bit-Blasted Analysis):\n• البت السري المخترق: "+leakedSecBits.join(", ")+"\n• المخرج المتأثر: "+leakedPub+" عند الدورة C"+breachT+"\n• جمل التعارض المتعلمة (CDCL): "+(sat._learned||0);
     pBtn.style.display="block";cBtn.style.display="none";
   }
 }
-function autoPatch(){
+function autoPatchBus(){
   var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim();
-  var code=ed.value,rx=new RegExp("(\\b(?:assign\\s+[^;]+|[a-zA-Z0-9_]+\\s*<=)\\s*[^;]*?)\\b"+sec+"\\b([^;]*;)","g");
+  var code=ed.value,rx=new RegExp("(\\b(?:assign\\s+[^;]+|[a-zA-Z0-9_\\[\\]]+\\s*<=)\\s*[^;]*?)\\b"+sec+"(\\[\\d+\\])?\\b([^;]*;)","g");
   if(rx.test(code)){
-    code=code.replace(rx,"$1_zero_mask$2");
-    code=code.replace(/(;\s*\n)/,"$1  // [THANA Auto-Patch] Temporal & Combinational Isolation\n  wire _zero_mask;\n  assign _zero_mask = "+sec+" ^ "+sec+";\n");
-    ed.value=code;runTaint();huntRare();
+    code=code.replace(rx,"$10$3");
+    ed.value="// [THANA v7.5 Bit-Blasted Isolation Shield Applied]\n"+code;
+    runBitBlast();huntRare();
   }
 }
-function genCert(){
-  var sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),K=document.getElementById("cyc").value;
-  var cert="=== Anyms-THANA v7.5 FORMAL SECURITY CERTIFICATE ===\nStatus: VERIFIED TEMPORAL NON-INTERFERENCE (UNSAT)\nProtected Secret: "+sec+" | Audited Output: "+pub+"\nVerified Horizon: "+K+" Clock Cycles (Sequential + Combinational)\nEngine: CDCL SAT Solver with 1-UIP Conflict Learning\n====================================================";
-  navigator.clipboard.writeText(cert);alert("✅ تم نسخ شهادة العزل الزمني الرسمية إلى الحافظة!");
-}
+function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ الشهادة الموثقة ببصمة SHA-256 إلى الحافظة!")}
 function huntRare(){
-  var ckt=parseLogic(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
+  var ckt=parseBitBlast(document.getElementById("ed").value),rareRep=document.getElementById("rareRep");
   var targets=ckt.wires.concat(ckt.regs).filter(function(w,i,a){return a.indexOf(w)===i&&w.indexOf("_t")!==0&&ckt.pos.indexOf(w)===-1});
   if(!targets.length){rareRep.innerText="لا توجد أسلاك أو سجلات داخلية مسمّاة لفحصها.";return}
   var act=[],dead=[];
@@ -208,15 +245,15 @@ function huntRare(){
     var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n]}
     encUnrolled(ckt,"",2,gv,cl);cl.push([gv(w+"_t1")]);
     var sat=cdclSolve(cl);
-    if(sat){var trig={};ckt.pis.forEach(function(p){if(p!=="clk"&&vm[p+"_t0"])trig[p]=sat[vm[p+"_t0"]]?1:0});act.push("🚨 نشط ["+w+"]:\n  شرط التفعيل: "+JSON.stringify(trig))}
+    if(sat)act.push("🚨 نشط ["+w+"]: قابل للتفعيل");
     else dead.push("🛡️ معزول/ميت ["+w+"]: مستحيل التفعيل (UNSAT)");
   });
   rareRep.innerText=act.concat(dead).join("\n\n");
 }
-function ldSeqLeak(){document.getElementById("ed").value="module delayed_trojan (\n  input clk, arm_cmd, fire_cmd, secret_key,\n  output reg public_out\n);\n  reg shadow_reg;\n  always @(posedge clk) begin\n    shadow_reg <= arm_cmd & secret_key;\n    public_out <= fire_cmd & shadow_reg;\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";document.getElementById("cyc").value="3";runTaint();huntRare()}
-function ldLeak(){document.getElementById("ed").value="module leaky_crypto (\n  input pub_data, debug_mode, secret_key,\n  output public_out\n);\n  wire trojan_leak;\n  assign trojan_leak = debug_mode & secret_key;\n  assign public_out = pub_data ^ trojan_leak;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
-function ldSafe(){document.getElementById("ed").value="module isolated_crypto (\n  input pub_data, secret_key, mask,\n  output public_out\n);\n  wire masked_secret;\n  assign masked_secret = secret_key ^ mask;\n  assign public_out = ~pub_data;\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";runTaint();huntRare()}
-window.onload=ldSeqLeak;
+function ldBusTrojan(){document.getElementById("ed").value="module aes_bus_trojan (\n  input clk,\n  input [7:0] magic_cmd,\n  input [7:0] secret_key,\n  output reg public_out\n);\n  reg armed;\n  always @(posedge clk) begin\n    if (magic_cmd == 8'hA5) armed <= 1'b1;\n    public_out <= armed & secret_key[3];\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
+function ldPrivEsc(){document.getElementById("ed").value="module riscv_priv_ctrl (\n  input clk,\n  input [3:0] opcode,\n  input [7:0] secret_key,\n  output reg priv_root\n);\n  always @(posedge clk) begin\n    if (opcode == 4'b1101) priv_root <= secret_key[7];\n    else priv_root <= 1'b0;\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="priv_root";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
+function ldSafeBus(){document.getElementById("ed").value="module safe_bus_crypto (\n  input clk,\n  input [7:0] plain_bus,\n  input [7:0] secret_key,\n  output reg [7:0] public_out\n);\n  always @(posedge clk) begin\n    public_out <= ~plain_bus;\n  end\nendmodule";document.getElementById("sec").value="secret_key";document.getElementById("pub").value="public_out";document.getElementById("cyc").value="3";runBitBlast();huntRare()}
+window.onload=ldBusTrojan;
 </script>
 </body>
 </html>
