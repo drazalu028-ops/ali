@@ -103,7 +103,7 @@ function cdclSolve(initClauses){
 }
 function parseBitBlast(c){
   var cl=cleanVerilog(c),pis=[],pos=[],wires=[],regs=[],gts=[],wMap={};
-  var sg=/\b(input|output|wire|reg)\s+(?:(?:reg|wire)\s+)?(?:\[(\d+):(\d+)\]\s*)?([^;]+);/g,m;
+  var sg=/\b(input|output|wire|reg)\s+(?:(?:reg|wire)\s+)?(?:\[(\d+):(\d+)\]\s*)?([^;)]+)[;)]/g,m;
   while((m=sg.exec(cl))!==null){
     var kw=m[1],hi=m[2]!==undefined?parseInt(m[2]):0,lo=m[3]!==undefined?parseInt(m[3]):0,bw=Math.abs(hi-lo)+1;
     m[4].split(",").forEach(function(it){
