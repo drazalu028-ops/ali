@@ -6,73 +6,66 @@
 <title>منظومة Anyms-THANA للتحقق الرسمي وتصميم الدوائر</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-body{margin:0;background:#050811;color:#e2e8f0;padding:16px;padding-bottom:50px}
-.hero{background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #334155;border-radius:16px;padding:18px;text-align:center;margin-bottom:14px}
-.hero h1{margin:0 0 6px;font-size:19px;color:#fbbf24}
-.hero p{margin:0;font-size:12px;color:#94a3b8;line-height:1.6}
-.grid{display:grid;grid-template-columns:1fr;gap:10px}
-.btn{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,0.1);transition:0.2s}
+body{margin:0;background:#050811;color:#e2e8f0;padding:14px;padding-bottom:50px}
+.hero{background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #334155;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
+.hero h1{margin:0 0 6px;font-size:18px;color:#fbbf24}
+.hero p{margin:0;font-size:11px;color:#94a3b8;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,0.1)}
 .btn:active{transform:scale(0.98)}
-.title{font-weight:700;font-size:14px;display:block;margin-bottom:3px}
-.desc{font-size:11px;color:#cbd5e1;display:block}
-.tag{background:rgba(0,0,0,0.35);padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap}
+.title{font-weight:700;font-size:13px;display:block;margin-bottom:2px}
+.desc{font-size:10px;color:#cbd5e1;display:block}
+.tag{background:rgba(0,0,0,0.4);padding:3px 8px;border-radius:7px;font-size:10px;font-weight:700;white-space:nowrap}
 </style>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}
+</script>
 </head>
 <body>
 
 <div class="hero">
   <h1>🛡️ منظومة Anyms-THANA EDA</h1>
-  <p>بيئة التحقق الرسمي، كشف تسريب القنوات الجانبية، وتصميم الدوائر الرقمية على المتصفح</p>
+  <p>الأرشيف الكامل وبوابة التنقل السريع بين جميع إصدارات التحقق الرسمي وتصميم الدوائر</p>
 </div>
 
 <div class="grid">
   <a href="v15.html" class="btn" style="background:linear-gradient(90deg,#059669,#0284c7);border-color:#34d399">
-    <div>
-      <span class="title">✨ الإصدار 15.0 — مهندس ومقترح الدوائر (Architect)</span>
-      <span class="desc">اقتراح وبناء الدوائر آلياً، المخطط المعماري، والتحقق الرسمي الكامل</span>
-    </div>
+    <div><span class="title">✨ الإصدار 15.0 — مهندس ومقترح الدوائر (Architect)</span><span class="desc">اقتراح وبناء الدوائر آلياً، المخطط المعماري، والتحقق الرسمي</span></div>
     <span class="tag">الأحدث 🏆</span>
   </a>
 
   <a href="v14.html" class="btn" style="background:#1e293b">
-    <div>
-      <span class="title">⚡ الإصدار 14.0 — المحرك الفائق (Flagship CDCL)</span>
-      <span class="desc">محرك 2-Watched Literals السريع وفاحص البوابات التفاعلي SVG</span>
-    </div>
+    <div><span class="title">⚡ الإصدار 14.0 — المحرك الفائق (Flagship CDCL)</span><span class="desc">محرك 2-Watched Literals السريع وفاحص البوابات SVG</span></div>
     <span class="tag">v14.0</span>
   </a>
 
   <a href="v13.html" class="btn" style="background:#1e293b">
-    <div>
-      <span class="title">🔄 الإصدار 13.0 — آلات الحالة والذاكرة (FSM & Memory)</span>
-      <span class="desc">رسم مخططات انتقال الحالات وكشف الجمود Deadlock وتفكيك الذاكرة</span>
-    </div>
+    <div><span class="title">🔄 الإصدار 13.0 — آلات الحالة والذاكرة (FSM & Memory)</span><span class="desc">مخططات انتقال الحالات، كشف الجمود، وتفكيك الذاكرة</span></div>
     <span class="tag">v13.0</span>
   </a>
 
   <a href="v12.html" class="btn" style="background:#1e293b">
-    <div>
-      <span class="title">⏱️ الإصدار 12.0 — التوقيت الساكن والطاقة (STA & DPA)</span>
-      <span class="desc">حساب أقصى تردد Fmax، المسار الحرج، واستهلاك الطاقة الديناميكية</span>
-    </div>
+    <div><span class="title">⏱️ الإصدار 12.0 — التوقيت الساكن والطاقة (STA & DPA)</span><span class="desc">حساب أقصى تردد Fmax، المسار الحرج، والطاقة الديناميكية</span></div>
     <span class="tag">v12.0</span>
   </a>
 
   <a href="v11.html" class="btn" style="background:#0f172a">
-    <div>
-      <span class="title">🌐 الإصدار 11.0 — عارض الشبكة البصري (SVG Netlist)</span>
-      <span class="desc">تمثيل البوابات المنطقية بصرياً وتتبع مسارات التلوث السري</span>
-    </div>
+    <div><span class="title">🌐 الإصدار 11.0 — عارض الشبكة البصري (SVG Netlist)</span><span class="desc">تمثيل البوابات بصرياً وتتبع مسارات التلوث السري</span></div>
     <span class="tag">v11.0</span>
   </a>
 
   <a href="v10.html" class="btn" style="background:#0f172a">
-    <div>
-      <span class="title">🔍 الإصدار 10.0 — المحلل الشجري والعمليات (AST Engine)</span>
-      <span class="desc">تحليل العمليات الحسابية والمقارنات والإزاحة المنطقية في Verilog</span>
-    </div>
+    <div><span class="title">🔍 الإصدار 10.0 — المحلل الشجري (AST Engine)</span><span class="desc">تحليل العمليات الحسابية والمقارنات والإزاحة المنطقية</span></div>
     <span class="tag">v10.0</span>
   </a>
+</div>
+
+<div class="grid2">
+  <a href="v9.html" class="btn" style="background:#0f172a"><span class="title">📦 الإصدار 9.0</span><span class="tag">v9</span></a>
+  <a href="v8.html" class="btn" style="background:#0f172a"><span class="title">📦 الإصدار 8.0</span><span class="tag">v8</span></a>
+  <a href="v7.html" class="btn" style="background:#0f172a"><span class="title">🔐 مختبر الأمن</span><span class="tag">v7</span></a>
+  <a href="v6.html" class="btn" style="background:#0f172a"><span class="title">⚖️ محرك Miter</span><span class="tag">v6</span></a>
 </div>
 
 </body>
