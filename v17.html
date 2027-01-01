@@ -106,7 +106,7 @@ canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
 <script>
 var LB = String.fromCharCode(91), RB = String.fromCharCode(93), lastCkt = null, lastDIMACS = "", lastCert = "", lastExploit = "", curLang = "ar";
 function cleanV(c){return c.replace(/\/\/[^\n]*/g,"").replace(/\/\*[\s\S]*?\*\//g,"");}
-<!-- END PART 2/5 -->
+window.onerror = function(msg, url, line) { document.getElementById("ban").className = "ban s-bad"; document.getElementById("ban").innerText = "خطأ في سطر " + line + ": " + msg; };
 function tokenize(src){
   var rx=/\s*(?:(\d+'[bhd][0-9a-fA-F_xXzZ]+|\d+)|([a-zA-Z_][a-zA-Z0-9_$]*)|(===|!==|==|!=|<=|>=|<<|>>|&&|\|\||[?:&|^~+\-*\/%<>()=;,]))/g,toks=new Array(),m;
   while((m=rx.exec(src))!==null){
