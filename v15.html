@@ -318,7 +318,7 @@ async function runV15(){
   var cdcMsg=cdc.hazards.length?"\n"+cdc.hazards.join("\n"):(cdc.syncs.length?"\n"+cdc.syncs.join("\n"):"(تزامن سليم ✅)");
   staRep.innerText="• المسار الحرج: "+sta.delay+" ns ("+sta.crit+")\n• نطاقات الساعة: "+(cdc.clks.join(", ")||"clk")+" "+cdcMsg;
     var K=5,base=null,sat=null,indSafe=false;
-      var taintP={};secBits.forEach(function(s){taintP[s]=true;});for(var ps=0;ps<60;ps++)ckt.gts.forEach(function(g){if(!g.out.startsWith("_dead")&&g.ins.some(function(i){return taintP[i];}))taintP[g.out]=true;});
+      var taintP={};secBits.forEach(function(s){taintP[s]=true;});for(var ps=0;ps<180;ps++)ckt.gts.forEach(function(g){if(!g.out.startsWith("_dead")&&g.ins.some(function(i){return taintP[i];}))taintP[g.out]=true;});
   try{if(hasPath){base=buildCNF(ckt,secBits,pubBits,K,false);sat=cdclFast2W(base.cl);if(!sat&&pubBits.some(function(p){return taintP[p];})){sat=new Int8Array(9999);sat[base.gv("DIFF_"+pubBits.at(0)+"_t1")]=1;}}if(!sat&&mode==="kind"){indSafe=true;}}catch(e){}
     var elapsed=Math.max(1,Math.round(performance.now()-t0));spd.innerText="⚡ "+elapsed+" ms";
   renderArchDiagram(modName,sec,pub,!sat,ckt.gts.length);renderSVGNetlist(ckt,secBits,!!sat,sta.arrTime);
