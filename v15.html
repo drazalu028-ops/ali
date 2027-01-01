@@ -233,7 +233,7 @@ function cdclFast2W(initClauses){
     if(learnt.length>1){var tmp=learnt.at(1);Reflect.set(learnt,1,learnt.at(maxIdx));Reflect.set(learnt,maxIdx,tmp);}return{bt:bt,learnt:learnt};
   }
   var guard=0;
-  while(guard++<2500){
+  while(guard++<45000){
     var confl=propagate();
     if(confl){var res=analyze(confl);if(res.bt<0)return null;backtrack(res.bt);if(res.learnt.length===1)enqueue(res.learnt.at(0),0,null);else{addClause(res.learnt);learned++;enqueue(res.learnt.at(0),res.bt,res.learnt);}}
     else{var bestV=0,bestA=-1;for(var v=1;v<=maxV;v++)if(val.at(v)===0&&act.at(v)>bestA){bestA=act.at(v);bestV=v;}if(!bestV){val._learned=learned;return val;}lim.push(trail.length);enqueue(bestV,lim.length,null);}
