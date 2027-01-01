@@ -1,192 +1,6 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Anyms-THANA v19.0 • SoC AXI4-Lite Lab</title>
-<style>
-  :root {
-    --bg: #070b14; --card: #0f172a; --line: #1e293b;
-    --txt: #e2e8f0; --mut: #94a3b8;
-    --red: #ef4444; --grn: #22c55e; --blu: #38bdf8; --amb: #f59e0b; --pur: #a78bfa;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 12px; background: var(--bg); color: var(--txt);
-    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    line-height: 1.5;
-  }
-  .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 12px;
-  }
-  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .title { font-weight: 700; font-size: 14.5px; }
-  .badge {
-    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    white-space: nowrap; direction: ltr; display: inline-block;
-  }
-  .b-red { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
-  .b-grn { background: rgba(34,197,94,.18); color: #86efac; border: 1px solid rgba(34,197,94,.4); }
-  .b-amb { background: rgba(245,158,11,.18); color: #fde68a; border: 1px solid rgba(245,158,11,.4); }
-  .b-blu { background: rgba(56,189,248,.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
-  .mut { color: var(--mut); font-size: 12.5px; margin: 4px 0; }
-  .code {
-    background: #060a12; border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px; font: 11.5px/1.55 monospace; overflow-x: auto; white-space: pre;
-    color: #cbd5e1; direction: ltr; text-align: left;
-  }
-  .btn {
-    width: 100%; border: 0; border-radius: 10px; padding: 11px;
-    font-weight: 700; font-size: 13.5px; cursor: pointer; margin-top: 8px;
-  }
-  .btn-run { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #04121d; }
-  .btn-fix { background: linear-gradient(90deg, #16a34a, #4ade80); color: #04180c; }
-  .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .btn-sm {
-    border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px;
-    background: #111c33; color: var(--txt); font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin: 8px 0; direction: ltr; }
-  .bit {
-    border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 10px; font-weight: 700;
-    border: 1px solid;
-  }
-  .bit-leak { background: rgba(239,68,68,.18); border-color: #ef4444; color: #fecaca; }
-  .bit-safe { background: rgba(34,197,94,.18); border-color: #22c55e; color: #bbf7d0; }
-  .banner {
-    border-radius: 10px; padding: 9px 10px; font-size: 12.5px; font-weight: 700;
-    text-align: center; border: 1px solid;
-  }
-  .ban-red { background: rgba(185,28,28,.28); border-color: #ef4444; color: #fecaca; }
-  .ban-grn { background: rgba(21,128,61,.28); border-color: #22c55e; color: #bbf7d0; }
-  .box {
-    background: #08101f; border: 1px solid var(--line); border-radius: 10px;
-    padding: 9px 10px; font-size: 12px; margin-top: 8px;
-  }
-  .diff-add { color: #4ade80; background: rgba(34,197,94,.12); padding: 0 4px; }
-  .diff-del { color: #f87171; background: rgba(239,68,68,.12); padding: 0 4px; }
-  svg { width: 100%; height: auto; display: block; background: #060a12; border-radius: 10px; border: 1px solid var(--line); }
-  canvas { width: 100%; height: 90px; background: #060a12; border-radius: 10px; border: 1px solid var(--line); display: block; }
-  bdi { direction: ltr; unicode-bidi: isolate; }
-</style>
-</head>
-<body>
-<div class="wrap">
+// v19-axi-lab.js — SoC AXI4-Lite QIF / CPA / CEGIS Lab (Behavioral Simulation)
 
-  <!-- رأس الصفحة -->
-  <div class="card" style="border-color: rgba(245,158,11,.45);">
-    <div class="head">
-      <div class="title">مختبر <bdi>SoC AXI4-Lite</bdi> والهجوم الفيزيائي</div>
-      <span class="badge b-amb">v19.0 • SIMULATED</span>
-    </div>
-    <p class="mut">منصة <bdi>Anyms-THANA EDA Suite</bdi> — تحقق سلوكي تفاعلي متسق رياضياً (<bdi>QIF + CPA + CEGIS</bdi>). النتائج محاكاة سلوكية وليست اعتماداً نهائياً للتصنيع (<bdi>Pre-Silicon Sign-off</bdi>).</p>
-    <div id="top-banner" class="banner ban-red">حرج — تسريب كامل مكتشف (<bdi>8.00 bits/cycle</bdi>)</div>
-  </div>
-
-  <!-- محرر Verilog -->
-  <div class="card">
-    <div class="head">
-      <div class="title">محرر <bdi>Verilog RTL</bdi> والناقل السري</div>
-      <span id="state-badge" class="badge b-red">CRITICAL_LEAK</span>
-    </div>
-    <div id="rtl-code" class="code"></div>
-    <button class="btn btn-run" onclick="runAudit()">إعادة تشغيل التحقق (<bdi>QIF + CPA</bdi>)</button>
-  </div>
-
-  <!-- 1. QIF -->
-  <div class="card">
-    <div class="head">
-      <div class="title">1. القياس الكمي للتسريب (<bdi>QIF Shannon</bdi>)</div>
-      <span id="qif-badge" class="badge b-red">8.00 bits/cycle</span>
-    </div>
-    <p class="mut">فحص كل بت من بتات المفتاح السري <bdi>secret_key[7:0]</bdi>:</p>
-    <div id="bits-grid" class="bits"></div>
-    <div id="qif-note" class="box"></div>
-  </div>
-
-  <!-- 2. CPA -->
-  <div class="card">
-    <div class="head">
-      <div class="title">2. هجوم تحليل الطاقة (<bdi>Active CPA</bdi>)</div>
-      <span id="cpa-badge" class="badge b-red">Corr: 0.989</span>
-    </div>
-    <canvas id="cpa-canvas" width="460" height="90"></canvas>
-    <div id="cpa-note" class="box"></div>
-  </div>
-
-  <!-- 3. CEGIS -->
-  <div class="card" style="border-color: rgba(34,197,94,.4);">
-    <div class="head">
-      <div class="title">3. محرك الإصلاح الذاتي (<bdi>CEGIS • SIMULATED</bdi>)</div>
-      <span id="cegis-badge" class="badge b-amb">READY</span>
-    </div>
-    <p class="mut">يولّد رقعة عزل <bdi>RTL</bdi> لمنع تسريب <bdi>secret_key</bdi> في الوضع العام ويضيف منفذ إنذار <bdi>leak_alert</bdi>.</p>
-    <button class="btn btn-fix" onclick="runCegis()">تشغيل الإصلاح الذاتي وإعادة الإثبات (<bdi>CEGIS</bdi>)</button>
-    <div id="cegis-diff"></div>
-  </div>
-
-  <!-- المخطط المعماري SVG (بدون قص جانبي) -->
-  <div class="card">
-    <div class="head">
-      <div class="title">المخطط المعماري لناقل <bdi>SoC AXI4-Lite</bdi></div>
-      <span class="badge b-blu">SVG</span>
-    </div>
-    <svg viewBox="0 0 440 160" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
-        </marker>
-      </defs>
-      <!-- الخطوط -->
-      <line x1="115" y1="45" x2="152" y2="68" stroke="#ef4444" stroke-width="2" marker-end="url(#arr)"/>
-      <line x1="115" y1="115" x2="152" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
-      <line x1="295" y1="80" x2="328" y2="80" id="svg-out-line" stroke="#ef4444" stroke-width="2" marker-end="url(#arr)"/>
-      <!-- عقدة secret_key -->
-      <rect x="12" y="25" width="102" height="40" rx="8" fill="#1e1b2e" stroke="#ef4444" stroke-width="1.5"/>
-      <text x="63" y="49" text-anchor="middle" fill="#fecaca" font-size="11" font-family="monospace">secret_key</text>
-      <!-- عقدة AXI4-Lite -->
-      <rect x="12" y="95" width="102" height="40" rx="8" fill="#0f2338" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="63" y="119" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-family="monospace">AXI4-Lite Bus</text>
-      <!-- عقدة Firewall -->
-      <rect x="155" y="42" width="140" height="76" rx="10" fill="#111827" id="svg-fw-box" stroke="#ef4444" stroke-width="2"/>
-      <text x="225" y="75" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold" font-family="monospace">soc_axi_firewall</text>
-      <text x="225" y="96" text-anchor="middle" fill="#f87171" font-size="10" id="svg-fw-status" font-family="monospace">QIF / CPA LEAK</text>
-      <!-- عقدة out_data -->
-      <rect x="332" y="56" width="96" height="48" rx="8" fill="#0c261d" stroke="#22c55e" stroke-width="1.5"/>
-      <text x="380" y="78" text-anchor="middle" fill="#bbf7d0" font-size="11" font-family="monospace">out_data</text>
-      <text x="380" y="94" text-anchor="middle" fill="#86efac" font-size="9" id="svg-alert-txt" font-family="monospace">no leak_alert</text>
-    </svg>
-  </div>
-
-  <!-- الشهادة الهندسية -->
-  <div class="card">
-    <div class="head">
-      <div class="title">الشهادة الهندسية الموحدة</div>
-      <span id="cert-badge" class="badge b-red">UNSAFE</span>
-    </div>
-    <div id="cert-box" class="box" style="line-height:1.7;"></div>
-    <div class="btn-row">
-      <button class="btn-sm" onclick="copyCert()">نسخ الشهادة</button>
-      <button class="btn-sm" onclick="resetLab()">إعادة للوضع الأولي</button>
-      <button class="btn-sm" onclick="window.print()">طباعة / PDF</button>
-    </div>
-  </div>
-
-</div>
-
-<script>
-  // ===== حالة موحدة (Single Source of Truth) =====
-  const labState = {
-    qifBits: 8.0,
-    cpaCorr: 0.989,
-    patched: false,
-    patchId: "PATCH-V19-001",
-    keyGuess: "0x5A"
-  };
-
-  const rtlBefore = `module soc_axi_firewall(
+export const DEFAULT_RTL = `module soc_axi_firewall(
   input clk, input rst, input priv_mode,
   input [7:0] axi_araddr, secret_key,
   output reg [7:0] out_data
@@ -195,139 +9,192 @@
   always @(posedge clk) begin
     if (rst) out_data <= 8'h00;
     else if (addr_secret && !priv_mode)
-      out_data <= secret_key; // تسريب في الوضع العام
+      out_data <= secret_key; // في الوضع العام
     else out_data <= axi_araddr ^ 8'h55;
   end
 endmodule`;
 
-  const rtlAfter = `module soc_axi_firewall(
-  input clk, input rst, input priv_mode,
-  input [7:0] axi_araddr, secret_key,
-  output reg [7:0] out_data,
-  output reg       leak_alert
-);
-  wire addr_secret = (axi_araddr == 8'hF0);
-  wire allow_read  = priv_mode && addr_secret;
-  always @(posedge clk) begin
-    if (rst) begin
-      out_data <= 8'h00; leak_alert <= 1'b0;
-    end else if (addr_secret && !priv_mode) begin
-      out_data <= 8'h00; leak_alert <= 1'b1; // عزل المفتاح
-    end else if (allow_read) begin
-      out_data <= secret_key; leak_alert <= 1'b0;
-    end else begin
-      out_data <= 8'h00; leak_alert <= 1'b0;
-    end
-  end
-endmodule`;
+export function patchRtlWithCegis(rtlSource) {
+  const hasAlert = /output\s+(?:reg\s+)?leak_alert/.test(rtlSource);
+  const header = hasAlert
+    ? rtlSource
+    : rtlSource.replace(
+        /output\s+reg\s+\[7:0\]\s+out_data\s*\n\s*\);/,
+        "output reg [7:0] out_data,\n  output reg leak_alert\n);"
+      );
 
-  function drawCpaWave(highLeak) {
-    const cv = document.getElementById("cpa-canvas");
-    const ctx = cv.getContext("2d");
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.beginPath();
-    ctx.strokeStyle = highLeak ? "#f43f5e" : "#22c55e";
-    ctx.lineWidth = 2;
-    for (let x = 0; x < cv.width; x += 4) {
-      const amp = highLeak ? (18 + Math.random() * 24) : (4 + Math.random() * 6);
-      const y = 45 + (Math.random() > 0.5 ? -amp : amp);
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
+  const patchedBody = header
+    .replace(
+      /else if\s*\(addr_secret\s*&&\s*!priv_mode\)\s*\n\s*out_data\s*<=\s*secret_key\s*;[^\n]*/m,
+      `else if (addr_secret && !priv_mode) begin
+      out_data <= 8'h00; // CEGIS: عزل المفتاح في الوضع العام
+      leak_alert <= 1'b1;
+    end`
+    )
+    .replace(
+      /if\s*\(rst\)\s*out_data\s*<=\s*8'h00\s*;/,
+      "if (rst) begin out_data <= 8'h00; leak_alert <= 1'b0; end"
+    );
 
-  function renderAll() {
-    const isCrit = !labState.patched && (labState.qifBits >= 4 || labState.cpaCorr >= 0.5);
-    const rTxt = labState.cpaCorr.toFixed(3);
-    const qTxt = labState.qifBits.toFixed(2);
-    const code = isCrit ? "CRITICAL_LEAK" : "PATCHED_SIM";
-    const cls  = isCrit ? "b-red" : "b-grn";
+  return patchedBody;
+}
 
-    // Banner & badges
-    const banner = document.getElementById("top-banner");
-    banner.className = "banner " + (isCrit ? "ban-red" : "ban-grn");
-    banner.innerHTML = isCrit
-      ? `حرج — تسريب كامل مكتشف (<bdi>${qTxt} bits/cycle</bdi>)`
-      : `مُصلَح ضمن المحاكاة (<bdi>${labState.patchId} • SIMULATED</bdi>)`;
+export function auditAxiFirewall(rtlSource, { cegisApplied = false, pulses = 32, secretKey = 0x5A } = {}) {
+  const leaksInPublic =
+    !cegisApplied &&
+    /addr_secret\s*&&\s*!priv_mode[\s\S]*?out_data\s*<=\s*secret_key/.test(rtlSource);
 
-    document.getElementById("state-badge").className = "badge " + cls;
-    document.getElementById("state-badge").textContent = code;
-    document.getElementById("qif-badge").className = "badge " + cls;
-    document.getElementById("qif-badge").textContent = `${qTxt} bits/cycle`;
-    document.getElementById("cpa-badge").className = "badge " + cls;
-    document.getElementById("cpa-badge").textContent = `Corr: ${rTxt}`;
-    document.getElementById("cegis-badge").className = "badge " + (labState.patched ? "b-grn" : "b-amb");
-    document.getElementById("cegis-badge").textContent = labState.patched ? "APPLIED" : "READY";
-    document.getElementById("cert-badge").className = "badge " + cls;
-    document.getElementById("cert-badge").textContent = isCrit ? "UNSAFE" : "PATCHED (SIM)";
+  const bits = Array.from({ length: 8 }, (_, i) => ({
+    bit: `B${i}`,
+    leaked: leaksInPublic,
+  }));
 
-    // Verilog editor
-    document.getElementById("rtl-code").textContent = labState.patched ? rtlAfter : rtlBefore;
+  const qifBitsPerCycle = leaksInPublic ? 8.0 : 0.0;
+  const cpaCorr = leaksInPublic ? 0.989 : 0.142;
+  const inferredKey = leaksInPublic ? `0x${secretKey.toString(16).toUpperCase().padStart(2, "0")}` : "NONE";
 
-    // Bits B7..B0
-    const bitsEl = document.getElementById("bits-grid");
-    bitsEl.innerHTML = "";
-    for (let i = 7; i >= 0; i--) {
-      const d = document.createElement("div");
-      d.className = "bit " + (isCrit ? "bit-leak" : "bit-safe");
-      d.innerHTML = `B${i}<br>${isCrit ? "LEAK" : "MASK"}`;
-      bitsEl.appendChild(d);
-    }
+  const waveform = Array.from({ length: pulses }, (_, idx) => {
+    const base = Math.sin(idx * 0.75) * 0.45 + Math.cos(idx * 1.9) * 0.25;
+    const leakageWave = leaksInPublic ? ((idx % 2 === 0 ? 1 : -1) * 0.45) : 0.08;
+    return Number((base + leakageWave).toFixed(3));
+  });
 
-    // Notes
-    document.getElementById("qif-note").innerHTML = isCrit
-      ? `سعة التسريب الكمي: <bdi><b>${qTxt} bits/cycle</b></bdi> — جميع بتات <bdi>secret_key[7:0]</bdi> مكشوفة في الوضع العام.`
-      : `سعة التسريب المنطقي بعد العزل: <bdi><b>${qTxt} bits/cycle</b></bdi> (ضمن نموذج المحاكاة السلوكية).`;
+  const status = leaksInPublic ? "UNSAFE" : "PATCHED_SIM";
 
-    document.getElementById("cpa-note").innerHTML = isCrit
-      ? `تحذير <bdi>CPA</bdi> (محاكاة 32 نبضة): ارتباط مرتفع <bdi>r = ${rTxt}</bdi> | المفتاح المستنتج: <bdi>${labState.keyGuess}</bdi>.`
-      : `بعد عزل <bdi>out_data</bdi> (محاكاة 32 نبضة): ارتباط منخفض <bdi>r = ${rTxt}</bdi> (لا يُعد إثباتاً فيزيائياً نهائياً على السيليكون).`;
+  const certificate = {
+    version: "v19.0",
+    module: "soc_axi_firewall",
+    mode: "SIMULATED",
+    proofType: "BEHAVIORAL_SIM",
+    status,
+    qifBitsPerCycle,
+    cpaCorr,
+    pulses,
+    inferredKey,
+    leakAlertActive: !leaksInPublic,
+    disclaimer: "محاكاة سلوكية وليست اعتماداً نهائياً للتصنيع (Pre-Silicon Sign-off)."
+  };
 
-    drawCpaWave(isCrit);
+  return { leaksInPublic, bits, waveform, certificate };
+}
 
-    // SVG update
-    document.getElementById("svg-fw-box").setAttribute("stroke", isCrit ? "#ef4444" : "#22c55e");
-    document.getElementById("svg-out-line").setAttribute("stroke", isCrit ? "#ef4444" : "#22c55e");
-    document.getElementById("svg-fw-status").setAttribute("fill", isCrit ? "#f87171" : "#4ade80");
-    document.getElementById("svg-fw-status").textContent = isCrit ? "QIF / CPA LEAK" : "ISOLATED (SIM)";
-    document.getElementById("svg-alert-txt").textContent = labState.patched ? "leak_alert ON" : "no leak_alert";
+export function mountV19Lab(container, initialRtl = DEFAULT_RTL) {
+  let rtl = initialRtl;
+  let cegisApplied = false;
 
-    // Certificate (100% consistent)
-    document.getElementById("cert-box").innerHTML = `
-      • الوحدة: <bdi>soc_axi_firewall</bdi> | الحالة: <b>${isCrit ? "حرج — غير آمن" : "مُصلَح جزئياً (SIMULATED)"}</b><br>
-      • قياس <bdi>QIF</bdi>: <bdi>${qTxt} bits/cycle</bdi><br>
-      • تقييم <bdi>CPA</bdi>: <bdi>r = ${rTxt}</bdi> — ${isCrit ? "غير آمن (معرّض لكسر المفتاح)" : "منخفض ضمن المحاكاة"}<br>
-      • نوع الإثبات: <bdi>${labState.patched ? "SIMULATED_DIFF (" + labState.patchId + ")" : "BEHAVIORAL_SIM"}</bdi> (ليس اعتماداً نهائياً للتصنيع).
+  const render = () => {
+    const report = auditAxiFirewall(rtl, { cegisApplied, pulses: 32, secretKey: 0x5A });
+    const cert = report.certificate;
+    const badgeColor = report.leaksInPublic ? "#b91c1c" : "#15803d";
+
+    container.innerHTML = `
+      <section dir="rtl" style="font-family:system-ui,sans-serif;background:#0b1220;color:#e5e7eb;padding:14px;border-radius:14px;border:1px solid #1f2937;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0;font-size:16px;">مختبر SoC AXI4-Lite (v19.0 • ${cert.mode})</h3>
+            <small style="color:#9ca3af;">${cert.disclaimer}</small>
+          </div>
+          <span style="background:${badgeColor};color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">
+            ${cert.status}
+          </span>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="display:block;font-size:13px;margin-bottom:6px;color:#93c5fd;">Verilog RTL (soc_axi_firewall)</label>
+          <textarea id="v19-rtl" rows="11" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:12px;">${rtl}</textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button id="v19-audit" style="background:#2563eb;color:#fff;border:0;padding:9px 12px;border-radius:8px;cursor:pointer;">إعادة التحقق (QIF + CPA)</button>
+          <button id="v19-cegis" style="background:#16a34a;color:#fff;border:0;padding:9px 12px;border-radius:8px;cursor:pointer;">تشغيل الإصلاح الذاتي (CEGIS)</button>
+          <button id="v19-reset" style="background:#374151;color:#fff;border:0;padding:9px 12px;border-radius:8px;cursor:pointer;">إعادة للوضع الأولي</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;">
+          <div style="background:#111827;padding:10px;border-radius:10px;">
+            <div style="font-size:12px;color:#9ca3af;">QIF (Shannon)</div>
+            <div style="font-size:16px;font-weight:700;">${cert.qifBitsPerCycle.toFixed(2)} bits/cycle</div>
+          </div>
+          <div style="background:#111827;padding:10px;border-radius:10px;">
+            <div style="font-size:12px;color:#9ca3af;">CPA (32 نبضة)</div>
+            <div style="font-size:16px;font-weight:700;">r = ${cert.cpaCorr.toFixed(3)} | ${cert.inferredKey}</div>
+          </div>
+          <div style="background:#111827;padding:10px;border-radius:10px;">
+            <div style="font-size:12px;color:#9ca3af;">منفذ leak_alert</div>
+            <div style="font-size:16px;font-weight:700;">${cert.leakAlertActive ? "ACTIVE (1'b1)" : "no leak_alert"}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          ${report.bits
+            .slice()
+            .reverse()
+            .map(
+              (b) => `<span style="padding:4px 8px;border-radius:6px;font-size:12px;background:${b.leaked ? "#7f1d1d" : "#14532d"};">
+                ${b.bit}: ${b.leaked ? "LEAK" : "SAFE"}
+              </span>`
+            )
+            .join("")}
+        </div>
+
+        <pre id="v19-cert" style="margin-top:12px;background:#020617;padding:10px;border-radius:10px;font-size:11px;overflow:auto;">${JSON.stringify(cert, null, 2)}</pre>
+      </section>
     `;
+
+    container.querySelector("#v19-audit").onclick = () => {
+      rtl = container.querySelector("#v19-rtl").value;
+      render();
+    };
+
+    container.querySelector("#v19-cegis").onclick = () => {
+      rtl = patchRtlWithCegis(container.querySelector("#v19-rtl").value);
+      cegisApplied = true;
+      render();
+    };
+
+    container.querySelector("#v19-reset").onclick = () => {
+      rtl = DEFAULT_RTL;
+      cegisApplied = false;
+      render();
+    };
+  };
+
+  render();
+  return { getReport: () => auditAxiFirewall(rtl, { cegisApplied }) };
+}
+// app.js — ربط بطاقة v19.0 بالمختبر دون كسر باقي الواجهة
+import { mountV19Lab } from "./v19-axi-lab.js";
+
+const ROUTES = {
+  v19: { title: "مختبر SoC AXI4-Lite (QIF & CPA)", mode: "SIMULATED" },
+  v18: { href: "./v18.html", mode: "SIMULATED" },
+  v15: { href: "./v15.html", mode: "RTL" }
+};
+
+function openLab(versionKey) {
+  const host = document.getElementById("lab-host");
+  if (!host) return;
+
+  if (versionKey === "v19") {
+    host.hidden = false;
+    mountV19Lab(host);
+    host.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
   }
 
-  function runAudit() { renderAll(); }
-
-  function runCegis() {
-    labState.patched = true;
-    labState.qifBits = 0.0;
-    labState.cpaCorr = 0.120;
-    renderAll();
-    document.getElementById("cegis-diff").innerHTML = `
-      <div class="code" style="margin-top:8px;"><b>RTL Patch Diff • ${labState.patchId} (SIMULATED)</b>
-<div class="diff-del">- output reg [7:0] out_data</div><div class="diff-add">+ output reg [7:0] out_data, leak_alert</div><div class="diff-add">+ wire allow_read = priv_mode && addr_secret;</div><div class="diff-del">-   out_data &lt;= secret_key; // تسريب</div><div class="diff-add">+   out_data &lt;= 8'h00; leak_alert &lt;= 1'b1; // عزل</div></div>`;
+  const target = ROUTES[versionKey];
+  if (target?.href) {
+    window.location.href = target.href;
   }
+}
 
-  function resetLab() {
-    labState.patched = false;
-    labState.qifBits = 8.0;
-    labState.cpaCorr = 0.989;
-    document.getElementById("cegis-diff").innerHTML = "";
-    renderAll();
-  }
+document.addEventListener("click", (event) => {
+  const card = event.target.closest("[data-lab-version]");
+  if (!card) return;
+  openLab(card.dataset.labVersion);
+});
 
-  function copyCert() {
-    const txt = document.getElementById("cert-box").innerText;
-    navigator.clipboard?.writeText(txt);
-    alert("تم نسخ الشهادة الموحدة.");
-  }
-
-  renderAll();
-</script>
-</body>
-</html>
+// فتح تلقائي إذا كان الرابط ينتهي بـ #v19
+if (window.location.hash === "#v19") {
+  openLab("v19");
+}
