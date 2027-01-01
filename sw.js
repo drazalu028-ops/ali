@@ -1,15 +1,37 @@
-const CACHE = "thana-eda-v7.1";
-const ASSETS = ["./", "./index.html", "./v6.html", "./v7.html", "./manifest.json"];
+const CACHE = "thana-eda-v19.2";
+const ASSETS = new Array(
+  "./",
+  "./index.html",
+  "./v19.html",
+  "./v19-axi-lab.js",
+  "./app.js"
+);
 
-self.addEventListener("install", e => {
+self.addEventListener("install", function(e) {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE).then(function(c) {
+      return c.addAll(ASSETS);
+    })
+  );
 });
 
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => k !== CACHE && caches.delete(k)))));
+self.addEventListener("activate", function(e) {
+  e.waitUntil(
+    caches.keys().then(function(ks) {
+      return Promise.all(
+        ks.filter(function(k) { return k !== CACHE; }).map(function(k) { return caches.delete(k); })
+      );
+    }).then(function() {
+      return self.clients.claim();
+    })
+  );
 });
 
-self.addEventListener("fetch", e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+self.addEventListener("fetch", function(e) {
+  e.respondWith(
+    fetch(e.request).catch(function() {
+      return caches.match(e.request);
+    })
+  );
 });
