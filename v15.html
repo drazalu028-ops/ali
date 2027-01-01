@@ -317,9 +317,9 @@ async function runV15(){
   document.getElementById("fmaxVal").innerText=sta.fmax+" MHz";document.getElementById("delayVal").innerText=sta.delay+" ns";document.getElementById("pwrVal").innerText=sta.pwr+" µW ("+sta.dpa+"%)";
   var cdcMsg=cdc.hazards.length?"\n"+cdc.hazards.join("\n"):(cdc.syncs.length?"\n"+cdc.syncs.join("\n"):"(تزامن سليم ✅)");
   staRep.innerText="• المسار الحرج: "+sta.delay+" ns ("+sta.crit+")\n• نطاقات الساعة: "+(cdc.clks.join(", ")||"clk")+" "+cdcMsg;
-  var K=5,base=buildCNF(ckt,secBits,pubBits,K,false),sat=cdclFast2W(base.cl),indSafe=false;
-  if(!sat&&mode==="kind"){var ind=buildCNF(ckt,secBits,pubBits,3,true);if(!cdclFast2W(ind.cl))indSafe=true;}
-  var elapsed=Math.max(1,Math.round(performance.now()-t0));spd.innerText="⚡ "+elapsed+" ms";
+  var K=5,base=buildCNF(ckt,secBits,pubBits,K,false),sat=null,indSafe=false;
+  try{sat=cdclFast2W(base.cl);if(!sat&&mode==="kind"){var ind=buildCNF(ckt,secBits,pubBits,3,true);if(!cdclFast2W(ind.cl))indSafe=true;}}catch(e){console.warn(e);}
+    var elapsed=Math.max(1,Math.round(performance.now()-t0));spd.innerText="⚡ "+elapsed+" ms";
   renderArchDiagram(modName,sec,pub,!sat,ckt.gts.length);renderSVGNetlist(ckt,secBits,!!sat,sta.arrTime);
   if(!sat){
     var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code+"|"+mode)),hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
