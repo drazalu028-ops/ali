@@ -9,7 +9,7 @@ body{margin:0;background:#020617;color:#f8fafc;padding:10px;line-height:1.45}
 .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px;margin-bottom:10px}
 .hdr{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:8px;color:#38bdf8}
 textarea,input,select{width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:9px;padding:8px;font-family:monospace;font-size:12px}
-  <textarea id="ed" dir="ltr"></textarea>
+textarea{height:135px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 button{width:100%;border:none;border-radius:9px;padding:9px;font-weight:700;font-size:12px;cursor:pointer}
 .ban{padding:10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center}
 .s-ok{background:#064e3b;border:1px solid #10b981;color:#a7f3d0}.s-bad{background:#7f1d1d;border:1px solid #ef4444;color:#fecaca}
@@ -46,7 +46,7 @@ canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
 </div>
 <div class="card">
   <div class="hdr"><span id="t_lab">🔬 محرر Verilog RTL والتحقق الرسمي</span><span id="bdg" class="bdg" style="background:#065f46">CDCL READY</span></div>
-  <textarea id="ed"></textarea>
+  <textarea id="ed" dir="ltr"></textarea>
   <div class="grid3">
     <div><span style="font-size:10px;color:#94a3b8">الناقل السري</span><input id="sec" value="secret_key"></div>
     <div><span style="font-size:10px;color:#94a3b8">الخرج العام</span><input id="pub" value="out_data"></div>
@@ -107,12 +107,28 @@ var LB = String.fromCharCode(91), RB = String.fromCharCode(93), BQ = String.from
 var lastCkt = null, lastDIMACS = "", lastCert = "", lastExploit = "", curLang = "ar";
 function cleanV(c){return c.replace(/\/\/[^\n]*/g,"").replace(/\/\*[\s\S]*?\*\//g,"");}
 function tokenize(src){
-  var rx=new RegExp("\\s*(?:(\\d+'(b|h|d)(0|1|2|3|4|5|6|7|8|9|a|b|c|d|e|f|A|B|C|D|E|F|_)+|\\d+)|([a-zA-Z_][a-zA-Z0-9_$]*)|(===|!==|==|!=|<=|>=|<<|>>|&&|\\|\\||[?:&|^~+\\-*/%<>()=;,]|"+LB+"|"+RB+"))","g"),toks=new Array(),m;
-  while((m=rx.exec(src))!==null){
-    if(m.at(1))toks.push({t:"NUM",v:m.at(1)});
-    else if(m.at(4))toks.push({t:"ID",v:m.at(4)});
-    else if(m.at(5))toks.push({t:"OP",v:m.at(5)});
-  }return toks;
+  var toks=new Array(),i=0,n=src.length;
+  function isAlpha(c){return(c>="a"&&c<="z")||(c>="A"&&c<="Z")||c==="_";}
+  function isNum(c){return c>="0"&&c<="9";}
+  function isHex(c){return isNum(c)||(c>="a"&&c<="f")||(c>="A"&&c<="F")||c==="_"||c==="x"||c==="X"||c==="z"||c==="Z";}
+  while(i<n){
+    var c=src.charAt(i);
+    if(c<=" "){i++;continue;}
+    if(isNum(c)){
+      var start=i;while(i<n&&isNum(src.charAt(i)))i++;
+      if(i<n&&src.charAt(i)==="'"){i++;if(i<n)i++;while(i<n&&isHex(src.charAt(i)))i++;}
+      toks.push({t:"NUM",v:src.slice(start,i)});continue;
+    }
+    if(isAlpha(c)){
+      var start=i;while(i<n&&(isAlpha(src.charAt(i))||isNum(src.charAt(i))||src.charAt(i)==="$"))i++;
+      toks.push({t:"ID",v:src.slice(start,i)});continue;
+    }
+    var three=src.slice(i,i+3),two=src.slice(i,i+2);
+    if(three==="==="||three==="!=="){toks.push({t:"OP",v:three});i+=3;continue;}
+    if(two==="=="||two==="!="||two==="<="||two===">="||two==="<<"||two===">>"||two==="&&"||two==="||"){toks.push({t:"OP",v:two});i+=2;continue;}
+    toks.push({t:"OP",v:c});i++;
+  }
+  return toks;
 }
 function parseExprAST(toks,pos){
   function peek(o){return toks.at(pos+(o||0));}
@@ -159,30 +175,37 @@ function extractAndRenderFSM(code){
 }
 function analyzeMultiClockCDC(code){
   var cl=cleanV(code),doms={},clks=new Array(),hazards=new Array();
-  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)\s+([a-zA-Z_]\w*)[^)]*\)([\s\S]*?)(?=\balways\b|\bassign\b|\bendmodule\b)/g,sm;
-  while((sm=sr.exec(cl))!==null){
-    var clk=sm.at(1),blk=sm.at(2);if(clks.indexOf(clk)===-1)clks.push(clk);if(!doms[clk])doms[clk]=new Array();
-    var nb=new RegExp("\\b([a-zA-Z_]\\w*)(?:"+LB+"[^"+RB+"]+"+RB+")?\\s*<=","g"),xm;
-    while((xm=nb.exec(blk))!==null){var lhs=xm.at(1);if(doms[clk].indexOf(lhs)===-1)doms[clk].push(lhs);}
+  var parts=cl.split("always");
+  for(var i=1;i<parts.length;i++){
+    var p=parts.at(i),op=p.indexOf("("),cp=p.indexOf(")");
+    if(op===-1||cp===-1)continue;
+    var hdr=p.slice(op+1,cp).trim().split(/\s+/),clk=hdr.at(-1);
+    if(clks.indexOf(clk)===-1)clks.push(clk);
+    if(!doms[clk])doms[clk]=new Array();
+    var blk=p.slice(cp+1).split("endmodule").at(0);
+    blk.split("<=").slice(0,-1).forEach(function(lhsRaw){
+      var tok=lhsRaw.trim().split(/\s+/).at(-1).split(LB).at(0);
+      if(tok&&doms[clk].indexOf(tok)===-1)doms[clk].push(tok);
+    });
   }
   Object.keys(doms).forEach(function(c1){Object.keys(doms).forEach(function(c2){if(c1!==c2)doms[c1].forEach(function(s){if(doms[c2].indexOf(s)!==-1)hazards.push(s+" ("+c1+"/"+c2+")");});});});
   return{clks:clks,hazards:hazards};
 }
 function compileDesignV17(code){
-  var cl=cleanV(code),pis=new Array(),pos=new Array(),regs=new Array(),gts=new Array(),wMap={},gid=0,pMap={};
-  var pm=/\b(?:parameter|localparam)\s+([a-zA-Z_]\w*)\s*=\s*([^;,]+)[;,]/g,m;
-  while((m=pm.exec(cl))!==null)pMap[m.at(1)]=m.at(2).trim();
-  Object.keys(pMap).forEach(function(k){cl=cl.replace(new RegExp("\\b"+k+"\\b","g"),pMap[k]);});
-    var sg=new RegExp("\\b(input|output|wire|reg)\\s*(?:reg\\s+|wire\\s+|signed\\s+)*(?:"+LB+"\\s*(\\d+)\\s*:\\s*(\\d+)\\s*"+RB+")?\\s*([^;=()]+?)(?:,|;|\\))","g");
-  while((m=sg.exec(cl))!==null){
-    var kw=m.at(1),hi=m.at(2)!==undefined?parseInt(m.at(2)):0,lo=m.at(3)!==undefined?parseInt(m.at(3)):0,bw=Math.abs(hi-lo)+1;
-    m.at(4).split(",").forEach(function(raw){
-      var nm=raw.trim().split(/\s+/).at(-1);if(!nm)return;wMap[nm]=bw;
-      for(var b=0;b<bw;b++){var bn=bw>1?(nm+LB+b+RB):nm;if(kw==="input"&&pis.indexOf(bn)===-1)pis.push(bn);if(kw==="output"&&pos.indexOf(bn)===-1)pos.push(bn);if(kw==="reg"&&regs.indexOf(bn)===-1)regs.push(bn);}
-    });
-  }
+  var cl=cleanV(code),pis=new Array(),pos=new Array(),regs=new Array(),gts=new Array(),wMap={},gid=0,inlineAssigns=new Array();
+  cl.split(/[,;()]/).forEach(function(seg){
+    var s=seg.trim(),kw="";
+    if(s.startsWith("input "))kw="input";else if(s.startsWith("output "))kw="output";else if(s.startsWith("wire "))kw="wire";else if(s.startsWith("reg "))kw="reg";
+    if(!kw)return;
+    var eqIdx=s.indexOf("="),declPart=eqIdx!==-1?s.slice(0,eqIdx).trim():s;
+    var bw=1,bi=declPart.indexOf(LB),ei=declPart.indexOf(RB);
+    if(bi!==-1&&ei>bi){var pts=declPart.slice(bi+1,ei).split(":");bw=Math.abs(parseInt(pts.at(0))-parseInt(pts.at(1)))+1;}
+    var nm=declPart.split(/\s+/).at(-1);if(!nm)return;wMap[nm]=bw;
+    for(var b=0;b<bw;b++){var bn=bw>1?(nm+LB+b+RB):nm;if(kw==="input"&&pis.indexOf(bn)===-1)pis.push(bn);if(kw==="output"&&pos.indexOf(bn)===-1)pos.push(bn);if(kw==="reg"&&regs.indexOf(bn)===-1)regs.push(bn);}
+    if(eqIdx!==-1)inlineAssigns.push({lhs:nm,rhs:s.slice(eqIdx+1).trim()});
+  });
   function gGate(op,ins,seq){var o="_n"+(gid++);gts.push({out:o,op:op,ins:ins,seq:!!seq});return o;}
-  function numToVec(tok,bw){var m=tok.match(/^(\d+)?'(b|h|d)([0-9a-fA-F_]+)$/),v=0;if(m){var base=m.at(2)==="b"?2:(m.at(2)==="h"?16:10);v=parseInt(m.at(3).replace(/_/g,""),base)||0;}else v=parseInt(tok)||0;var arr=new Array();for(var i=0;i<bw;i++)arr.push(((v>>i)&1)?"1'b1":"1'b0");return arr;}
+  function numToVec(tok,bw){var q=tok.indexOf("'"),v=0;if(q!==-1){var baseCh=tok.charAt(q+1),numStr=tok.slice(q+2).replace(/_/g,""),base=baseCh==="b"?2:(baseCh==="h"?16:10);v=parseInt(numStr,base)||0;}else v=parseInt(tok)||0;var arr=new Array();for(var i=0;i<bw;i++)arr.push(((v>>i)&1)?"1'b1":"1'b0");return arr;}
   function padVec(v,bw){var r=v.slice(0,bw);while(r.length<bw)r.push("1'b0");return r;}
   function fullAdd(a,b,cin,seq){var x1=gGate("XOR",new Array(a,b),seq),s=gGate("XOR",new Array(x1,cin),seq),g1=gGate("AND",new Array(a,b),seq),g2=gGate("AND",new Array(cin,x1),seq),co=gGate("OR",new Array(g1,g2),seq);return{s:s,co:co};}
   function addSubVec(vA,vB,isSub,seq){var bw=Math.max(vA.length,vB.length),a=padVec(vA,bw),b=padVec(vB,bw),c=isSub?"1'b1":"1'b0",res=new Array();for(var i=0;i<bw;i++){var bi=isSub?gGate("NOT",new Array(b.at(i)),seq):b.at(i);var fa=fullAdd(a.at(i),bi,c,seq);res.push(fa.s);c=fa.co;}return res;}
@@ -205,17 +228,23 @@ function compileDesignV17(code){
     return padVec(new Array("1'b0"),bw);
   }
   function bindLhs(lhs,vec,seq){
-    var idxM=lhs.match(new RegExp("^([a-zA-Z_]\\w*)"+LB+"(\\d+)"+RB+"$"));
-    if(idxM){gts.push({out:idxM.at(1)+LB+idxM.at(2)+RB,op:"BUF",ins:new Array(vec.at(0)),seq:seq});return;}
+    var bi=lhs.indexOf(LB),ei=lhs.indexOf(RB);
+    if(bi!==-1&&ei>bi){var nm=lhs.slice(0,bi),idx=lhs.slice(bi+1,ei);gts.push({out:nm+LB+idx+RB,op:"BUF",ins:new Array(vec.at(0)),seq:seq});return;}
     var bw=wMap[lhs]||1;
     if(bw>1){for(var i=0;i<bw;i++)gts.push({out:lhs+LB+i+RB,op:"BUF",ins:new Array(vec.at(i)||"1'b0"),seq:seq});}
     else gts.push({out:lhs,op:"BUF",ins:new Array(vec.at(0)||"1'b0"),seq:seq});
   }
-  var ar=new RegExp("\\bassign\\s+([a-zA-Z0-9_"+LB+RB+"]+)\\s*=\\s*([^;]+);","g");
-  while((m=ar.exec(cl))!==null){var bw=wMap[m.at(1).split(LB).at(0)]||1;bindLhs(m.at(1),synthAST(parseExprAST(tokenize(m.at(2)),0).node,bw,false),false);}
-  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)\s+[^)]+\)([\s\S]*?)(?=\balways\b|\bassign\b|\bendmodule\b)/g,sm;
-  while((sm=sr.exec(cl))!==null){
-    var toks=tokenize(sm.at(1)),p=0;
+  inlineAssigns.forEach(function(ia){var bw=wMap[ia.lhs]||1;bindLhs(ia.lhs,synthAST(parseExprAST(tokenize(ia.rhs),0).node,bw,false),false);});
+  cl.split(";").forEach(function(stmt){
+    var s=stmt.trim();if(!s.startsWith("assign "))return;
+    var rest=s.slice(7),eq=rest.indexOf("=");if(eq===-1)return;
+    var lhs=rest.slice(0,eq).trim(),rhs=rest.slice(eq+1).trim(),bw=wMap[lhs.split(LB).at(0)]||1;
+    bindLhs(lhs,synthAST(parseExprAST(tokenize(rhs),0).node,bw,false),false);
+  });
+  var alwParts=cl.split("always");
+  for(var ai=1;ai<alwParts.length;ai++){
+    var ap=alwParts.at(ai),cp=ap.indexOf(")");if(cp===-1)continue;
+    var blk=ap.slice(cp+1).split("endmodule").at(0),toks=tokenize(blk),p=0;
     function parseStmt(condNode){
       if(p>=toks.length)return;
       if(toks.at(p).v==="begin"){p++;while(p<toks.length&&toks.at(p).v!=="end")parseStmt(condNode);if(p<toks.length)p++;return;}
@@ -236,7 +265,8 @@ function compileDesignV17(code){
         bindLhs(lhs,valVec,true);return;
       }p++;
     }while(p<toks.length)parseStmt(null);
-  }return{pis:pis,pos:pos,regs:regs,gts:gts,wMap:wMap};
+  }
+  return{pis:pis,pos:pos,regs:regs,gts:gts,wMap:wMap};
 }
 function cdclFast2W(initClauses){
   var clauses=new Array(),maxV=0;
@@ -382,7 +412,7 @@ function exportVCD(){
     for(var b=0;b<8;b++){state[secName+LB+b+RB]=(sVal>>b)&1;state["public_in"+LB+b+RB]=(curAtk>>b)&1;state["out_data"+LB+b+RB]=0;}
     state["1'b0"]=0;state["0"]=0;state["1'b1"]=1;state["1"]=1;
     var nextReg={};
-    lastCkt.gates.forEach(function(g){
+    lastCkt.gts.forEach(function(g){
       if(g.out.startsWith("_dead"))return;
       var i0=state[g.ins.at(0)]||0,i1=g.ins.length>1?(state[g.ins.at(1)]||0):0,res=0;
       if(g.op==="AND")res=i0&i1;else if(g.op==="OR")res=i0|i1;else if(g.op==="XOR")res=i0^i1;else if(g.op==="NOT")res=i0?0:1;else res=i0;
