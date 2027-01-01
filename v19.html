@@ -460,7 +460,48 @@ function printDatasheet(){
   var w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}
   w.document.write("<html><head><title>Anyms-THANA v19.0 Verification Datasheet</title><style>body{font-family:sans-serif;direction:rtl;padding:24px;color:#0f172a}h1{color:#b45309;border-bottom:2px solid #f59e0b;padding-bottom:8px}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:8px;white-space:pre-wrap;font-family:monospace;margin:12px 0}</style></head><body><h1>Anyms-THANA EDA v19.0 — Unified Verification Datasheet</h1><div class='box'>"+repTxt+"</div><div class='box'>"+qifTxt+"\n\n"+cpaTxt+"</div><div>"+archH+"</div></body></html>");
   w.document.close();w.print();
+}>
+// سبب CRITICAL_LEAK قبل CEGIS: QIF=8.00 bits/cycle و CPA r=0.989 (محاكاة سلوكية).
+// بعد CEGIS: عزل out_data في الوضع العام + إضافة leak_alert (يبقى SIMULATED).
+var lab = {
+  qif: 8.0,
+  cpaRaw: 0.989,
+  traces: 32,
+  patched: false,
+  patchId: "PATCH-V19-001",
+  fmtCpa: function(v) { return v.toFixed(3); },
+  badgeCpa: function(v) { return v.toFixed(3); }
+};
+
+function syncLabUI() {
+  var rTxt = lab.fmtCpa(lab.cpaRaw), rBadge = lab.badgeCpa(lab.cpaRaw);
+  var state = lab.patched ? "PATCHED_SIM" : "CRITICAL_LEAK";
+  var bitTxt = lab.patched ? "MASKED" : "LEAK";
+  var all = document.getElementsByTagName("*");
+  for (var i = 0; i < all.length; i++) {
+    var el = all.item(i);
+    if (el.hasAttribute("data-cpa-badge")) el.textContent = "Corr: " + rBadge;
+    if (el.hasAttribute("data-state-badge")) el.textContent = state;
+    if (el.hasAttribute("data-bit")) el.textContent = bitTxt;
+  }
+  var cert = document.getElementById("cert-text");
+  if (cert) {
+    cert.textContent = "الوحدة: soc_axi_firewall | الحالة: " + state +
+      " | QIF: " + lab.qif.toFixed(2) + " | CPA: r=" + rTxt +
+      " (SIMULATED) | Patch: " + (lab.patched ? lab.patchId : "NONE");
+  }
 }
+
+function onCegisClick(diffId) {
+  lab.patched = true;
+  lab.qif = 0.0;
+  lab.cpaRaw = 0.12;
+  syncLabUI();
+  if (typeof showDiff === "function") {
+    showDiff(diffId || "cegis-diff-box", lab.patchId + " • SIMULATED");
+  }
+}
+
 suggestAndBuild();
 </script>
 </body>
