@@ -460,7 +460,7 @@ function printDatasheet(){
   var w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}
   w.document.write("<html><head><title>Anyms-THANA v19.0 Verification Datasheet</title><style>body{font-family:sans-serif;direction:rtl;padding:24px;color:#0f172a}h1{color:#b45309;border-bottom:2px solid #f59e0b;padding-bottom:8px}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:8px;white-space:pre-wrap;font-family:monospace;margin:12px 0}</style></head><body><h1>Anyms-THANA EDA v19.0 — Unified Verification Datasheet</h1><div class='box'>"+repTxt+"</div><div class='box'>"+qifTxt+"\n\n"+cpaTxt+"</div><div>"+archH+"</div></body></html>");
   w.document.close();w.print();
-}>
+}
 // سبب CRITICAL_LEAK قبل CEGIS: QIF=8.00 bits/cycle و CPA r=0.989 (محاكاة سلوكية).
 // بعد CEGIS: عزل out_data في الوضع العام + إضافة leak_alert (يبقى SIMULATED).
 var lab = {
