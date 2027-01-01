@@ -420,7 +420,7 @@ function runV17(){
     pBtn.style.display="none";eBtn.style.display="none";
   }else{
     bdg.style.background="#991b1b";bdg.innerText="SAT LEAK";
-    lastExploit="`timescale 1ns/1ps\nmodule tb_exploit;\n  reg clk=0, rst=0;\n  reg "+bus(7,0)+" "+sec+"=8'hA5, public_in=8'h3C;\n  wire "+bus(7,0)+" "+pub+";\n  always #5 clk=~clk;\n  initial begin $dumpfile(\"exploit.vcd\"); $dumpvars(0,tb_exploit); #40 $finish; end\nendmodule";
+        lastExploit=String.fromCharCode(96)+"timescale 1ns/1ps\nmodule tb_exploit;\n  reg clk=0, rst=0;\n  reg "+bus(7,0)+" "+sec+"=8'hA5, public_in=8'h3C;\n  wire "+bus(7,0)+" "+pub+";\n  always #5 clk=~clk;\n  initial begin $dumpfile(\"exploit.vcd\"); $dumpvars(0,tb_exploit); #40 $finish; end\nendmodule";
     ban.className="ban s-bad";ban.innerText="🚨 تم اكتشاف تسريب للمفتاح السري إلى ناقل الخرج ("+pub+")!";
     rep.innerText="🚨 تقرير الاختراق (SAT Counterexample)\n• محرك CDCL أثبت إمكانية استنتاج بتّات ("+sec+") عبر مراقبة ("+pub+").\n• يمكنك عزل التسريب بضغطة زر أو تصدير الموجات (.VCD) لفحصها في GTKWave.";
     pBtn.style.display="block";eBtn.style.display="block";
