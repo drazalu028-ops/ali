@@ -83,40 +83,40 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="hero">
   <div class="pill">✓ مُعاير رياضياً مع MiniSat بنسبة 100%</div>
   <h1>منظومة Anyms-THANA EDA</h1>
-  <p>بيئة هندسية متكاملة للتحقق الرسمي، كشف تسريب القنوات الجانبية، وتصميم الدوائر الرقمية</p>
+  <p>بيئة هندسية متكاملة للتحقق الرسمي، كشف تسريب القنوات الجانبية، والمحاكاة وتصميم الدوائر</p>
   <div class="stats">
-    <div class="st"><b id="cntVer">10</b><span>إصدارات متكاملة</span></div>
-    <div class="st"><b>&lt; 15 ms</b><span>سرعة الإثبات</span></div>
+    <div class="st"><b id="cntVer">11</b><span>إصدارات متكاملة</span></div>
+    <div class="st"><b>&lt; 10 ms</b><span>سرعة الإثبات</span></div>
     <div class="st"><b>2-W CDCL</b><span>محرك التحقق</span></div>
   </div>
 </div>
 
-<a href="v15.html" class="spot">
+<a href="v16.html" class="spot">
   <div class="spotTop">
-    <span class="spotBadge">🏆 الإصدار الأحدث • v15.0 Architect</span>
-    <span style="font-size:18px">✨</span>
+    <span class="spotBadge">🏆 الإصدار الأحدث • v16.0 Sim & Architect</span>
+    <span style="font-size:18px">🚀</span>
   </div>
-  <div class="spotTitle">مهندس ومقترح الدوائر الرقمية الذكي</div>
-  <div class="spotDesc">اختر المعمارية المطلوبة ليقوم النظام ببناء كود Verilog، رسم المخطط المعماري، وفحص الثغرات والتوقيت تلقائياً.</div>
-  <span class="spotCta">🚀 تشغيل المختبر الآن</span>
+  <div class="spotTitle">المحاكي التفاعلي ومهندس الدوائر الرقمية</div>
+  <div class="spotDesc">محاكاة النبضات الحية على 8 دورات ساعة، اقتراح الدوائر آلياً، تصدير المخططات SVG، والترجمة الفورية AR/EN.</div>
+  <span class="spotCta">🚀 تشغيل الإصدار 16 الآن</span>
 </a>
 
-<input id="qBox" class="search" placeholder="🔍 ابحث بالاسم أو الميزة (FSM، طاقة، تشفير، AST، تردد)..." oninput="renderList()">
+<input id="qBox" class="search" placeholder="🔍 ابحث بالاسم أو الميزة (محاكي، FSM، طاقة، تشفير، AST)..." oninput="renderList()">
 
 <div class="tabs">
   <button class="tab active" onclick="setCat('all',this)">الكل</button>
-  <button class="tab" onclick="setCat('arch',this)">✨ التصميم والمعمارية</button>
+  <button class="tab" onclick="setCat('arch',this)">✨ التصميم والمحاكاة</button>
   <button class="tab" onclick="setCat('formal',this)">🛡️ التحقق الرسمي</button>
   <button class="tab" onclick="setCat('phys',this)">⏱️ الفيزياء والتوقيت</button>
 </div>
 
 <div id="verList" class="grid"></div>
 
-<div class="footer">Anyms-THANA EDA Suite • بنية قابلة للتوسع المستقبلي</div>
+<div class="footer">Anyms-THANA EDA Suite • مصمم للتوسع المستقبلي</div>
 
 <script>
-// لإضافة أي إصدار مستقبلي (مثل v16)، أضف سطراً واحداً هنا فقط:
 var RELEASES = [
+  {file:"v16.html", ver:"v16.0", ico:"🚀", cat:"arch",   title:"المحاكي التفاعلي ومهندس الدوائر (Sim & Architect)", desc:"محاكاة النبضات الحية 8 دورات، تصدير SVG، والترجمة الفورية AR/EN"},
   {file:"v15.html", ver:"v15.0", ico:"✨", cat:"arch",   title:"مهندس ومقترح الدوائر (Architect)", desc:"توليد الدوائر آلياً، المخطط المعماري، والتحقق الرسمي الكامل"},
   {file:"v14.html", ver:"v14.0", ico:"⚡", cat:"formal", title:"المحرك الفائق (Flagship CDCL)", desc:"محرك 2-Watched Literals السريع وفاحص البوابات التفاعلي SVG"},
   {file:"v13.html", ver:"v13.0", ico:"🔄", cat:"arch",   title:"آلات الحالة والذاكرة (FSM & Memory)", desc:"رسم مخططات انتقال الحالات، كشف الجمود Deadlock، وتفكيك الذاكرة"},
