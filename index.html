@@ -2,180 +2,144 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anyms-THANA EDA — منظومة التحقق الرسمي وتصميم الدوائر</title>
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{
-      margin:0;background:#040711;color:#f1f5f9;padding:14px;
-      background-image:radial-gradient(circle at 50% 0%,rgba(56,189,248,.14),transparent 55%),
-                       linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),
-                       linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);
-      background-size:100% 100%,28px 28px,28px 28px;
-    }
-    .hero{
-      background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(12,74,110,.45));
-      backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.35);
-      border-radius:20px;padding:18px 14px;text-align:center;margin-bottom:14px;
-      box-shadow:0 10px 30px rgba(0,0,0,.5);
-    }
-    .pill{
-      display:inline-block;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.45);
-      color:#6ee7b7;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:8px;
-    }
-    .hero h1{
-      margin:0 0 6px;font-size:21px;
-      background:linear-gradient(90deg,#fbbf24,#38bdf8);
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-    }
-    .hero p{margin:0;font-size:11.5px;color:#94a3b8;line-height:1.5}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-    .st{background:rgba(2,6,23,.75);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:6px}
-    .st b{display:block;font-size:14px;color:#38bdf8}
-    .st span{font-size:10px;color:#94a3b8}
-    .spot{
-      display:block;text-decoration:none;color:#fff;margin-bottom:14px;
-      background:linear-gradient(120deg,#059669,#0284c7,#4f46e5);
-      border-radius:18px;padding:16px;position:relative;overflow:hidden;
-      border:1px solid rgba(255,255,255,.25);
-      box-shadow:0 8px 25px rgba(2,132,199,.35);
-    }
-    .spot:active{transform:scale(.98)}
-    .spotTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-    .spotBadge{background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;color:#fde68a}
-    .spotTitle{font-size:16px;font-weight:800;margin-bottom:4px}
-    .spotDesc{font-size:11.5px;color:#e0f2fe;margin-bottom:10px;line-height:1.45}
-    .spotCta{display:inline-block;background:#fff;color:#0f172a;font-weight:800;font-size:11px;padding:6px 14px;border-radius:9px}
-    .search{
-      width:100%;background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.3);
-      padding:11px 14px;border-radius:12px;color:#f8fafc;font-size:12px;margin-bottom:10px;outline:none;
-    }
-    .search:focus{border-color:#38bdf8}
-    .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
-    .tab{
-      background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.2);color:#94a3b8;
-      padding:7px 13px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;
-    }
-    .tab.active{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#020617;border-color:transparent}
-    .grid{display:grid;grid-template-columns:1fr;gap:9px}
-    .card{
-      display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;
-      text-decoration:none;color:#fff;background:rgba(15,23,42,.82);
-      border:1px solid rgba(51,65,85,.6);transition:.15s;
-    }
-    .card:active{transform:scale(.98);border-color:#38bdf8}
-    .ico{
-      width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;
-      font-size:18px;flex-shrink:0;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);
-    }
+    body{margin:0;background:#040711;color:#f1f5f9;padding:14px;background-image:radial-gradient(circle at top,#0f172a,#040711)}
+    .wrap{max-width:780px;margin:0 auto}
+    .hero{background:linear-gradient(145deg,#0f172a,#1e1b4b);border:1px solid #312e81;border-radius:18px;padding:18px;margin-bottom:14px}
+    .pill{display:inline-block;background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4);font-size:11px;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+    .hero h1{margin:0 0 6px;font-size:22px;color:#38bdf8}
+    .hero p{margin:0 0 14px;font-size:12.5px;color:#cbd5e1;line-height:1.6}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .st{background:rgba(2,6,23,.75);border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:center}
+    .st b{display:block;font-size:15px;color:#38bdf8}
+    .st span{font-size:10.5px;color:#94a3b8}
+    .spot{display:block;text-decoration:none;background:linear-gradient(120deg,#312e81,#1e3a8a);border:1px solid #6366f1;border-radius:16px;padding:16px;margin-bottom:14px;color:#fff}
+    .spotTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:#c7d2fe}
+    .spotTitle{font-size:16px;font-weight:700;margin-bottom:4px;color:#fff}
+    .spotDesc{font-size:12px;color:#e0e7ff;margin-bottom:10px;line-height:1.5}
+    .spotCta{display:inline-block;background:#10b981;color:#022c22;font-weight:700;font-size:12px;padding:7px 14px;border-radius:10px}
+    .search{width:100%;background:#0f172a;border:1px solid #334155;color:#fff;padding:11px 14px;border-radius:12px;font-size:13px;margin-bottom:10px;outline:none}
+    .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+    .tab{background:#0f172a;border:1px solid #334155;color:#cbd5e1;padding:7px 12px;border-radius:10px;font-size:12px;cursor:pointer;white-space:nowrap}
+    .tab.active{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+    .grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:16px}
+    .card{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px}
+    .ico{width:40px;height:40px;border-radius:10px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
     .info{flex:1;min-width:0}
-    .title{font-weight:700;font-size:13px;display:block;margin-bottom:2px;color:#f8fafc}
-    .desc{font-size:10.5px;color:#94a3b8;display:block;line-height:1.35}
-    .ver{background:rgba(2,6,23,.7);border:1px solid rgba(56,189,248,.35);padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;color:#38bdf8;flex-shrink:0}
-    .vision{background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(30,27,75,.85));border:1px solid rgba(99,102,241,.4);border-radius:20px;padding:16px;margin:14px 0}
-    .vHdr{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:#c7d2fe;margin-bottom:8px}
-    .vGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .vItem{background:rgba(2,6,23,.68);border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:10px;font-size:11px;color:#cbd5e1;line-height:1.5}
-    .vItem b{color:#38bdf8;display:block;margin-bottom:3px;font-size:12px}
-    .footer{text-align:center;font-size:10px;color:#64748b;margin-top:18px;padding-bottom:10px}
+    .title{font-weight:700;font-size:13.5px;color:#f8fafc;margin-bottom:2px}
+    .desc{font-size:11px;color:#94a3b8}
+    .ver{background:#020617;border:1px solid #334155;color:#38bdf8;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;flex-shrink:0}
+    .vision{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:15px;margin-bottom:16px}
+    .vision h2{margin:0 0 8px;font-size:15px;color:#38bdf8}
+    .vision p{margin:0 0 12px;font-size:12px;color:#cbd5e1;line-height:1.6}
+    .vGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .vItem{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:11.5px;color:#cbd5e1;line-height:1.5}
+    .vItem b{color:#38bdf8;display:block;margin-bottom:3px}
+    .footer{text-align:center;font-size:11px;color:#64748b;padding:10px 0}
   </style>
 </head>
 <body>
-  <div class="hero">
-    <div class="pill">✓ مُعاير رياضياً مع MiniSat على Google Colab</div>
-    <h1>منظومة Anyms-THANA EDA</h1>
-    <p>بيئة هندسية متكاملة للتحقق الرسمي، كشف تسريب القنوات الجانبية، والمحاكاة وتصميم الدوائر</p>
-    <div class="stats">
-      <div class="st"><b id="cntVer">13</b><span>إصدارات متكاملة</span></div>
-      <div class="st"><b>&lt; 10 ms</b><span>سرعة الإثبات</span></div>
-      <div class="st"><b>2-W CDCL</b><span>محرك التحقق</span></div>
+  <div class="wrap">
+    <header class="hero">
+      <div class="pill">✓ معايرة رياضية مع <bdi dir="ltr">MiniSat</bdi></div>
+      <h1>منظومة <bdi dir="ltr">Anyms-THANA EDA</bdi></h1>
+      <p>منصة هندسية للتحقق الرسمي وكشف تسريب القنوات الجانبية ومحاكاة الدوائر الرقمية.</p>
+      <div class="stats">
+        <div class="st"><b id="cntVer">14</b><span>إصداراً متكاملاً</span></div>
+        <div class="st"><b>&lt; 10 ms</b><span>زمن الإثبات</span></div>
+        <div class="st"><b>2-W CDCL</b><span>نواة الاستدلال</span></div>
+      </div>
+    </header>
+
+    <a href="v19.html" data-lab-version="v19" class="spot">
+      <div class="spotTop">
+        <span>👑 الإصدار الأحدث • <bdi dir="ltr">v19.0 QIF + CPA + CEGIS</bdi></span>
+        <span>🧬</span>
+      </div>
+      <div class="spotTitle">مختبر <bdi dir="ltr">SoC AXI4-Lite</bdi> والهجوم الفيزيائي والإصلاح الذاتي</div>
+      <div class="spotDesc">تحليل التسريب الكمي بالبتّات، محاكاة كسر المفتاح بتحليل الطاقة، وتوليد رقعة عزل تلقائية.</div>
+      <span class="spotCta">تشغيل المختبر الآن</span>
+    </a>
+
+    <input id="qBox" class="search" type="search" placeholder="ابحث بالاسم أو رقم الإصدار..." oninput="renderList()">
+
+    <div class="tabs">
+      <button class="tab active" onclick="setCat('all',this)">الكل</button>
+      <button class="tab" onclick="setCat('design',this)">التصميم والمحاكاة</button>
+      <button class="tab" onclick="setCat('formal',this)">التحقق الرسمي</button>
+      <button class="tab" onclick="setCat('timing',this)">الفيزياء والتوقيت</button>
     </div>
+
+    <div id="verList" class="grid"></div>
+    <div id="lab-host" hidden style="margin-bottom:16px;"></div>
+
+    <section class="vision">
+      <h2>🏛 الرؤية الهندسية (<bdi dir="ltr">v6 → v19</bdi>)</h2>
+      <p>بيئة تدقيق متكاملة لأمان العتاد الرقمي قبل التصنيع (<bdi dir="ltr">Pre-Silicon</bdi>) تدمج الإثبات الرياضي مع تحليل المخاطر الفيزيائية.</p>
+      <div class="vGrid">
+        <div class="vItem"><b>⚡ محرك إثبات رياضي</b>استدلال <bdi dir="ltr">2-W CDCL</bdi> و <bdi dir="ltr">k-Induction</bdi> لكشف مسارات التسريب.</div>
+        <div class="vItem"><b>🔥 معماريات <bdi dir="ltr">RISC-V</bdi></b>دعم وحدات الحساب وخطوط الأنابيب ومتحكمات الذاكرة.</div>
+        <div class="vItem"><b>📊 مخرجات صناعية</b>تصدير ملفات <bdi dir="ltr">.VCD</bdi> و <bdi dir="ltr">DIMACS CNF</bdi> ومخططات <bdi dir="ltr">SVG</bdi>.</div>
+        <div class="vItem"><b>🛡 عزل آلي وتوقيت</b>فحص التوقيت الساكن <bdi dir="ltr">STA</bdi> وكشف جمود الحالات وتعدد الساعات.</div>
+      </div>
+    </section>
+
+    <footer class="footer"><bdi dir="ltr">Anyms-THANA EDA Suite</bdi> • بوابة التحقق وتصميم الدوائر</footer>
   </div>
-
-  <a href="v19.html" class="spot">
-    <div class="spotTop">
-      <span class="spotBadge">👑 الإصدار الثوري • v19.0 QIF + CPA + CEGIS</span>
-      <span style="font-size:18px">🧬</span>
-    </div>
-    <div class="spotTitle">مختبر SoC AXI4-Lite والهجوم الفيزيائي والإصلاح الذاتي</div>
-    <div class="spotDesc">قياس التسريب الكمي بالبتّات (QIF)، هجوم تحليل الطاقة (Active CPA)، والإصلاح الذاتي التطوري (CEGIS).</div>
-    <span class="spotCta">👑 تشغيل الإصدار 19 الآن</span>
-  </a>
-  <input id="qBox" class="search" placeholder="🔎 ابحث بالاسم أو الميزة (RISC-V, Pipeline, VCD, FSM, AST)..." oninput="renderList()">
-
-  <div class="tabs">
-    <button class="tab active" onclick="setCat('all',this)">الكل</button>
-    <button class="tab" onclick="setCat('sim',this)">✨ التصميم والمحاكاة</button>
-    <button class="tab" onclick="setCat('formal',this)">🛡 التحقق الرسمي</button>
-    <button class="tab" onclick="setCat('phys',this)">⏱ الفيزياء والتوقيت</button>
-  </div>
-
-  <div id="verList" class="grid"></div>
-  <div class="vision">
-    <div class="vHdr">
-      <span>🏛 الرؤية الهندسية ومميزات المنظومة</span>
-      <span style="font-size:10px;background:rgba(99,102,241,.28);color:#a5b4fc;padding:3px 9px;border-radius:99px">EDA v6 → v18</span>
-    </div>
-    <div style="font-size:11.5px;color:#94a3b8;line-height:1.6">
-      منظومة هندسية متكاملة للتحقق الرسمي من أمان الدوائر الرقمية (Hardware Security &amp; Formal Verification)، مصممة وفق المعايير الصناعية الصارمة لتدقيق المعالجات والأنظمة المدمجة قبل التصنيع (Pre-Silicon).
-    </div>
-    <div class="vGrid">
-      <div class="vItem"><b>⚡ محرك إثبات رياضي</b>2-Watched Literals CDCL و k-Induction مُعاير رياضياً مع MiniSat لكشف تسريب القنوات الجانبية.</div>
-      <div class="vItem"><b>🔥 معماريات RISC-V</b>دعم معالجات RISC-V ALU وخطوط الأنابيب 3-Stage Pipeline ومتحكمات الذاكرة SRAM.</div>
-      <div class="vItem"><b>📊 مخرجات صناعية</b>تصدير موجات .VCD لبرنامج GTKWave، وملفات DIMACS CNF، ومخططات SVG وتقارير PDF.</div>
-      <div class="vItem"><b>🛡 عزل آلي وتوقيت</b>تحليل التوقيت الساكن (STA Fmax)، كشف جمود FSM، وتعارض تعدد الساعات (CDC).</div>
-    </div>
-  </div>
-
-  <div class="footer">Anyms-THANA EDA Suite • Formal Verification &amp; IC Design Platform</div>
-
   <script>
     var RELEASES = new Array(
-               {file:"v18.html", ver:"v18.0", ico:"🔥", cat:"sim", title:"مختبر المعالج المتوازي والذاكرة (Pipeline & SRAM)", desc:"معالج RISC-V بـ 3 مراحل وتمرير البيانات (CPI) ومتحكم ذاكرة SRAM"}, 
-      {file:"v19.html", ver:"v19.0", ico:"👑", cat:"formal", title:"مختبر SoC AXI4-Lite والهجوم الفيزيائي (QIF & CPA)", desc:"قياس التسريب بالبتّات، هجوم تحليل الطاقة CPA، والإصلاح الذاتي CEGIS"},
-      {file:"v17.html", ver:"v17.0", ico:"🧮", cat:"sim", title:"مختبر معالج RISC-V وتصدير VCD", desc:"معالج RISC-V 8-bit ALU وتصدير موجات GTKWave وتغطية الكود"},
-      {file:"v16.html", ver:"v16.0", ico:"🚀", cat:"sim", title:"المحاكي التفاعلي ومهندس الدوائر (Sim & Architect)", desc:"محاكاة النبضات الحية 8 دورات، تصدير SVG، والترجمة الفورية AR/EN"},
-      {file:"v15.html", ver:"v15.0", ico:"✨", cat:"sim", title:"المخطط المعماري (Block Diagram) وقوالب RTL", desc:"رسم الصناديق المعمارية ومولّد قوالب الدوائر الجاهزة"},
-      {file:"v14.html", ver:"v14.0", ico:"⚡", cat:"phys", title:"تعدد الساعات (Multi-Clock CDC) وتكامل الذاكرة", desc:"فحص تعارضات نطاقات الساعة وكشف فجوات الذاكرة"},
-      {file:"v13.html", ver:"v13.0", ico:"🔄", cat:"phys", title:"مخطط آلة الحالة (FSM) وكشف الجمود Deadlock", desc:"استخراج حالات FSM ورسم المخطط الدائري وكشف الحلقات العالقة"}
+      {ver:"v19.0", file:"v19.html", cat:"formal", ico:"👑", title:"مختبر SoC AXI4-Lite QIF & CPA", desc:"قياس التسريب الكمي وهجوم الطاقة والإصلاح الذاتي CEGIS"},
+      {ver:"v18.0", file:"v18.html", cat:"formal", ico:"🛡", title:"مدقق عزل القنوات الجانبية", desc:"كشف تسريب المفاتيح السرية عبر المسارات التوافقية"},
+      {ver:"v17.0", file:"v17.html", cat:"formal", ico:"⚡", title:"محرك 2-W CDCL المتسارع", desc:"تحليل SAT فائق السرعة وتصدير DIMACS CNF"},
+      {ver:"v16.0", file:"v16.html", cat:"timing", ico:"⏱", title:"محلل التوقيت الساكن STA", desc:"حساب التردد الأقصى Fmax والمسار الحرج للدائرة"},
+      {ver:"v15.0", file:"v15.html", cat:"design", ico:"🔥", title:"معالج RISC-V ثلاثي المراحل", desc:"محاكاة خط الأنابيب 3-Stage Pipeline وفحص المخاطر"},
+      {ver:"v14.0", file:"v14.html", cat:"timing", ico:"🔄", title:"كاشف تعارض تعدد الساعات CDC", desc:"فحص إشارات العبور بين نطاقات التردد المختلفة"},
+      {ver:"v13.0", file:"v13.html", cat:"formal", ico:"🧠", title:"فاحص جمود آلات الحالة FSM", desc:"كشف الحالات الميتة والالتفاف اللانهائي بالاستقراء"},
+      {ver:"v12.0", file:"v12.html", cat:"design", ico:"💾", title:"متحكم الذاكرة السريعة SRAM", desc:"محاكاة دورات القراءة والكتابة وتعارض العناوين"},
+      {ver:"v11.0", file:"v11.html", cat:"design", ico:"📐", title:"مولد مخططات البوابات SVG", desc:"تحويل وصف Verilog RTL إلى مخطط منطقي تفاعلي"},
+      {ver:"v10.0", file:"v10.html", cat:"design", ico:"📈", title:"عارض الموجات الرقمية VCD", desc:"تحليل الإشارات الزمنية وتصدير ملفات GTKWave"},
+      {ver:"v9.0",  file:"v9.html",  cat:"formal", ico:"🔍", title:"محول Tseitin CNF القياسي", desc:"تحويل البوابات المنطقية إلى صيغة معادلات قابلة للإثبات"},
+      {ver:"v8.0",  file:"v8.html",  cat:"design", ico:"🧮", title:"وحدة الحساب والمنطق ALU", desc:"تصميم واختبار العمليات الحسابية والمنطقية 8-بت"},
+      {ver:"v7.0",  file:"v7.html",  cat:"timing", ico:"📉", title:"محلل استهلاك الطاقة الديناميكي", desc:"تقدير نشاط التبديل للنبضات والقدرة المستهلكة"},
+      {ver:"v6.0",  file:"v6.html",  cat:"design", ico:"🧩", title:"محاكي البوابات المنطقية الأساسي", desc:"بناء واختبار الدوائر التوافقية والتتابعية الأولية"}
     );
-    var OLD_RELEASES = new Array(
-      {file:"v12.html", ver:"v12.0", ico:"⏱", cat:"phys", title:"التوقيت الساكن (STA Fmax) والطاقة (DPA)", desc:"حساب أقصى تردد Fmax وكشف تسريب الطاقة الجانبي"},
-      {file:"v11.html", ver:"v11.0", ico:"🌐", cat:"sim", title:"شبكة البوابات التفاعلية (SVG Netlist)", desc:"توليد المخطط البصري وتتبع التلوث اللوني وفحص البوابات"},
-      {file:"v10.html", ver:"v10.0", ico:"🔍", cat:"formal", title:"المحلل الشجري الكامل (Recursive AST Parser)", desc:"تحليل تعابير Verilog المتداخلة والعمليات الحسابية والإزاحة"},
-      {file:"v9.html", ver:"v9.0", ico:"∞", cat:"formal", title:"الإثبات الرياضي اللانهائي (k-Induction)", desc:"إثبات الأمان عبر عدد لا نهائي من دورات الساعة"},
-      {file:"v8.html", ver:"v8.0", ico:"🛡", cat:"formal", title:"الإصلاح الآلي وتوليد استغلال SAT (Auto-Patch)", desc:"عزل التسريب آلياً وتوليد Testbench للهجوم المضاد"},
-      {file:"v7.html", ver:"v7.0", ico:"🔐", cat:"formal", title:"شهادة الإثبات الموقعة وتصدير DIMACS CNF", desc:"توليد بصمة رقمية وتصدير معادلات CNF القياسية"},
-      {file:"v6.html", ver:"v6.0", ico:"⚖️", cat:"formal", title:"نواة التحقق السريعة (2-Watched Literals CDCL)", desc:"أول محرك إثبات رياضي مُعاير مع MiniSat على المتصفح"}
-    );
-    RELEASES = RELEASES.concat(OLD_RELEASES);
 
     var curCat = "all";
+
     function setCat(c, el){
       curCat = c;
-      document.querySelectorAll(".tab").forEach(function(b){ b.classList.remove("active"); });
+      var btns = document.querySelectorAll(".tab");
+      for(var i = 0; i < btns.length; i++){
+        btns.item(i).classList.remove("active");
+      }
       el.classList.add("active");
       renderList();
     }
+
     function renderList(){
       var q = document.getElementById("qBox").value.toLowerCase().trim();
       var box = document.getElementById("verList");
-      document.getElementById("cntVer").innerText = RELEASES.length;
       var filtered = RELEASES.filter(function(r){
         var matchCat = (curCat === "all" || r.cat === curCat);
-        var matchQ = (!q || r.title.toLowerCase().indexOf(q) !== -1 || r.desc.toLowerCase().indexOf(q) !== -1 || r.ver.toLowerCase().indexOf(q) !== -1);
+        var matchQ = (!q || r.title.toLowerCase().indexOf(q) !== -1 || r.ver.toLowerCase().indexOf(q) !== -1 || r.desc.toLowerCase().indexOf(q) !== -1);
         return matchCat && matchQ;
       });
+      document.getElementById("cntVer").textContent = filtered.length;
       box.innerHTML = filtered.map(function(r){
-       return '<a href="'+r.file+'" class="card">' + 
-          '<div class="ico">'+r.ico+'</div>' +
-          '<div class="info"><span class="title">'+r.title+'</span><span class="desc">'+r.desc+'</span></div>' +
-          '<span class="ver">'+r.ver+'</span></a>';
+        var attr = (r.ver === "v19.0") ? ' data-lab-version="v19"' : '';
+        return '<a href="' + r.file + '"' + attr + ' class="card">' +
+          '<div class="ico">' + r.ico + '</div>' +
+          '<div class="info"><div class="title">' + r.title + '</div><div class="desc">' + r.desc + '</div></div>' +
+          '<span class="ver">' + r.ver + '</span>' +
+        '</a>';
       }).join("");
     }
+
     renderList();
   </script>
-  <div id="lab-host" hidden style="margin-top:16px;"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
