@@ -503,6 +503,21 @@ function onCegisClick(diffId) {
 }
 
 suggestAndBuild();
+  document.querySelectorAll("button").forEach(function(b) {
+  if (b.textContent.indexOf("CEGIS") !== -1) {
+    b.addEventListener("click", function() {
+      var box = document.getElementById("cegis-diff-box");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "cegis-diff-box";
+        var rep = document.getElementById("cegisRep");
+        (rep ? rep.parentNode : document.body).appendChild(box);
+      }
+      onCegisClick("cegis-diff-box");
+    });
+  }
+});
+</script>
 </script>
 </body>
 </html>
