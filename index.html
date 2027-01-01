@@ -91,15 +91,15 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
   </div>
 </div>
 
-    <a href="v17.html" class="spot">
+    <a href="v18.html" class="spot">
     <div class="spotTop">
-      <span class="spotBadge">🏆 الإصدار الأحدث • v17.0 RISC-V &amp; VCD Lab</span>
-      <span style="font-size:18px">🧮</span>
+      <span class="spotBadge">🏆 الإصدار الأحدث • v18.0 Pipelined CPU &amp; SRAM</span>
+      <span style="font-size:18px">🔥</span>
     </div>
-    <div class="spotTitle">مختبر معالج RISC-V وتصدير الموجات (GTKWave)</div>
-    <div class="spotDesc">وحدة معالج RISC-V 8-bit ALU حقيقية، تصدير موجات .VCD القياسية، مقياس تغطية الكود، والتحقق الرسمي 2-W CDCL.</div>
-    <span class="spotCta">🎉 تشغيل الإصدار 17 الآن</span>
-  </a>
+    <div class="spotTitle">مختبر المعالج المتوازي والذاكرة (Pipeline &amp; SRAM)</div>
+    <div class="spotDesc">معالج RISC-V ذو 3 مراحل مع تمرير البيانات (CPI)، متحكم ذاكرة SRAM، تصدير موجات .VCD وتقرير PDF.</div>
+    <span class="spotCta">🎉 تشغيل الإصدار 18 الآن</span>
+  </a>  
 
 <input id="qBox" class="search" placeholder="🔍 ابحث بالاسم أو الميزة (محاكي، FSM، طاقة، تشفير، AST)..." oninput="renderList()">
 
@@ -115,7 +115,8 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="footer">Anyms-THANA EDA Suite • مصمم للتوسع المستقبلي</div>
 
 <script>
-  var RELEASES = [
+    var RELEASES = [
+    {file:"v18.html", ver:"v18.0", ico:"🔥", cat:"sim", title:"مختبر المعالج المتوازي والذاكرة (Pipeline & SRAM)", desc:"معالج RISC-V بـ 3 مراحل وتمرير البيانات (CPI) ومتحكم ذاكرة SRAM"},
     {file:"v17.html", ver:"v17.0", ico:"🧮", cat:"sim", title:"مختبر معالج RISC-V وتصدير VCD", desc:"معالج RISC-V 8-bit ALU وتصدير موجات GTKWave وتغطية الكود"},
     {file:"v16.html", ver:"v16.0", ico:"🚀", cat:"sim", title:"المحاكي التفاعلي ومهندس الدوائر (Sim & Architect)", desc:"محاكاة النبضات الحية 8 دورات، تصدير SVG، والترجمة الفورية AR/EN"},
   {file:"v15.html", ver:"v15.0", ico:"✨", cat:"arch",   title:"مهندس ومقترح الدوائر (Architect)", desc:"توليد الدوائر آلياً، المخطط المعماري، والتحقق الرسمي الكامل"},
