@@ -1,31 +1,29 @@
-# 👑 Anyms-THANA EDA Suite (`v5.1` – `v8.0`)
-**In-Browser Formal Verification, Bit-Blasted CDCL & Quantum-Grade Hardware Security Lab**
-
-منظومة هندسية متكاملة للتحقق الرسمي من الدوائر الرقمية (`Verilog RTL`) وأمن العتاد تعمل بالكامل داخل المتصفح وأوفلاين (`PWA`) بدون أي خوادم خارجية (**Zero-Backend / Client-Side SAT Engine**).
-
----
-
-## 🌐 روابط الوصول المباشر للمنظومة
-* ⚡ **الإصدار الأساسي (`v5.1 BMC`):** [https://github.io](https://github.io)
-* ⚖️ **التكافؤ المنطقي (`v6.0 Miter`):** [https://github.io](https://github.io)
-* 👑 **مختبر الأمن المتقدم (`v8.0 Bit-Blasted CDCL`):** [https://github.io](https://github.io)
+# 🏛 Anyms-THANA EDA Suite (v6.0 → v19.0)
+**منظومة التحقق الرسمي من أمان الدوائر الرقمية، تحليل التسريب الكمي، وهجمات القنوات الجانبية**  
+*Formal Hardware Security Verification, Quantitative Information Flow (QIF) & Active Side-Channel EDA Platform*
 
 ---
 
-## 🚀 القدرات الهندسية والأمنية الحصرية
+### 🚀 روابط التشغيل المباشر (Live Interactive Labs)
+* 🌐 **البوابة الرئيسية للمنظومة (Main Portal):** `https://github.io`
+* 👑 **الإصدار الثوري الأحدث (`v19.0` — QIF + Active CPA + CEGIS + AXI4-Lite):** `https://github.io`
+* 🔥 **مختبر المعالج المتوازي والذاكرة (`v18.0` — 3-Stage Pipelined RISC-V & SRAM):** `https://github.io`
+* 🧮 **مختبر معالج RISC-V وتصدير الموجات (`v17.0` — RISC-V 8-bit ALU & GTKWave .VCD):** `https://github.io`
 
-### 1. [`index.html`](index.html) — Anyms-THANA v5.1 (Bounded Model Checking)
-* **محرك التحقق المتجهي (`BMC`):** تفكيك المتجهات `[N:0]`، المعاملات `parameter`، العدادات، وآلات الحالات `FSM` مع عرض الموجات التفاعلية.
-* **المدقق المعماري العميق:** كشف الحلقات التوافقية (`Combinational Loops`)، المزالج المستنتجة (`Latches`)، سباقات التزامن (`Race Conditions`)، ومخاطر عبور نطاقات الساعة (`CDC`).
-* **التصدير الهندسي متعدد التنسيقات:** `Testbench.v`، `GTKWave VCD`، `DIMACS CNF`، و `JSON`.
+---
 
-### 2. [`v6.html`](v6.html) — Anyms-THANA v6.0 Industrial (DPLL & Miter Equivalence)
-* **محرك `DPLL SAT Solver`:** مزود بتقنية نشر الوحدات (`Unit Propagation`) ومفكك الأقواس والتعبيرات المنطقية المركبة.
-* **مدقق التكافؤ المنطقي (`Miter Equivalence Checking`):** مقارنة تصميمين (`Golden RTL` مقابل `Revised RTL`) لإثبات التطابق الرياضي بنسبة 100% (`UNSAT`) أو استخراج المثال المضاد (`Counterexample`).
+### ✨ الابتكارات الهندسية والتقنية (Core Innovations)
 
-### 3. [`v7.html`](v7.html) — Anyms-THANA v8.0 Bit-Blasted CDCL & Hardware Security Lab
-* **محرك `CDCL SAT Solver` حقيقي:** مزود بتعلم التعارضات (`1-UIP Conflict-Driven Clause Learning`) والقفز الخلفي غير المتسلسل (`Non-Chronological Backjumping`).
-* **تفكيك المتجهات الكامل (`True Multi-Bit Bit-Blasting`):** تحليل نواقل البيانات `[N:0]` والشروط السداسية والثنائية (`8'hA5`, `4'b1010`) وجمل `if/else` التتابعية لتحديد البت السري المخترق بدقة (`Bit-Level Pinpointing`) وحساب الانتروبيا المتسربة (`Shannon Leakage`).
-* **رسم موجة الهجوم الزمنية الحية (`Live Self-Composition Wave`):** عرض مرئي فوري للحظة الاختراق (`BREACH C3`) ومقارنة `Copy A` مع `Copy B` داخل المتصفح.
-* **مولّد كود الهجوم الآلي (`Auto Exploit_TB.v`):** كتابة ملف اختبار Verilog بالدورات الزمنية الدقيقة لإثبات الثغرة عملياً.
-* **الترقيع الآلي والشهادة الرقمية (`Auto-Patch & SHA-256 Verifier`):** عزل النواقل السرية آلياً وإصدار شهادة عزل رسمية موقعة ببصمة `SHA-256` مع أداة التحقق من التزوير.
+| الميزة / التقنية | الوصف الهندسي (Engineering Specification) |
+| :--- | :--- |
+| **⚡ 2-W CDCL & k-Induction** | محرك إثبات رياضي فائق السرعة (`< 15 ms`) مُعاير رياضياً مع `MiniSat` لكشف تسريب المعلومات عبر دورات الساعة اللانهائية. |
+| **📐 QIF Shannon Capacity** | قياس سعة التسريب الكمي بالبتّات في كل دورة (`Bits / Cycle`) وتحديد كل بتّ مُسرّب (`B0–B7`) بدقة رياضية. |
+| **⚡ Active CPA Side-Channel Attack** | محاكاة هجوم كسر المفتاح بتحليل استهلاك الطاقة (`Correlation Power Analysis`) باستخدام وزن هامينج وارتباط بيرسون. |
+| **🧬 CEGIS Self-Healing Engine** | توليد جدران الحماية العتادية والأقنعة العشوائية آلياً وإعادة إثبات التصميم رياضياً (`UNSAT PROVEN`) دون تدخل بشري. |
+| **🧮 RISC-V & Pipeline Architectures** | دعم معالجات `RISC-V 8-bit ALU`، خطوط الأنابيب `3-Stage Pipeline (CPI)`، متحكمات `Dual-Port SRAM`، ونواقل `AMBA AXI4-Lite`. |
+| **📊 Industrial EDA Outputs** | تصدير موجات `.VCD` القياسية لبرنامج **GTKWave**، معادلات **DIMACS CNF**، مخططات **SVG**، وتقارير **PDF Datasheet**. |
+
+---
+
+### 📜 الترخيص والملكية الفكرية
+تم تطوير هذه المنظومة كبيئة هندسية متكاملة لأبحاث أمان العتاد (Pre-Silicon Hardware Security) وتصميم المعالجات.
