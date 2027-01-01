@@ -492,31 +492,145 @@ function suggestAndBuild(){
     ed.value="module smart_lock_fsm(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  parameter LOCKED = 2'd0, CHECK = 2'd1, OPEN = 2'd2;\n  reg [1:0] state;\n  always @(posedge clk) begin\n    case (state)\n      LOCKED: begin state <= CHECK; end\n      CHECK:  begin state <= OPEN; end\n      OPEN:   begin state <= LOCKED; end\n    endcase\n    public_out <= (attacker_in == 8'h55) ? 1'b1 : 1'b0;\n  end\nendmodule";
   }else if(pick==="cdc_sync"){
     note.innerText="💡 تم اقتراح دائرة عبور ساعتي محمية بمُزامِن ثنائي (2-FF Synchronizer) لمنع Metastability.";
+
 function suggestAndBuild(){
-  var pick=document.getElementById("archPick").value,ed=document.getElementById("ed"),note=document.getElementById("archNote");
-  if(pick==="cipher"){
-    note.innerText="💡 تم اقتراح معمارية تشفير محمية بعزل تام للمفتاح السري عن المخرج العام.";
-    ed.value="module masked_stream_cipher(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  reg [7:0] mask_reg;\n  always @(posedge clk) begin\n    mask_reg <= (attacker_in ^ 8'hA5) + 8'd3;\n    public_out <= mask_reg[0] ^ attacker_in[7];\n  end\nendmodule";
-  }else if(pick==="lock"){
-    note.innerText="💡 تم اقتراح آلة حالة للقفل الرقمي الذكي بـ 3 حالات دائرية سليمة (بدون Deadlock).";
-    ed.value="module smart_lock_fsm(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  parameter LOCKED = 2'd0, CHECK = 2'd1, OPEN = 2'd2;\n  reg [1:0] state;\n  always @(posedge clk) begin\n    case (state)\n      LOCKED: begin state <= CHECK; end\n      CHECK:  begin state <= OPEN; end\n      OPEN:   begin state <= LOCKED; end\n    endcase\n    public_out <= (attacker_in == 8'h55) ? 1'b1 : 1'b0;\n  end\nendmodule";
-  }else if(pick==="cdc_sync"){
-    note.innerText="💡 تم اقتراح دائرة عبور ساعتي محمية بمُزامِن ثنائي (2-FF Synchronizer) لمنع Metastability.";
-    ed.value="module safe_2ff_cdc(\n  input clk_fast,\n  input clk_slow,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  reg src_sig, sync_ff1;\n  always @(posedge clk_fast) begin\n    src_sig <= attacker_in[0] & attacker_in[1];\n  end\n  always @(posedge clk_slow) begin\n    sync_ff1 <= src_sig;\n    public_out <= sync_ff1;\n  end\nendmodule";
-  }else if(pick==="alu"){
-    note.innerText="💡 تم اقتراح وحدة حساب ومنطق (8-bit ALU) تجمع وتطرح وتقارن بأمان تام.";
-    ed.value="module safe_8bit_alu(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  wire [7:0] res;\n  assign res = (attacker_in + 8'd12) - 8'd4;\n  always @(posedge clk) begin\n    public_out <= (res > 8'd128) ? 1'b1 : 1'b0;\n  end\nendmodule";
-  }else{
-    note.innerText="⚠️ تم تحميل دائرة اختبار مخترقة لفحص قدرة المحرك على كشف التسريب وعزله.";
-    ed.value="module ast_crypto_trojan(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  wire [7:0] diff_val;\n  assign diff_val = ((secret_key - 8'd10) + (attacker_in << 1));\n  always @(posedge clk) begin\n    if (diff_val > 8'd200) begin\n      public_out <= (attacker_in[0] ? secret_key[3] : 1'b0);\n    end else begin\n      public_out <= 1'b0;\n    end\n  end\nendmodule";
+  var pick = document.getElementById("archPick").value;
+  var ed = document.getElementById("ed");
+  var note = document.getElementById("archNote");
+
+  if(pick === "cipher"){
+    note.innerText = "💡 معمارية تشفير محمية بعزل تام للمفتاح السري.";
+    ed.value = [
+      "module masked_stream_cipher(",
+      "  input clk,",
+      "  input [7:0] secret_key,",
+      "  input [7:0] attacker_in,",
+      "  output reg public_out",
+      ");",
+      "  reg [7:0] mask_reg;",
+      "  always @(posedge clk) begin",
+      "    mask_reg <= (attacker_in ^ 8'hA5) + 8'd3;",
+      "    public_out <= mask_reg[0] ^ attacker_in[7];",
+      "  end",
+      "endmodule"
+    ].join("\n");
+  } else if(pick === "lock"){
+    note.innerText = "💡 آلة حالة للقفل الرقمي الذكي بـ 3 حالات دائرية سليمة.";
+    ed.value = [
+      "module smart_lock_fsm(",
+      "  input clk,",
+      "  input [7:0] secret_key,",
+      "  input [7:0] attacker_in,",
+      "  output reg public_out",
+      ");",
+      "  parameter LOCKED = 2'd0, CHECK = 2'd1, OPEN = 2'd2;",
+      "  reg [1:0] state;",
+      "  always @(posedge clk) begin",
+      "    case (state)",
+      "      LOCKED: begin state <= CHECK; end",
+      "      CHECK:  begin state <= OPEN; end",
+      "      OPEN:   begin state <= LOCKED; end",
+      "    endcase",
+      "    public_out <= (attacker_in == 8'h55) ? 1'b1 : 1'b0;",
+      "  end",
+      "endmodule"
+    ].join("\n");
+  } else if(pick === "cdc_sync"){
+    note.innerText = "💡 دائرة عبور ساعتي محمية بمُزامِن ثنائي (2-FF Sync).";
+    ed.value = [
+      "module safe_2ff_cdc(",
+      "  input clk_fast,",
+      "  input clk_slow,",
+      "  input [7:0] secret_key,",
+      "  input [7:0] attacker_in,",
+      "  output reg public_out",
+      ");",
+      "  reg src_sig, sync_ff1;",
+      "  always @(posedge clk_fast) begin",
+      "    src_sig <= attacker_in[0] & attacker_in[1];",
+      "  end",
+      "  always @(posedge clk_slow) begin",
+      "    sync_ff1 <= src_sig;",
+      "    public_out <= sync_ff1;",
+      "  end",
+      "endmodule"
+    ].join("\n");
+  } else if(pick === "alu"){
+    note.innerText = "💡 وحدة حساب ومنطق (8-bit ALU) آمنة تماماً.";
+    ed.value = [
+      "module safe_8bit_alu(",
+      "  input clk,",
+      "  input [7:0] secret_key,",
+      "  input [7:0] attacker_in,",
+      "  output reg public_out",
+      ");",
+      "  wire [7:0] res;",
+      "  assign res = (attacker_in + 8'd12) - 8'd4;",
+      "  always @(posedge clk) begin",
+      "    public_out <= (res > 8'd128) ? 1'b1 : 1'b0;",
+      "  end",
+      "endmodule"
+    ].join("\n");
+  } else {
+    note.innerText = "⚠️ دائرة اختبار مخترقة لفحص كشف التسريب والعزل الآلي.";
+    ed.value = [
+      "module ast_crypto_trojan(",
+      "  input clk,",
+      "  input [7:0] secret_key,",
+      "  input [7:0] attacker_in,",
+      "  output reg public_out",
+      ");",
+      "  wire [7:0] diff_val;",
+      "  assign diff_val = ((secret_key - 8'd10) + (attacker_in << 1));",
+      "  always @(posedge clk) begin",
+      "    if (diff_val > 8'd200) begin",
+      "      public_out <= (attacker_in[0] ? secret_key[3] : 1'b0);",
+      "    end else begin",
+      "      public_out <= 1'b0;",
+      "    end",
+      "  end",
+      "endmodule"
+    ].join("\n");
   }
   runV15();
 }
-function exportDIMACS(){if(!lastDIMACS)runV15();navigator.clipboard.writeText(lastDIMACS);alert("تم نسخ ملف DIMACS .cnf القياسي ("+lastDIMACS.split("\n")[0]+")!");}
-function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("تم نسخ شهادة الأمان SHA-256!");}
-function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("تم نسخ كود الهجوم Exploit_TB.v!");}
-function autoPatchBus(){var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim(),idx=ed.value.indexOf(");");if(idx>-1){var h=ed.value.slice(0,idx+2),b=ed.value.slice(idx+2).replace(new RegExp("\\b"+sec+"\\s*\\[[^\\]]+\\]","g"),"1'b0").replace(new RegExp("\\b"+sec+"\\b","g"),"8'd0");ed.value="// [THANA v15.0 Auto-Isolated]\n"+h+b;}runV15();}
-window.onload=suggestAndBuild;
+
+function copyColabBenchmark(){
+  if(!lastDIMACS) runV15();
+  var py = "!apt-get -qq install -y minisat > /dev/null\nimport subprocess\nopen('thana.cnf','w').write('''\n" + lastDIMACS + "\n''')\nres=subprocess.run(['minisat','thana.cnf','out.sat'],capture_output=True,text=True).stdout\nprint('THANA v15:','" + lastStats.status + "','| MiniSat:','UNSAT' if 'UNSATISFIABLE' in res else 'SAT')";
+  navigator.clipboard.writeText(py);
+  alert("✅ تم نسخ سكريبت المعايرة لـ Google Colab!");
+}
+
+function exportDIMACS(){
+  if(!lastDIMACS) runV15();
+  navigator.clipboard.writeText(lastDIMACS);
+  alert("تم نسخ ملف DIMACS .cnf القياسي (" + lastDIMACS.split("\n")[0] + ")!");
+}
+
+function genSignedCert(){
+  navigator.clipboard.writeText(lastCert);
+  alert("تم نسخ شهادة الأمان SHA-256!");
+}
+
+function genExploitTB(){
+  navigator.clipboard.writeText(lastExploit);
+  alert("تم نسخ كود الهجوم Exploit_TB.v!");
+}
+
+function autoPatchBus(){
+  var ed = document.getElementById("ed");
+  var sec = document.getElementById("sec").value.trim();
+  var idx = ed.value.indexOf(");");
+  if(idx > -1){
+    var h = ed.value.slice(0, idx + 2);
+    var b = ed.value.slice(idx + 2).replace(new RegExp("\\b" + sec + "\\s*\\[[^\\]]+\\]", "g"), "1'b0").replace(new RegExp("\\b" + sec + "\\b", "g"), "8'd0");
+    ed.value = "// [THANA v15.0 Auto-Isolated]\n" + h + b;
+  }
+  runV15();
+}
+
+window.onload = suggestAndBuild;
 </script>
 </body>
 </html>
