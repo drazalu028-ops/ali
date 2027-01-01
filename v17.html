@@ -9,7 +9,7 @@ body{margin:0;background:#020617;color:#f8fafc;padding:10px;line-height:1.45}
 .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px;margin-bottom:10px}
 .hdr{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:8px;color:#38bdf8}
 textarea,input,select{width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:9px;padding:8px;font-family:monospace;font-size:12px}
-textarea{height:135px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  <textarea id="ed" dir="ltr"></textarea>
 button{width:100%;border:none;border-radius:9px;padding:9px;font-weight:700;font-size:12px;cursor:pointer}
 .ban{padding:10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center}
 .s-ok{background:#064e3b;border:1px solid #10b981;color:#a7f3d0}.s-bad{background:#7f1d1d;border:1px solid #ef4444;color:#fecaca}
@@ -173,9 +173,8 @@ function compileDesignV17(code){
   var pm=/\b(?:parameter|localparam)\s+([a-zA-Z_]\w*)\s*=\s*([^;,]+)[;,]/g,m;
   while((m=pm.exec(cl))!==null)pMap[m.at(1)]=m.at(2).trim();
   Object.keys(pMap).forEach(function(k){cl=cl.replace(new RegExp("\\b"+k+"\\b","g"),pMap[k]);});
-  var hdr=cl.match(/\bmodule\s+\w+\s*\(([\s\S]*?)\)\s*;/),body=hdr?cl.slice(hdr.index+hdr.at(0).length):cl;
-  var sg=new RegExp("\\b(input|output|wire|reg)\\s*(?:signed\\s*)?(?:"+LB+"\\s*(\\d+)\\s*:\\s*(\\d+)\\s*"+RB+")?\\s*([^;=]+);","g");
-  while((m=sg.exec(body))!==null){
+    var sg=new RegExp("\\b(input|output|wire|reg)\\s*(?:reg\\s+|wire\\s+|signed\\s+)*(?:"+LB+"\\s*(\\d+)\\s*:\\s*(\\d+)\\s*"+RB+")?\\s*([^;=()]+?)(?:,|;|\\))","g");
+  while((m=sg.exec(cl))!==null){
     var kw=m.at(1),hi=m.at(2)!==undefined?parseInt(m.at(2)):0,lo=m.at(3)!==undefined?parseInt(m.at(3)):0,bw=Math.abs(hi-lo)+1;
     m.at(4).split(",").forEach(function(raw){
       var nm=raw.trim().split(/\s+/).at(-1);if(!nm)return;wMap[nm]=bw;
