@@ -11,7 +11,6 @@
     <div id="lab-host"></div>
   </div>
   <script>
-
 (function () {
   var DEFAULT_RTL = [
     "module soc_axi_firewall(",
@@ -23,24 +22,46 @@
     "  always @(posedge clk) begin",
     "    if (rst) out_data <= 8'h00;",
     "    else if (addr_secret && !priv_mode)",
-    "      out_data <= secret_key; // public mode leak",
+    "      out_data <= secret_key;",
     "    else out_data <= axi_araddr ^ 8'h55;",
     "  end",
     "endmodule"
   ].join("\n");
 
-  function patchRtl(rtl) {
-    var out = String(rtl || "");
+  var state = {
+    lang: "ar",
+    rtl: DEFAULT_RTL,
+    patchedRtl: "",
+    cegisApplied: false,
+    qifRaw: 8.0,
+    cpaRaw: 0.989,
+    pulses: 32,
+    keyHex: "0x5A",
+    toast: ""
+  };
+
+  function fmtCpa(v) {
+    return Number(v).toFixed(3);
+  }
+
+  function badgeCpa(v) {
+    return Number(v).toFixed(2);
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function patchRtl(source) {
+    var out = String(source || "");
     if (!/leak_alert/.test(out)) {
       out = out.replace(
-        "output reg [7:0] out_data",
+        /output\s+reg\s+\[7:0\]\s+out_data/,
         "output reg [7:0] out_data,\n  output reg leak_alert"
-      );
-    }
-    if (/out_data\s*<=\s*secret_key/.test(out)) {
-      out = out.replace(
-        /out_data\s*<=\s*secret_key\s*;[^\n]*/g,
-        "begin out_data <= 8'h00; leak_alert <= 1'b1; end"
       );
     }
     if (/if\s*\(rst\)\s*out_data\s*<=\s*8'h00\s*;/.test(out) && !/leak_alert\s*<=\s*1'b0/.test(out)) {
@@ -49,172 +70,189 @@
         "if (rst) begin out_data <= 8'h00; leak_alert <= 1'b0; end"
       );
     }
+    if (/out_data\s*<=\s*secret_key\s*;/.test(out)) {
+      out = out.replace(
+        /out_data\s*<=\s*secret_key\s*;[^\n]*/g,
+        "begin out_data <= 8'h00; leak_alert <= 1'b1; end"
+      );
+    }
     return out;
   }
 
-  function buildWaveform(pulses, leaks) {
-    var pts = [];
-    var w = 320;
-    var h = 76;
-    var mid = h / 2;
-    for (var i = 0; i < pulses; i++) {
-      var x = (i / Math.max(1, pulses - 1)) * w;
-      var base = Math.sin(i * 0.72) * 14 + Math.cos(i * 1.85) * 6;
-      var amp = leaks ? (i % 2 === 0 ? 18 : -18) : (i % 2 === 0 ? 3 : -3);
-      var y = Math.max(6, Math.min(h - 6, mid + base + amp));
-      pts.push(x.toFixed(1) + "," + y.toFixed(1));
-    }
-    return pts.join(" ");
-  }
-
-  function auditRtl(rtl, cegisApplied) {
-    var hasLeak = !cegisApplied && /out_data\s*<=\s*secret_key/.test(rtl);
-    var bits = [];
-    for (var i = 7; i >= 0; i--) {
-      bits.push({ bit: "B" + i, leaked: hasLeak });
-    }
+  function evalLab() {
+    var leakedInRtl = /out_data\s*<=\s*secret_key/.test(state.rtl);
+    var unsafe = !state.cegisApplied && leakedInRtl;
     return {
-      leaks: hasLeak,
-      status: hasLeak ? "UNSAFE" : "PATCHED_SIM",
-      qif: hasLeak ? 8.0 : 0.0,
-      cpa: hasLeak ? 0.989 : 0.142,
-      pulses: 32,
-      key: hasLeak ? "0x5A" : "NONE",
-      alert: hasLeak ? "no leak_alert" : "ACTIVE (1'b1)",
-      bits: bits,
-      wavePoints: buildWaveform(32, hasLeak)
+      unsafe: unsafe,
+      status: unsafe ? "CRITICAL_LEAK" : "CEGIS_PATCHED_SIM",
+      qif: unsafe ? state.qifRaw : 0.0,
+      cpa: unsafe ? state.cpaRaw : 0.142,
+      key: unsafe ? state.keyHex : "NONE",
+      alert: unsafe ? "no leak_alert" : "ACTIVE (1'b1)"
     };
   }
 
-  function buildCertificateText(res) {
+  function wavePts(pulses, unsafe) {
+    var arr = [];
+    var w = 340;
+    var h = 84;
+    var mid = h / 2;
+    for (var i = 0; i < pulses; i++) {
+      var x = 10 + (i / Math.max(1, pulses - 1)) * (w - 20);
+      var env = Math.sin((i / Math.max(1, pulses - 1)) * Math.PI);
+      var base = Math.sin(i * 0.8) * 11 + Math.cos(i * 2.0) * 6;
+      var amp = unsafe ? (i % 2 === 0 ? 14 : -14) * (0.45 + 0.55 * env) : (i % 2 === 0 ? 3 : -3);
+      var y = Math.max(12, Math.min(h - 12, mid + base + amp));
+      arr.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    return arr.join(" ");
+  }
+
+  function diffText(m) {
+    if (!state.patchedRtl) {
+      return "- out_data <= secret_key;\n+ Run CEGIS to isolate secret_key and add leak_alert";
+    }
     return [
-      "Unified Engineering Certificate (v19.0 - SIMULATED)",
-      "Module: soc_axi_firewall",
-      "Status: " + res.status,
-      "QIF: " + res.qif.toFixed(2) + " bits/cycle",
-      "CPA: r = " + res.cpa.toFixed(3) + " (" + res.pulses + " pulses) | key: " + res.key,
-      "Alert: " + res.alert,
-      "Proof: BEHAVIORAL_SIM (Not final sign-off for fabrication)"
+      "- else if (addr_secret && !priv_mode) out_data <= secret_key;",
+      "+ else if (addr_secret && !priv_mode) begin out_data <= 8'h00; leak_alert <= 1'b1; end",
+      "+ QIF: " + state.qifRaw.toFixed(2) + " -> " + m.qif.toFixed(2) + " bits/cycle",
+      "+ CPA: " + fmtCpa(state.cpaRaw) + " -> " + fmtCpa(m.cpa)
     ].join("\n");
   }
 
-  function mountV19Lab(targetId) {
-    var host = document.getElementById(targetId || "lab-host");
-    if (!host) return;
+  function certText(m) {
+    return [
+      "Unified Risk & Proof Report (Anyms-THANA v19.0 - SIMULATED)",
+      "Unit: soc_axi_firewall | Status: " + m.status,
+      "QIF: " + m.qif.toFixed(2) + " bits/cycle",
+      "CPA (" + state.pulses + " pulses): r = " + fmtCpa(m.cpa) + " | Key: " + m.key,
+      "Alert: " + m.alert,
+      "Notice: BEHAVIORAL_SIM only (not final fabrication sign-off)"
+    ].join("\n");
+  }
 
-    var rtl = DEFAULT_RTL;
-    var cegisApplied = false;
+  function vcdText(m) {
+    return [
+      "$timescale 1ns $end",
+      "$var wire 1 ! leak_alert $end",
+      "$var wire 8 \" out_data $end",
+      "#0 0! b00000000 \"",
+      "#10 " + (m.unsafe ? "0!" : "1!") + " b00000000 \""
+    ].join("\n");
+  }
+
+  function render(host) {
+    var m = evalLab();
+    var stroke = m.unsafe ? "#fb7185" : "#34d399";
+    var badgeBg = m.unsafe ? "#be123c" : "#15803d";
+    var bits = "";
+    for (var i = 7; i >= 0; i--) {
+      bits += '<div style="background:' + (m.unsafe ? "#881337" : "#14532d") + ';border:1px solid ' + stroke + ';border-radius:7px;padding:5px 2px;text-align:center;font-size:10px;"><b>B' + i + '</b><div>' + (m.unsafe ? "LEAK" : "SAFE") + '</div></div>';
+    }
 
     host.innerHTML = [
-      '<div dir="rtl" style="background:#0b1220;color:#e5e7eb;padding:14px;border-radius:14px;border:1px solid #334155;font-family:system-ui,sans-serif">',
-      '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">',
-      '    <div>',
-      '      <strong style="font-size:15px">مختبر SoC AXI4-Lite (v19.0 • SIMULATED)</strong>',
-      '      <div style="font-size:11px;color:#94a3b8">محاكاة سلوكية (BEHAVIORAL_SIM) وليست اعتماداً نهائياً للتصنيع</div>',
-      '    </div>',
-      '    <span id="v19-badge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#b91c1c;color:#fff">UNSAFE</span>',
+      '<div dir="rtl" style="font-family:system-ui,sans-serif;color:#f1f5f9;display:flex;flex-direction:column;gap:10px;">',
+      '  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
+      '    <a href="index.html" style="background:#1e293b;color:#e2e8f0;text-decoration:none;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:700;">البوابة</a>',
+      '    <span style="background:#d97706;color:#090d16;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:800;">v19.0</span>',
+      '    <a href="v18.html" style="background:#4c1d95;color:#ede9fe;text-decoration:none;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:700;">v18.0</a>',
+      '    <button id="v19-lang" type="button" style="margin-right:auto;background:#2563eb;color:#fff;border:0;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:700;">' + (state.lang === "ar" ? "EN" : "AR") + '</button>',
       '  </div>',
-      '  <textarea id="v19-code" rows="11" spellcheck="false" style="width:100%;margin-top:10px;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:10px;font-family:monospace;font-size:12px"></textarea>',
-      '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">',
-      '    <button id="v19-run" type="button" style="background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px">إعادة التحقق (QIF + CPA)</button>',
-      '    <button id="v19-fix" type="button" style="background:#16a34a;color:#fff;border:0;padding:8px 12px;border-radius:8px">تشغيل CEGIS</button>',
-      '    <button id="v19-rst" type="button" style="background:#374151;color:#fff;border:0;padding:8px 12px;border-radius:8px">إعادة ضبط</button>',
-      '  </div>',
-      '  <div id="v19-bits" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px"></div>',
-      '  <div style="margin-top:10px;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px">',
-      '    <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:4px">',
-      '      <span>موجة CPA (32 نبضة)</span>',
-      '      <span id="v19-cpa-meta"></span>',
+      '  <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;">',
+      '    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">',
+      '      <div><strong style="font-size:14px;">مختبر SoC AXI4-Lite (v19.0)</strong><div style="font-size:11px;color:#94a3b8;">SIMULATED - ليس اعتماداً نهائياً للتصنيع</div></div>',
+      '      <span style="background:' + badgeBg + ';color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;">' + m.status + '</span>',
       '    </div>',
-      '    <svg viewBox="0 0 320 76" style="width:100%;height:76px;display:block">',
-      '      <polyline id="v19-wave" fill="none" stroke="#f87171" stroke-width="2" points=""></polyline>',
+      '    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">',
+      '      <button id="v19-run" type="button" style="background:#0284c7;color:#fff;border:0;padding:9px;border-radius:9px;font-weight:700;font-size:12px;">تشغيل التحقق</button>',
+      '      <button id="v19-cegis" type="button" style="background:#059669;color:#fff;border:0;padding:9px;border-radius:9px;font-weight:700;font-size:12px;">تشغيل CEGIS</button>',
+      '    </div>',
+      '    <textarea id="v19-rtl" dir="ltr" rows="10" spellcheck="false" style="width:100%;margin-top:10px;box-sizing:border-box;text-align:left;background:#020617;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:8px;font-family:monospace;font-size:11px;">' + esc(state.rtl) + '</textarea>',
+      '    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">',
+      '      <span style="font-size:11px;color:#94a3b8;">QIF: ' + m.qif.toFixed(2) + ' | Corr: ' + badgeCpa(m.cpa) + ' (r=' + fmtCpa(m.cpa) + ')</span>',
+      '      <button id="v19-reset" type="button" style="background:#334155;color:#fff;border:0;padding:5px 10px;border-radius:8px;font-size:11px;">إعادة ضبط</button>',
+      '    </div>',
+      '    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px;">' + bits + '</div>',
+      '    <svg viewBox="0 0 340 84" style="width:100%;height:84px;background:#020617;border-radius:9px;margin-top:8px;display:block;"><polyline fill="none" stroke="' + stroke + '" stroke-width="2" points="' + wavePts(state.pulses, m.unsafe) + '"></polyline></svg>',
+      '    <svg viewBox="0 0 440 116" style="width:100%;height:auto;background:#020617;border-radius:9px;margin-top:8px;display:block;">',
+      '      <rect x="14" y="16" width="108" height="34" rx="7" fill="#450a0a" stroke="#f87171"/><text x="68" y="37" fill="#fecaca" font-size="11" text-anchor="middle">secret_key</text>',
+      '      <rect x="14" y="66" width="108" height="34" rx="7" fill="#0c4a6e" stroke="#38bdf8"/><text x="68" y="87" fill="#bae6fd" font-size="11" text-anchor="middle">AXI4-Lite Bus</text>',
+      '      <rect x="154" y="24" width="144" height="68" rx="9" fill="#111827" stroke="' + stroke + '"/><text x="226" y="52" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">soc_axi_firewall</text><text x="226" y="72" fill="' + stroke + '" font-size="10" text-anchor="middle">' + (m.unsafe ? "QIF/CPA LEAK" : "ISOLATED + ALERT") + '</text>',
+      '      <rect x="330" y="40" width="96" height="36" rx="7" fill="#052e16" stroke="#4ade80"/><text x="378" y="62" fill="#bbf7d0" font-size="11" text-anchor="middle">out_data</text>',
+      '      <line x1="122" y1="33" x2="154" y2="48" stroke="#f87171" stroke-width="2"/><line x1="122" y1="83" x2="154" y2="70" stroke="#38bdf8" stroke-width="2"/><line x1="298" y1="58" x2="330" y2="58" stroke="#4ade80" stroke-width="2"/>',
       '    </svg>',
-      '  </div>',
-      '  <div style="margin-top:10px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:10px">',
-      '    <div style="font-size:12px;font-weight:700;margin-bottom:6px">الشهادة الهندسية الموحدة</div>',
-      '    <pre id="v19-cert" style="margin:0;background:#020617;color:#cbd5e1;padding:10px;border-radius:8px;font-size:11px;overflow:auto"></pre>',
-      '    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">',
-      '      <button id="v19-copy" type="button" style="background:#0f766e;color:#fff;border:0;padding:7px 11px;border-radius:8px">نسخ الشهادة</button>',
-      '      <button id="v19-print" type="button" style="background:#1d4ed8;color:#fff;border:0;padding:7px 11px;border-radius:8px">طباعة / PDF</button>',
-      '      <span id="v19-toast" style="font-size:12px;color:#86efac;align-self:center"></span>',
+      '    <pre dir="ltr" style="margin:8px 0 0;background:#020617;color:#93c5fd;padding:8px;border-radius:9px;font-size:11px;text-align:left;overflow:auto;">' + esc(diffText(m)) + '</pre>',
+      '    <pre dir="ltr" style="margin:8px 0 0;background:#020617;color:#e2e8f0;padding:8px;border-radius:9px;font-size:11px;text-align:left;overflow:auto;">' + esc(certText(m)) + '</pre>',
+      '    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">',
+      '      <button id="v19-vcd" type="button" style="background:#0d9488;color:#fff;border:0;padding:8px;border-radius:8px;font-size:12px;font-weight:700;">موجات .VCD</button>',
+      '      <button id="v19-copy" type="button" style="background:#4f46e5;color:#fff;border:0;padding:8px;border-radius:8px;font-size:12px;font-weight:700;">نسخ الشهادة</button>',
+      '      <button id="v19-pdf" type="button" style="background:#059669;color:#fff;border:0;padding:8px;border-radius:8px;font-size:12px;font-weight:700;">تقرير PDF</button>',
       '    </div>',
+      (state.toast ? '<div style="margin-top:6px;font-size:12px;color:#86efac;">' + esc(state.toast) + '</div>' : ''),
       '  </div>',
       '</div>'
     ].join("");
 
-    var codeEl = host.querySelector("#v19-code");
-    var badgeEl = host.querySelector("#v19-badge");
-    var bitsEl = host.querySelector("#v19-bits");
-    var waveEl = host.querySelector("#v19-wave");
-    var cpaMetaEl = host.querySelector("#v19-cpa-meta");
-    var certEl = host.querySelector("#v19-cert");
-    var toastEl = host.querySelector("#v19-toast");
-
-    function paint() {
-      var res = auditRtl(rtl, cegisApplied);
-      codeEl.value = rtl;
-      badgeEl.textContent = res.status;
-      badgeEl.style.background = res.leaks ? "#b91c1c" : "#15803d";
-
-      bitsEl.innerHTML = res.bits.map(function (b) {
-        var bg = b.leaked ? "#7f1d1d" : "#14532d";
-        var lbl = b.leaked ? "LEAK" : "SAFE";
-        return '<div style="background:' + bg + ';padding:5px 2px;border-radius:6px;text-align:center;font-size:10px"><b>' + b.bit + '</b><div>' + lbl + '</div></div>';
-      }).join("");
-
-      waveEl.setAttribute("points", res.wavePoints);
-      waveEl.setAttribute("stroke", res.leaks ? "#f87171" : "#4ade80");
-      cpaMetaEl.textContent = "r = " + res.cpa.toFixed(3) + " | QIF = " + res.qif.toFixed(2) + " | " + res.key;
-      certEl.textContent = buildCertificateText(res);
-    }
-
-    host.querySelector("#v19-run").addEventListener("click", function () {
-      rtl = codeEl.value;
-      toastEl.textContent = "";
-      paint();
-    });
-
-    host.querySelector("#v19-fix").addEventListener("click", function () {
-      rtl = patchRtl(codeEl.value);
-      cegisApplied = true;
-      toastEl.textContent = "تم تطبيق CEGIS";
-      paint();
-    });
-
-    host.querySelector("#v19-rst").addEventListener("click", function () {
-      rtl = DEFAULT_RTL;
-      cegisApplied = false;
-      toastEl.textContent = "";
-      paint();
-    });
-
-    host.querySelector("#v19-copy").addEventListener("click", function () {
-      var txt = certEl.textContent || "";
+    host.querySelector("#v19-run").onclick = function () {
+      state.rtl = host.querySelector("#v19-rtl").value;
+      state.toast = "تم تحديث التحقق";
+      render(host);
+    };
+    host.querySelector("#v19-cegis").onclick = function () {
+      state.rtl = patchRtl(host.querySelector("#v19-rtl").value);
+      state.patchedRtl = state.rtl;
+      state.cegisApplied = true;
+      state.toast = "تم تطبيق CEGIS وتحديث diff والشهادة";
+      render(host);
+    };
+    host.querySelector("#v19-reset").onclick = function () {
+      state.rtl = DEFAULT_RTL;
+      state.patchedRtl = "";
+      state.cegisApplied = false;
+      state.toast = "تمت الإعادة للوضع الأولي";
+      render(host);
+    };
+    host.querySelector("#v19-lang").onclick = function () {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      document.documentElement.lang = state.lang;
+      render(host);
+    };
+    host.querySelector("#v19-vcd").onclick = function () {
+      var blob = new Blob([vcdText(evalLab())], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "soc_axi_firewall_v19.vcd";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 400);
+      state.toast = "تم تصدير VCD";
+      render(host);
+    };
+    host.querySelector("#v19-copy").onclick = function () {
+      var txt = certText(evalLab());
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(function () {
-          toastEl.textContent = "تم النسخ";
-        }).catch(function () {
-          toastEl.textContent = "انسخ يدوياً من المربع";
+          state.toast = "تم نسخ الشهادة";
+          render(host);
         });
-      } else {
-        toastEl.textContent = "انسخ يدوياً من المربع";
       }
-    });
-
-    host.querySelector("#v19-print").addEventListener("click", function () {
+    };
+    host.querySelector("#v19-pdf").onclick = function () {
       window.print();
-    });
-
-    paint();
+    };
   }
 
-  window.mountV19Lab = mountV19Lab;
+  window.mountV19Lab = function (id) {
+    var host = document.getElementById(id || "lab-host");
+    if (host) render(host);
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      mountV19Lab("lab-host");
-    });
+    document.addEventListener("DOMContentLoaded", function () { window.mountV19Lab("lab-host"); });
   } else {
-    mountV19Lab("lab-host");
+    window.mountV19Lab("lab-host");
   }
 })();
   </script>
