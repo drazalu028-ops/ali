@@ -85,7 +85,7 @@ canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
   <div class="hdr"><span>⏱ التوقيت الساكن (STA)، الطاقة، وتغطية الكود</span></div>
   <div class="grid3" style="margin:0">
     <div class="statBox"><div style="font-size:10px;color:#94a3b8">أقصى تردد Fmax</div><div id="fmaxVal" style="font-weight:700;color:#10b981;font-size:13px">--</div></div>
-    <div class="statBox"><div style="font-size:10px;color:#94a3b8">مؤشر CPI / التغطية</div><div id="covVal" style="font-weight:700;color:#38bdf8;font-size:13px">--</div></div>
+    <div class="statBox"><div style="font-size:10px;color:#94a3b8">مؤشر CPI</div><div id="covVal" style="font-weight:700;color:#38bdf8;font-size:13px">--</div></div>
     <div class="statBox"><div style="font-size:10px;color:#94a3b8">زمن الإثبات</div><div id="timeVal" style="font-weight:700;color:#f59e0b;font-size:13px">--</div></div>
   </div>
   <div id="staRep" class="box">جاهز...</div>
@@ -103,10 +103,11 @@ canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
     <button id="expBtn" style="display:none;background:#dc2626;color:#fff" onclick="genExploitTB()">🧪 نسخ Testbench</button>
   </div>
 </div>
+<script>window.onerror=function(m,u,l){var b=document.getElementById("ban");b.className="ban s-bad";b.innerText="تنبيه سطر "+l+": "+m;};</script>
 <script>
 var LB = String.fromCharCode(91), RB = String.fromCharCode(93), BQ = String.fromCharCode(96);
 var lastCkt = null, lastDIMACS = "", lastCert = "", lastExploit = "", curLang = "ar";
-function cleanV(c){return c.replace(/\/\/[^\n]*/g,"").replace(/\/\*[\s\S]*?\*\//g,"");}
+function cleanV(c){return c.split("\n").map(function(ln){return ln.split("//").at(0);}).join("\n");}
 function tokenize(src){
   var toks=new Array(),i=0,n=src.length;
   function isAlpha(c){return(c>="a"&&c<="z")||(c>="A"&&c<="Z")||c==="_";}
@@ -170,18 +171,29 @@ function analyzePipelineAndSRAM(code){
   document.getElementById("pipeRep").innerText=msg;
   return{cpi:cpi,hasFwd:hasFwd,isSRAM:isSRAM};
 }
+function splitTopDecls(src){
+  var out=new Array(),cur="",depth=0;
+  for(var i=0;i<src.length;i++){
+    var ch=src.charAt(i);
+    if(ch==="(")depth++;else if(ch===")")depth--;
+    if((ch===";"||ch===",")&&depth<=1){out.push(cur);cur="";}
+    else cur+=ch;
+  }
+  if(cur.trim())out.push(cur);
+  return out;
+}
 function analyzeMultiClockCDC(code){
   var cl=cleanV(code),doms={},clks=new Array(),hazards=new Array();
   var parts=cl.split("always");
   for(var i=1;i<parts.length;i++){
     var p=parts.at(i),op=p.indexOf("("),cp=p.indexOf(")");
     if(op===-1||cp===-1)continue;
-    var hdr=p.slice(op+1,cp).trim().split(/\s+/),clk=hdr.at(-1);
+    var hdr=p.slice(op+1,cp).trim().split(" "),clk=hdr.at(-1);
     if(clks.indexOf(clk)===-1)clks.push(clk);
     if(!doms[clk])doms[clk]=new Array();
     var blk=p.slice(cp+1).split("endmodule").at(0);
     blk.split("<=").slice(0,-1).forEach(function(lhsRaw){
-      var tok=lhsRaw.trim().split(/\s+/).at(-1).split(LB).at(0);
+      var tok=lhsRaw.trim().split(" ").at(-1).split("\n").at(-1).split(LB).at(0);
       if(tok&&doms[clk].indexOf(tok)===-1)doms[clk].push(tok);
     });
   }
@@ -190,19 +202,21 @@ function analyzeMultiClockCDC(code){
 }
 function compileDesignV18(code){
   var cl=cleanV(code),pis=new Array(),pos=new Array(),regs=new Array(),gts=new Array(),wMap={},gid=0,inlineAssigns=new Array();
-  cl.split(/[,;()]/).forEach(function(seg){
-    var s=seg.trim(),kw="";
+  splitTopDecls(cl).forEach(function(seg){
+    var s=seg.replace(/\s+/g," ").trim(),pOpen=s.indexOf("(");
+    if(pOpen!==-1&&s.startsWith("module "))s=s.slice(pOpen+1).trim();
+    var kw="";
     if(s.startsWith("input "))kw="input";else if(s.startsWith("output "))kw="output";else if(s.startsWith("wire "))kw="wire";else if(s.startsWith("reg "))kw="reg";
     if(!kw)return;
     var eqIdx=s.indexOf("="),declPart=eqIdx!==-1?s.slice(0,eqIdx).trim():s;
     var bw=1,bi=declPart.indexOf(LB),ei=declPart.indexOf(RB);
     if(bi!==-1&&ei>bi){var pts=declPart.slice(bi+1,ei).split(":");bw=Math.abs(parseInt(pts.at(0))-parseInt(pts.at(1)))+1;}
-    var nm=declPart.split(/\s+/).at(-1);if(!nm)return;wMap[nm]=bw;
+    var nm=declPart.split(" ").at(-1);if(!nm)return;wMap[nm]=bw;
     for(var b=0;b<bw;b++){var bn=bw>1?(nm+LB+b+RB):nm;if(kw==="input"&&pis.indexOf(bn)===-1)pis.push(bn);if(kw==="output"&&pos.indexOf(bn)===-1)pos.push(bn);if(kw==="reg"&&regs.indexOf(bn)===-1)regs.push(bn);}
     if(eqIdx!==-1)inlineAssigns.push({lhs:nm,rhs:s.slice(eqIdx+1).trim()});
   });
   function gGate(op,ins,seq){var o="_n"+(gid++);gts.push({out:o,op:op,ins:ins,seq:!!seq});return o;}
-  function numToVec(tok,bw){var q=tok.indexOf("'"),v=0;if(q!==-1){var baseCh=tok.charAt(q+1),numStr=tok.slice(q+2).replace(/_/g,""),base=baseCh==="b"?2:(baseCh==="h"?16:10);v=parseInt(numStr,base)||0;}else v=parseInt(tok)||0;var arr=new Array();for(var i=0;i<bw;i++)arr.push(((v>>i)&1)?"1'b1":"1'b0");return arr;}
+  function numToVec(tok,bw){var q=tok.indexOf("'"),v=0;if(q!==-1){var baseCh=tok.charAt(q+1),numStr=tok.slice(q+2).split("_").join(""),base=baseCh==="b"?2:(baseCh==="h"?16:10);v=parseInt(numStr,base)||0;}else v=parseInt(tok)||0;var arr=new Array();for(var i=0;i<bw;i++)arr.push(((v>>i)&1)?"1'b1":"1'b0");return arr;}
   function padVec(v,bw){var r=v.slice(0,bw);while(r.length<bw)r.push("1'b0");return r;}
   function fullAdd(a,b,cin,seq){var x1=gGate("XOR",new Array(a,b),seq),s=gGate("XOR",new Array(x1,cin),seq),g1=gGate("AND",new Array(a,b),seq),g2=gGate("AND",new Array(cin,x1),seq),co=gGate("OR",new Array(g1,g2),seq);return{s:s,co:co};}
   function addSubVec(vA,vB,isSub,seq){var bw=Math.max(vA.length,vB.length),a=padVec(vA,bw),b=padVec(vB,bw),c=isSub?"1'b1":"1'b0",res=new Array();for(var i=0;i<bw;i++){var bi=isSub?gGate("NOT",new Array(b.at(i)),seq):b.at(i);var fa=fullAdd(a.at(i),bi,c,seq);res.push(fa.s);c=fa.co;}return res;}
@@ -374,6 +388,22 @@ function runLiveSim(){
   }
   var cv=document.getElementById("simWave"),ctx=cv.getContext("2d");cv.width=360;ctx.clearRect(0,0,360,135);var lp=82,cw=Math.floor((350-lp)/K);
   for(var t=0;t<K;t++){var x=lp+t*cw;ctx.strokeStyle="#1e293b";ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,128);ctx.stroke();ctx.fillStyle="#64748b";ctx.font="9px monospace";ctx.fillText("T"+t,x+6,12);}
+  var clkV=new Array(1,0,1,0,1,0,1,0),rows=new Array({lbl:"clk",col:"#38bdf8",v:clkV},{lbl:secName.slice(0,9),col:"#ef4444",v:secTrace},{lbl:"public_in",col:"#f59e0b",v:atkTrace},{lbl:"out_data",col:"#10b981",v:outTrace});
+  rows.forEach(function(r,idx){var y0=26+idx*26;ctx.fillStyle=r.col;ctx.font="10px monospace";ctx.fillText(r.lbl,6,y0+11);ctx.strokeStyle=r.col;ctx.lineWidth=1.8;ctx.beginPath();for(var t=0;t<K;t++){var x=lp+t*cw,y=r.v.at(t)?y0:(y0+14);if(t===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+cw,y);}ctx.stroke();});
+}
+function exportVCD(){
+  if(!lastCkt){runLiveSim();if(!lastCkt)return;}
+  var secName=document.getElementById("sec").value.trim()||"secret_key",sVal=parseInt(document.getElementById("simSecVal").value)||165,aVal=parseInt(document.getElementById("simPubVal").value)||60;
+  var vcd="$date\n 2027-01-01\n$end\n$version\n Anyms-THANA v18.0\n$end\n$timescale 1ns $end\n$scope module riscv_pipe_top $end\n$var wire 1 ! clk $end\n$var wire 8 s "+secName+" $end\n$var wire 8 p public_in $end\n$var wire 8 o out_data $end\n$upscope $end\n$enddefinitions $end\n";
+  var state={},K=8;lastCkt.regs.forEach(function(r){state[r]=0;});
+  for(var t=0;t<K;t++){
+    var curAtk=(aVal+t)&255;for(var b=0;b<8;b++){state[secName+LB+b+RB]=(sVal>>b)&1;state["public_in"+LB+b+RB]=(curAtk>>b)&1;state["out_data"+LB+b+RB]=0;}state["1'b0"]=0;state["0"]=0;state["1'b1"]=1;state["1"]=1;var nextReg={};
+    lastCkt.gts.forEach(function(g){if(g.out.startsWith("_dead"))return;var i0=state[g.ins.at(0)]||0,i1=g.ins.length>1?(state[g.ins.at(1)]||0):0,res=0;if(g.op==="AND")res=i0&i1;else if(g.op==="OR")res=i0|i1;else if(g.op==="XOR")res=i0^i1;else if(g.op==="NOT")res=i0?0:1;else res=i0;if(g.seq)nextReg[g.out]=res;else state[g.out]=res;});
+    Object.keys(nextReg).forEach(function(k){state[k]=nextReg[k];});var outByte=0;for(var b=0;b<8;b++)if(state["out_data"+LB+b+RB])outByte|=(1<<b);var bin8=function(n){return ("00000000"+(n&255).toString(2)).slice(-8);};
+    vcd+="#"+(t*10)+"\n1!\nb"+bin8(sVal)+" s\nb"+bin8(curAtk)+" p\nb"+bin8(outByte)+" o\n#"+(t*10+5)+"\n0!\n";
+  }
+  var blob=new Blob([vcd],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="anyms_thana_v18_pipeline.vcd";a.click();
+}
 function exportSVG(boxId,fname){var svg=document.getElementById(boxId).innerHTML;if(!svg||svg.indexOf("<svg")===-1)return;var blob=new Blob([svg],{type:"image/svg+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;a.click();}
 function toggleLang(){
   curLang=(curLang==="ar")?"en":"ar";document.documentElement.dir=(curLang==="ar")?"rtl":"ltr";
@@ -382,11 +412,15 @@ function toggleLang(){
   document.getElementById("t_build").innerText=(curLang==="ar")?"⚡ بناء وفحص المعالج":"⚡ Build & Verify";
   document.getElementById("t_run").innerText=(curLang==="ar")?"🚀 تشغيل التحقق والمحاكاة":"🚀 Run Verification & Sim";
 }
+function getModuleName(code){
+  var mIdx=code.indexOf("module ");if(mIdx===-1)return"riscv_pipe_core";
+  var rest=code.slice(mIdx+7).trim(),pIdx=rest.indexOf("(");
+  return(pIdx!==-1?rest.slice(0,pIdx):rest.split(" ").at(0)).trim()||"riscv_pipe_core";
+}
 function runV18(){
   var t0=performance.now(),code=document.getElementById("ed").value,sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),isInd=document.getElementById("mode").value==="ind";
   var ban=document.getElementById("ban"),bdg=document.getElementById("bdg"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),eBtn=document.getElementById("expBtn");
-  var pipe=analyzePipelineAndSRAM(code),cdc=analyzeMultiClockCDC(code);
-  var modM=code.match(/\bmodule\s+([a-zA-Z_]\w*)/),modName=modM?modM.at(1):"riscv_pipe_core";
+  var pipe=analyzePipelineAndSRAM(code),cdc=analyzeMultiClockCDC(code),modName=getModuleName(code);
   var ckt=compileDesignV18(code);lastCkt=ckt;
   var secBits=ckt.pis.filter(function(p){return p===sec||p.startsWith(sec+LB);}),pubBits=ckt.pos.filter(function(p){return p===pub||p.startsWith(pub+LB);});
   if(!secBits.length||!pubBits.length){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الناقل السري أو الخرج العام في الكود.";return;}
