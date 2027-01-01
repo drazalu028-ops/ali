@@ -439,7 +439,7 @@ function printDatasheet(){
 function exportDIMACS(){if(!lastDIMACS)return;var b=new Blob([lastDIMACS],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="anyms_thana_v18.cnf";a.click();}
 function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ شهادة الإثبات الهندسي!");}
 function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("✅ تم نسخ كود Testbench مع أمر $dumpfile!");}
-function autoPatchBus(){var ed=document.getElementById("ed");ed.value=ed.value.replace(/assign\s+out_data\s*=[^;]+;/g,"assign out_data = trigger ? 8'h00 : (secret_key ^ public_in);");runV18();}
+function autoPatchBus(){var ed=document.getElementById("ed");ed.value=ed.value.split("assign out_data").at(0)+"assign out_data = trigger ? 8'h00 : (secret_key ^ public_in);\nendmodule";runV18();}
 suggestAndBuild();
 </script>
 </body>
