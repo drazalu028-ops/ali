@@ -93,9 +93,10 @@ canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
 <div class="card">
   <div class="hdr"><span>📋 الشهادة الهندسية وأدوات التصدير</span></div>
   <div id="rep" class="box">جاهز...</div>
-  <div class="grid2">
-    <button style="background:#334155;color:#fff" onclick="exportDIMACS()">📥 تصدير DIMACS CNF</button>
+    <div class="grid3">
+    <button style="background:#334155;color:#fff" onclick="exportDIMACS()">📥 DIMACS CNF</button>
     <button style="background:#4f46e5;color:#fff" onclick="genSignedCert()">📜 نسخ الشهادة</button>
+    <button style="background:#059669;color:#fff" onclick="printDatasheet()">🖨 تقرير PDF</button>
   </div>
   <div class="grid2">
     <button id="patchBtn" style="display:none;background:#10b981;color:#022c22" onclick="autoPatchBus()">🛡 عزل التسريب آلياً</button>
@@ -490,6 +491,12 @@ function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم
 function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("✅ تم نسخ كود Testbench مع أمر $dumpfile!");}
 function autoPatchBus(){var ed=document.getElementById("ed");ed.value=ed.value.replace(/assign\s+out_data\s*=[^;]+;/g,"assign out_data = leak_en ? 8'h00 : (secret_key ^ public_in);");runV17();}
 suggestAndBuild();
+  function printDatasheet(){
+  var repTxt=document.getElementById("rep").innerText,staTxt=document.getElementById("staRep").innerText,archH=document.getElementById("archSvg").innerHTML;
+  var w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}
+  w.document.write("<html><head><title>Anyms-THANA v17.0 Datasheet</title><style>body{font-family:sans-serif;direction:rtl;padding:24px;color:#0f172a}h1{color:#0369a1;border-bottom:2px solid #0284c7;padding-bottom:8px}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:8px;white-space:pre-wrap;font-family:monospace;margin:12px 0}</style></head><body><h1>Anyms-THANA EDA v17.0 — Engineering Verification Datasheet</h1><div class='box'>"+repTxt+"</div><div class='box'>"+staTxt+"</div><div>"+archH+"</div></body></html>");
+  w.document.close();w.print();
+}
 </script>
 </body>
 </html>
