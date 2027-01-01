@@ -32,7 +32,7 @@ canvas{width:100%;border-radius:8px;border:1px solid #1e293b;background:#020617}
 <div class="card" style="border-color:#10b981">
   <div class="hdr"><span>✨ مقترح ومولّد الدوائر الرقمية (Circuit Architect)</span><span class="bdg" style="background:#065f46;color:#6ee7b7">Auto-Design</span></div>
   <div class="grid2" style="margin-top:0">
-    <select id="archPick" style="direction:rtl;font-family:system-ui">
+        <select id="archPick" onchange="suggestAndBuild()" style="direction:rtl;font-family:system-ui">
       <option value="cipher">🔐 وحدة تشفير محمية (Masked Cipher)</option>
       <option value="trojan">🚨 دائرة اختبار مخترقة (Crypto Trojan)</option>
       <option value="lock">🔄 قفل رقمي ذكي (Smart Lock FSM)</option>
