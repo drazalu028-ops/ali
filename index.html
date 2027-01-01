@@ -167,7 +167,7 @@
         return matchCat && matchQ;
       });
       box.innerHTML = filtered.map(function(r){
-        return '<a href="'+r.file+'" class="card">' +
+       return '<a href="'+r.file+'" class="card">' + 
           '<div class="ico">'+r.ico+'</div>' +
           '<div class="info"><span class="title">'+r.title+'</span><span class="desc">'+r.desc+'</span></div>' +
           '<span class="ver">'+r.ver+'</span></a>';
@@ -175,5 +175,7 @@
     }
     renderList();
   </script>
+  <div id="lab-host" hidden style="margin-top:16px;"></div>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
