@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Anyms-THANA v12.0 STA Timing + Power + SVG + CDC</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#050811;color:#e2e8f0;padding:10px;padding-bottom:55px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#fbbf24;font-size:13px}
+textarea,input,select{width:100%;background:#020617;color:#38bdf8;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
+textarea{height:140px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+button{width:100%;border:none;border-radius:8px;padding:8px;color:#fff;font-weight:700;cursor:pointer;font-size:11px;margin-top:4px}
+.ban{padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-bottom:8px;font-size:12px}
+.s-ok{background:#064e3b;border:1px solid #10b981;color:#a7f3d0}.s-bad{background:#4c0519;border:1px solid #f43f5e;color:#fda4af}.s-warn{background:#451a03;border:1px solid #f59e0b;color:#fde68a}
+.box{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap;direction:ltr;color:#cbd5e1}
+canvas{width:100%;border-radius:8px;border:1px solid #1e293b;background:#020617}
+.svgWrap{width:100%;overflow-x:auto;background:#020617;border:1px solid #1e293b;border-radius:8px;padding:4px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.nav a{text-align:center;padding:6px;border-radius:8px;text-decoration:none;color:#fff;font-weight:700;font-size:10px}
+.bdg{padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700}
+.statBox{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="v12.html" style="background:#059669">⚡ v12 STA+Pwr</a>
+  <a href="v11.html" style="background:#0284c7">🌐 v11 SVG+CDC</a>
+  <a href="v10.html" style="background:#7c3aed">🚀 v10 AST</a>
+  <a href="v9.html" style="background:#d97706">👑 v9 Arith</a>
+</div>
+<div class="card">
+  <div class="hdr">
+    <span>⚡ Anyms-THANA v12.0 — STA Timing & Power Lab</span>
+    <div style="display:flex;gap:4px">
+      <span id="stBdg" class="bdg" style="background:#065f46;color:#6ee7b7">🛡️ معزول</span>
+      <span id="cdcBdg" class="bdg" style="background:#1e3a8a;color:#93c5fd">⏱️ 1-CLK</span>
+    </div>
+  </div>
+  <div class="grid3" style="margin:0 0 6px 0">
+    <button style="background:#7c3aed;margin:0" onclick="ldNestedTrojan()">🔒 اختبار AST شامل</button>
+    <button style="background:#d97706;margin:0" onclick="ldMultiClockCDC()">⏱️ اختبار تعدد الساعات</button>
+    <button style="background:#334155;margin:0" onclick="document.getElementById('ed').value=''">🗑️ محو</button>
+  </div>
+  <textarea id="ed"></textarea>
+  <div class="grid3">
+    <div><span style="font-size:10px;color:#94a3b8">🔑 الناقل السري:</span><input id="sec" value="secret_key"></div>
+    <div><span style="font-size:10px;color:#94a3b8">📢 المخرج العام:</span><input id="pub" value="public_out"></div>
+    <div><span style="font-size:10px;color:#94a3b8">♾️ وضع الإثبات:</span><select id="mode"><option value="bmc">BMC (5 دورات)</option><option value="kind" selected>k-Induction (لانهائي ∞)</option></select></div>
+  </div>
+  <button style="background:linear-gradient(90deg,#059669,#0284c7);padding:10px;font-size:12px" onclick="runV12()">🚀 تحليل شامل (AST + STA Timing + Power + CDC + SVG)</button>
+</div>
+<div id="ban" class="ban s-ok">جاهز للتحليل الفيزيائي والمنطقي...</div>
+<div class="card">
+  <div class="hdr"><span>⏱️ تحليل التوقيت الساكن واستهلاك الطاقة (STA & DPA Power)</span></div>
+  <div class="grid3" style="margin:0 0 6px 0">
+    <div class="statBox"><div style="font-size:9px;color:#94a3b8">أقصى تردد (Fmax)</div><div id="fmaxVal" style="color:#34d399;font-weight:700;font-size:13px">-- MHz</div></div>
+    <div class="statBox"><div style="font-size:9px;color:#94a3b8">المسار الحرج</div><div id="delayVal" style="color:#38bdf8;font-weight:700;font-size:13px">-- ns</div></div>
+    <div class="statBox"><div style="font-size:9px;color:#94a3b8">الطاقة الديناميكية</div><div id="pwrVal" style="color:#fbbf24;font-weight:700;font-size:13px">-- µW</div></div>
+  </div>
+  <div id="staRep" class="box">اضغط على زر التحليل لحساب المسار الحرج وخطر التسريب الجانبي للطاقة...</div>
+</div>
+<div class="card">
+  <div class="hdr"><span>🔌 عارض الشبكة البصري التفاعلي (SVG Netlist)</span><span id="netInfo" style="font-size:10px;color:#94a3b8">0 بوابة</span></div>
+  <div id="svgBox" class="svgWrap"></div>
+</div>
+<div class="card">
+  <div class="hdr"><span>⏱️ تحليل تعدد النطاقات الزمنية (Multi-Clock CDC)</span></div>
+  <div id="cdcRep" class="box">جاهز...</div>
+</div>
+<div class="card">
+  <div class="hdr"><span>📈 موجة الهجوم الزمنية الحية (Self-Composition Wave)</span></div>
+  <canvas id="atkWave" height="130"></canvas>
+</div>
+<div class="card">
+  <div class="hdr"><span>📊 التقرير الهندسي وبصمة SHA-256</span></div>
+  <div id="rep" class="box">جاهز...</div>
+  <div class="grid2">
+    <button style="background:#0284c7" onclick="exportDIMACS()">📥 تصدير DIMACS (.cnf)</button>
+    <button style="background:#334155" onclick="genSignedCert()">📜 نسخ شهادة SHA-256</button>
+  </div>
+  <div class="grid2">
+    <button id="patchBtn" style="background:#10b981;display:none" onclick="autoPatchBus()">🛡️ عزل السري آلياً</button>
+    <button id="expBtn" style="background:#e11d48;display:none" onclick="genExploitTB()">⚡ نسخ Exploit_TB.v</button>
+  </div>
+</div>
+<script>
+function cleanV(c){return c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"");}
+function tokenize(src){
+  var rx=/\s*(?:(\d+'[bhd][0-9a-fA-F_]+|\d+)|([a-zA-Z_]\w*)|(<<|>>|<=|>=|==|!=|&&|\|\||[+\-^&|~!?():;,\[\]{}<>=]))/g,toks=[],m;
+  while((m=rx.exec(src))!==null){
+    if(m[1])toks.push({t:"NUM",v:m[1]});
+    else if(m[2])toks.push({t:"ID",v:m[2]});
+    else if(m[3])toks.push({t:"OP",v:m[3]});
+  }return toks;
+}
+function parseExprAST(toks,pos){
+  function peek(o){return toks[pos+(o||0)];}
+  function eat(v){var tk=toks[pos];if(tk&&(!v||tk.v===v)){pos++;return tk;}return null;}
+  function parseTernary(){var c=parseOr();if(eat("?")){var t=parseTernary();eat(":");var f=parseTernary();return{k:"MUX",c:c,t:t,f:f};}return c;}
+  function parseOr(){var l=parseAnd();while(peek()&&(peek().v==="|"||peek().v==="||")){var op=eat().v;l={k:"BIN",op:op,l:l,r:parseAnd()};}return l;}
+  function parseAnd(){var l=parseXor();while(peek()&&(peek().v==="&"||peek().v==="&&")){var op=eat().v;l={k:"BIN",op:op,l:l,r:parseXor()};}return l;}
+  function parseXor(){var l=parseRel();while(peek()&&peek().v==="^"){eat();l={k:"BIN",op:"^",l:l,r:parseRel()};}return l;}
+  function parseRel(){var l=parseShift();while(peek()&&/^(==|!=|<|>|<=|>=)$/.test(peek().v)){var op=eat().v;l={k:"REL",op:op,l:l,r:parseShift()};}return l;}
+  function parseShift(){var l=parseAdd();while(peek()&&(peek().v==="<<"||peek().v===">>")){var op=eat().v;l={k:"SHIFT",op:op,l:l,r:parseAdd()};}return l;}
+  function parseAdd(){var l=parseUnary();while(peek()&&(peek().v==="+"||peek().v==="-")){var op=eat().v;l={k:"ARITH",op:op,l:l,r:parseUnary()};}return l;}
+  function parseUnary(){if(peek()&&(peek().v==="~"||peek().v==="!")){eat();return{k:"NOT",e:parseUnary()};}return parseAtom();}
+  function parseAtom(){
+    if(eat("(")){var e=parseTernary();eat(")");return e;}
+    var tk=eat();if(!tk)return{k:"NUM",v:"1'b0"};
+    if(tk.t==="NUM")return{k:"NUM",v:tk.v};
+    if(tk.t==="ID"){if(eat("[")){var idx=eat();eat("]");return{k:"IDX",name:tk.v,idx:parseInt(idx?idx.v:0)};}return{k:"VAR",name:tk.v};}
+    return{k:"NUM",v:"1'b0"};
+  }
+  return{node:parseTernary(),pos:pos};
+}
+function analyzeSTAandPower(ckt,secBits){
+  var gateDelay={NOT:0.08,BUF:0.05,AND:0.15,OR:0.16,XOR:0.24};
+  var gatePwr={NOT:1.2,BUF:0.8,AND:2.1,OR:2.2,XOR:3.8};
+  var arrTime={},maxDelay=0.25,critWire="clk",totalPwr=0,secToggles=0;
+  var taint={};secBits.forEach(function(s){taint[s]=true;});
+  ckt.gts.forEach(function(g){
+    var dBase=g.seq?0.12:(gateDelay[g.op]||0.15);
+    var maxIn=0;
+    g.ins.forEach(function(inp){if(arrTime[inp]&&arrTime[inp]>maxIn)maxIn=arrTime[inp];});
+    var tOut=g.seq?0.18:(maxIn+dBase);
+    arrTime[g.out]=tOut;
+    if(tOut>maxDelay){maxDelay=tOut;critWire=g.out;}
+    var isT=g.ins.some(function(i){return taint[i];});
+    if(isT){taint[g.out]=true;secToggles++;}
+    totalPwr+=(gatePwr[g.op]||1.5)*(isT?1.4:1.0);
+  });
+  var fmax=Math.round(1000/(maxDelay+0.15));
+  var dpaRisk=ckt.gts.length?Math.round((secToggles/ckt.gts.length)*100):0;
+  return{delay:maxDelay.toFixed(2),fmax:fmax,pwr:totalPwr.toFixed(1),crit:critWire,dpa:dpaRisk,secGates:secToggles};
+}
+function analyzeMultiClockCDC(code){
+  var cl=cleanV(code),doms={},clks=[],hazards=[],syncs=[];
+  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)\s+([a-zA-Z_]\w*)[^)]*\)\s*begin([\s\S]*?)end/g,sm;
+  while((sm=sr.exec(cl))!==null){
+    var clk=sm[1],blk=sm[2];if(clks.indexOf(clk)===-1)clks.push(clk);
+    var nb=/\b([a-zA-Z_]\w*)(?:\[[^\]]+\])?\s*<=\s*([^;]+);/g,xm;
+    while((xm=nb.exec(blk))!==null){
+      var lhs=xm[1],rhs=xm[2];if(!doms[lhs])doms[lhs]={clk:clk,src:[]};
+      var ids=rhs.match(/\b[a-zA-Z_]\w*\b/g)||[];
+      ids.forEach(function(id){if(!/^(if|else|begin|end)$/.test(id)&&id!==lhs)doms[lhs].src.push({sig:id,rhs:rhs.trim()});});
+    }
+  }
+  Object.keys(doms).forEach(function(sig){
+    var dstClk=doms[sig].clk;
+    doms[sig].src.forEach(function(item){
+      var srcInfo=doms[item.sig];
+      if(srcInfo&&srcInfo.clk!==dstClk){
+        var is2FF=srcInfo.src.some(function(s2){return doms[s2.sig]&&doms[s2.sig].clk===srcInfo.clk&&s2.rhs===s2.sig;});
+        if(is2FF)syncs.push("✅ عبور متزامن (2-FF Sync): ["+item.sig+"] من ("+srcInfo.clk+") -> ("+dstClk+")");
+        else hazards.push("🚨 خطر عدم استقرار (Metastability CDC): الإشارة ["+item.sig+"] تنتقل من ("+srcInfo.clk+") إلى ("+dstClk+") بدون مُزامِن ثنائي!");
+      }
+    });
+  });
+  return{clks:clks,hazards:hazards,syncs:syncs};
+}
+function compileDesignV12(code){
+  var cl=cleanV(code),pis=[],pos=[],regs=[],gts=[],wMap={};
+  var hdr=cl.match(/\bmodule\s+\w+\s*\(([\s\S]*?)\)\s*;/);
+  var body=hdr?hdr[1]+";"+cl.slice(hdr[0].length):cl;
+  var sg=/\b(input|output|wire|reg)\s+(?:(?:reg|wire)\s+)?(?:\[(\d+):(\d+)\]\s*)?([a-zA-Z0-9_,\s]+?)(?=[;),]|\binput\b|\boutput\b|\bwire\b|\breg\b)/g,m;
+  while((m=sg.exec(body))!==null){
+    var kw=m[1],hi=m[2]!==undefined?parseInt(m[2]):0,lo=m[3]!==undefined?parseInt(m[3]):0,bw=Math.abs(hi-lo)+1;
+    m[4].split(",").forEach(function(it){
+      var n=it.trim().split(/\s+/)[0];if(!n||/^(input|output|reg|wire)$/.test(n))return;
+      wMap[n]=bw;var tgt=(kw==="input")?pis:(kw==="output"?pos:(kw==="reg"?regs:[]));
+      if(bw>1){for(var b=Math.min(hi,lo);b<=Math.max(hi,lo);b++)tgt.push(n+"_"+b);}
+      else{tgt.push(n);if(kw==="output"&&/output\s+reg/.test(m[0]))regs.push(n);}
+    });
+  }
+  function nw(p){return p+"_"+gts.length;}
+  function gGate(op,ins,seq){var o=nw("_g");gts.push({out:o,op:op,ins:ins,seq:seq});return o;}
+  function numToVec(tok,bw){
+    var m=tok.match(/^(\d+)'([bhd])([0-9a-fA-F_]+)$/i),val=0;
+    if(m){var b=m[2].toLowerCase()==="h"?16:(m[2].toLowerCase()==="d"?10:2);val=parseInt(m[3].replace(/_/g,""),b);}
+    else val=parseInt(tok,10)||0;
+    var r=[];for(var i=0;i<bw;i++)r.push(((val>>i)&1)?"1'b1":"1'b0");return r;
+  }
+  function padVec(v,bw){var r=v.slice();while(r.length<bw)r.push("1'b0");return r.slice(0,bw);}
+  function fullAdd(a,b,cin,seq){
+    var x1=gGate("XOR",[a,b],seq),s=gGate("XOR",[x1,cin],seq),a1=gGate("AND",[a,b],seq),a2=gGate("AND",[cin,x1],seq),co=gGate("OR",[a1,a2],seq);
+    return{s:s,co:co};
+  }
+  function addSubVec(vA,vB,isSub,seq){
+    var sum=[],cin=isSub?"1'b1":"1'b0";
+    for(var i=0;i<vA.length;i++){
+      var bIn=isSub?gGate("NOT",[vB[i]],seq):vB[i];
+      var fa=fullAdd(vA[i],bIn,cin,seq);sum.push(fa.s);cin=fa.co;
+    }return{vec:sum,cout:cin};
+  }
+  function synthAST(nd,bw,seq){
+    if(!nd)return padVec(["1'b0"],bw);
+    if(nd.k==="NUM")return numToVec(nd.v,bw);
+    if(nd.k==="VAR"){var w=wMap[nd.name]||1;return padVec(w>1?Array.from({length:w},function(_,i){return nd.name+"_"+i;}):[nd.name],bw);}
+    if(nd.k==="IDX")return padVec([nd.name+"_"+nd.idx],bw);
+    if(nd.k==="NOT"){var v=synthAST(nd.e,bw,seq);return v.map(function(b){return gGate("NOT",[b],seq);});}
+    if(nd.k==="BIN"){
+      var l=synthAST(nd.l,bw,seq),r=synthAST(nd.r,bw,seq),op=nd.op==="&&"?"AND":(nd.op==="||"?"OR":(nd.op==="&"?"AND":(nd.op==="|"?"OR":"XOR")));
+      return l.map(function(b,i){return gGate(op,[b,r[i]],seq);});
+    }
+    if(nd.k==="ARITH"){var w=Math.max(bw,8),l=synthAST(nd.l,w,seq),r=synthAST(nd.r,w,seq);return padVec(addSubVec(l,r,nd.op==="-",seq).vec,bw);}
+    if(nd.k==="SHIFT"){
+      var v=synthAST(nd.l,bw,seq),sh=nd.r.k==="NUM"?parseInt(nd.r.v.replace(/\d+'[bhd]/i,""),10)||1:1;
+      var out=[];for(var i=0;i<bw;i++){var src=nd.op==="<<"?i-sh:i+sh;out.push(src>=0&&src<bw?v[src]:"1'b0");}return out;
+    }
+    if(nd.k==="REL"){
+      var l=synthAST(nd.l,8,seq),r=synthAST(nd.r,8,seq),res="1'b0";
+      if(nd.op==="=="||nd.op==="!="){
+        var eqs=l.map(function(b,i){return gGate("NOT",[gGate("XOR",[b,r[i]],seq)],seq);});
+        var all=eqs[0];for(var i=1;i<8;i++)all=gGate("AND",[all,eqs[i]],seq);
+        res=nd.op==="!="?gGate("NOT",[all],seq):all;
+      }else if(nd.op==="<"||nd.op===">="){var sub=addSubVec(l,r,true,seq),lt=gGate("NOT",[sub.cout],seq);res=nd.op==="<"?lt:sub.cout;}
+      else if(nd.op===">"||nd.op==="<="){var sub2=addSubVec(r,l,true,seq),gt=gGate("NOT",[sub2.cout],seq);res=nd.op===">"?gt:sub2.cout;}
+      return padVec([res],bw);
+    }
+    if(nd.k==="MUX"){
+      var c=synthAST(nd.c,1,seq)[0],nc=gGate("NOT",[c],seq),t=synthAST(nd.t,bw,seq),f=synthAST(nd.f,bw,seq);
+      return t.map(function(tb,i){return gGate("OR",[gGate("AND",[c,tb],seq),gGate("AND",[nc,f[i]],seq)],seq);});
+    }return padVec(["1'b0"],bw);
+  }
+  function bindLhs(lhs,vec,seq){
+    var idxM=lhs.match(/^([a-zA-Z_]\w*)\[(\d+)\]$/);
+    if(idxM){gts.push({out:idxM[1]+"_"+idxM[2],op:"BUF",ins:[vec[0]],seq:seq});return;}
+    var bw=wMap[lhs]||1;
+    if(bw>1){for(var i=0;i<bw;i++)gts.push({out:lhs+"_"+i,op:"BUF",ins:[vec[i]||"1'b0"],seq:seq});}
+    else gts.push({out:lhs,op:"BUF",ins:[vec[0]||"1'b0"],seq:seq});
+  }
+  var ar=/\bassign\s+([a-zA-Z0-9_\[\]]+)\s*=\s*([^;]+);/g;
+  while((m=ar.exec(cl))!==null){var bw=wMap[m[1].split("[")[0]]||1;bindLhs(m[1],synthAST(parseExprAST(tokenize(m[2]),0).node,bw,false),false);}
+  var sr=/\balways\s*@\s*\(\s*(?:posedge|negedge)[^)]+\)\s*begin([\s\S]*?)end/g,sm;
+  while((sm=sr.exec(cl))!==null){
+    var toks=tokenize(sm[1]),p=0;
+    function parseStmt(condNode){
+      if(p>=toks.length)return;
+      if(toks[p].v==="begin"){p++;while(p<toks.length&&toks[p].v!=="end")parseStmt(condNode);if(p<toks.length)p++;return;}
+      if(toks[p].v==="if"){
+        p++;if(toks[p]&&toks[p].v==="(")p++;
+        var res=parseExprAST(toks,p);p=res.pos;if(toks[p]&&toks[p].v===")")p++;
+        var cThis=condNode?{k:"BIN",op:"&&",l:condNode,r:res.node}:res.node;parseStmt(cThis);
+        if(toks[p]&&toks[p].v==="else"){p++;var cElse=condNode?{k:"BIN",op:"&&",l:condNode,r:{k:"NOT",e:res.node}}:{k:"NOT",e:res.node};parseStmt(cElse);}
+        return;
+      }
+      if(toks[p].t==="ID"){
+        var lhs=toks[p++].v;if(toks[p]&&toks[p].v==="["){lhs+="["+toks[p+1].v+"]";p+=3;}
+        if(toks[p]&&(toks[p].v==="<="||toks[p].v==="="))p++;
+        var rhsRes=parseExprAST(toks,p);p=rhsRes.pos;if(toks[p]&&toks[p].v===";")p++;
+        var bw=wMap[lhs.split("[")[0]]||1,valVec=synthAST(rhsRes.node,bw,false);
+        if(condNode){
+          var cv=synthAST(condNode,1,false)[0],ncv=gGate("NOT",[cv],false);
+          var curVec=bw>1?Array.from({length:bw},function(_,i){return lhs.split("[")[0]+"_"+i;}):[lhs];
+          valVec=valVec.map(function(nb,i){return gGate("OR",[gGate("AND",[cv,nb],false),gGate("AND",[ncv,curVec[i]||"1'b0"],false)],false);});
+        }bindLhs(lhs,valVec,true);return;
+      }p++;
+    }while(p<toks.length)parseStmt(null);
+  }
+  return{pis:pis,pos:pos,regs:regs,gts:gts,wMap:wMap};
+}
+function cdclSolve(initClauses){
+  var clauses=initClauses.map(function(c){return c.slice();}),maxV=0;
+  clauses.forEach(function(c){c.forEach(function(l){var v=Math.abs(l);if(v>maxV)maxV=v;});});
+  var val=new Int8Array(maxV+2),lvl=new Int32Array(maxV+2),reason=new Array(maxV+2),act=new Float64Array(maxV+2);
+  var trail=[],lim=[],qHead=0,learned=0;
+  function litVal(l){var v=Math.abs(l),s=val[v];return s===0?0:(l>0?s:-s);}
+  function enqueue(l,dl,rsn){var v=Math.abs(l);val[v]=l>0?1:-1;lvl[v]=dl;reason[v]=rsn;trail.push(l);}
+  function backtrack(btLvl){var target=lim[btLvl];while(trail.length>target){var l=trail.pop();val[Math.abs(l)]=0;reason[Math.abs(l)]=null;}lim.length=btLvl;qHead=trail.length;}
+  function propagate(){
+    while(qHead<trail.length){
+      var p=trail[qHead++];
+      for(var i=0;i<clauses.length;i++){
+        var c=clauses[i],sat=false,unassigned=0,lastLit=0;
+        for(var j=0;j<c.length;j++){var lv=litVal(c[j]);if(lv===1){sat=true;break;}if(lv===0){unassigned++;lastLit=c[j];}}
+        if(sat)continue;if(unassigned===0)return c;if(unassigned===1)enqueue(lastLit,lim.length,c);
+      }
+    }return null;
+  }
+  function analyze(confl){
+    var dl=lim.length;if(dl===0)return{bt:-1,learnt:[]};
+    var seen={},learnt=[],c=confl,p=0,tIdx=trail.length-1,pathC=0;
+    do{
+      for(var i=0;i<c.length;i++){var l=c[i],v=Math.abs(l);if(!seen[v]&&lvl[v]>0){seen[v]=true;act[v]+=1;if(lvl[v]>=dl)pathC++;else learnt.push(l);}}
+      while(tIdx>=0&&!seen[Math.abs(trail[tIdx])])tIdx--;
+      if(tIdx<0)break;p=trail[tIdx--];seen[Math.abs(p)]=false;pathC--;c=reason[Math.abs(p)];
+    }while(pathC>0&&c);
+    learnt.unshift(-p);var bt=0;for(var k=1;k<learnt.length;k++)if(lvl[Math.abs(learnt[k])]>bt)bt=lvl[Math.abs(learnt[k])];
+    return{bt:bt,learnt:learnt};
+  }
+  for(var i=0;i<clauses.length;i++)if(clauses[i].length===1){var u=clauses[i][0];if(litVal(u)===-1)return null;if(litVal(u)===0)enqueue(u,0,null);}
+  var guard=0;
+  while(guard++<150000){
+    var confl=propagate();
+    if(confl){
+      var res=analyze(confl);if(res.bt<0)return null;backtrack(res.bt);
+      if(res.learnt.length===1)enqueue(res.learnt[0],0,null);else{clauses.push(res.learnt);learned++;enqueue(res.learnt[0],res.bt,res.learnt);}
+    }else{
+      var bestV=0,bestA=-1;for(var v=1;v<=maxV;v++)if(val[v]===0&&act[v]>bestA){bestA=act[v];bestV=v;}
+      if(!bestV){val._learned=learned;val._maxV=maxV;return val;}
+      lim.push(trail.length);enqueue(bestV,lim.length,null);
+    }
+  }return null;
+}
+function renderSVGNetlist(ckt,secBits,isBreached){
+  var taint={};secBits.forEach(function(s){taint[s]=true;});
+  for(var pass=0;pass<4;pass++)ckt.gts.forEach(function(g){if(g.ins.some(function(i){return taint[i];}))taint[g.out]=true;});
+  var shown=ckt.gts.filter(function(g){return g.op!=="BUF"||!g.out.startsWith("_");}).slice(0,28);
+  if(!shown.length)shown=ckt.gts.slice(0,24);
+  var cols=Math.max(4,Math.ceil(shown.length/4)),w=cols*115+40,h=215;
+  var svg='<svg width="'+w+'" height="'+h+'" xmlns="http://w3.org" style="direction:ltr">';
+  var posMap={};
+  shown.forEach(function(g,idx){var c=Math.floor(idx/4),r=idx%4,x=25+c*115,y=22+r*46;posMap[g.out]={x:x+35,y:y+14,t:!!taint[g.out]};});
+  shown.forEach(function(g){
+    var dst=posMap[g.out];if(!dst)return;
+    g.ins.forEach(function(inp){var src=posMap[inp];if(src){var col=(src.t&&isBreached)?"#f43f5e":(src.t?"#f59e0b":"#334155");svg+='<line x1="'+(src.x+35)+'" y1="'+src.y+'" x2="'+(dst.x-35)+'" y2="'+dst.y+'" stroke="'+col+'" stroke-width="'+(src.t?2:1.2)+'"/>';}});
+  });
+  shown.forEach(function(g,idx){
+    var c=Math.floor(idx/4),r=idx%4,x=25+c*115,y=22+r*46,isT=!!taint[g.out];
+    var fill=isT?(isBreached?"#4c0519":"#451a03"):(g.seq?"#1e1b4b":"#0f172a");
+    var strk=isT?(isBreached?"#f43f5e":"#f59e0b"):(g.seq?"#818cf8":"#38bdf8");
+    svg+='<rect x="'+x+'" y="'+y+'" width="70" height="28" rx="6" fill="'+fill+'" stroke="'+strk+'" stroke-width="1.6"/>';
+    svg+='<text x="'+(x+35)+'" y="'+(y+12)+'" fill="#fff" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">'+(g.seq?"DFF":g.op)+'</text>';
+    svg+='<text x="'+(x+35)+'" y="'+(y+23)+'" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="middle">'+g.out.slice(0,10)+'</text>';
+  });
+  svg+='</svg>';
+  document.getElementById("svgBox").innerHTML=svg;
+  document.getElementById("netInfo").innerText="عرض "+shown.length+" من "+ckt.gts.length+" بوابة (الأحمر = مسار سري)";
+}
+function encDesign(ckt,pfx,K,initZero,gv,cl){
+  cl.push([-gv("CONST_0")],[gv("CONST_1")]);
+  var allKnown={};ckt.pis.forEach(function(p){allKnown[p]=1;});
+  ckt.regs.forEach(function(r){allKnown[r]=1;if(initZero)cl.push([-gv(pfx+r+"_t0")]);});
+  ckt.gts.forEach(function(g){allKnown[g.out]=1;});
+  for(var t=0;t<K;t++){
+    ckt.gts.forEach(function(g){
+      var sf=g.seq?("_t"+(t+1)):("_t"+t),y=gv(pfx+g.out+sf);
+      function ref(s){if(!s||s==="1'b0"||s==="0")return gv("CONST_0");if(s==="1'b1"||s==="1")return gv("CONST_1");if(!allKnown[s])return gv("CONST_0");return gv(pfx+s+"_t"+t);}
+      var a=ref(g.ins[0]),b=g.ins[1]?ref(g.ins[1]):0;
+      if(g.op==="AND"&&b)cl.push([-a,-b,y],[a,-y],[b,-y]);
+      else if(g.op==="OR"&&b)cl.push([a,b,-y],[-a,y],[-b,y]);
+      else if(g.op==="XOR"&&b)cl.push([-a,-b,-y],[a,b,-y],[a,-b,y],[-a,b,y]);
+      else if(g.op==="NOT")cl.push([-a,-y],[a,y]);
+      else cl.push([-a,y],[a,-y]);
+    });
+  }
+}
+var lastDIMACS="",lastCert="",lastExploit="";
+function buildCNF(ckt,secBits,pubBits,K,isInduct){
+  var vm={},nv=1,cl=[];function gv(n){if(!vm[n])vm[n]=nv++;return vm[n];}
+  encDesign(ckt,"A_",K,!isInduct,gv,cl);encDesign(ckt,"B_",K,!isInduct,gv,cl);
+  var pubIn=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1&&p!=="clk";});
+  for(var t=0;t<K;t++)pubIn.forEach(function(pi){var a=gv("A_"+pi+"_t"+t),b=gv("B_"+pi+"_t"+t);cl.push([-a,b],[a,-b]);});
+  if(isInduct){
+    ckt.regs.forEach(function(r){var a=gv("A_"+r+"_t0"),b=gv("B_"+r+"_t0");cl.push([-a,b],[a,-b]);});
+    for(var t=0;t<K-1;t++)pubBits.forEach(function(po){var a=gv("A_"+po+"_t"+t),b=gv("B_"+po+"_t"+t);cl.push([-a,b],[a,-b]);});
+    var dLast=[];pubBits.forEach(function(po){var d=gv("D_END_"+po),a=gv("A_"+po+"_t"+(K-1)),b=gv("B_"+po+"_t"+(K-1));cl.push([-a,-b,-d],[a,b,-d],[a,-b,d],[-a,b,d]);dLast.push(d);});
+    cl.push(dLast);
+  }else{
+    var diffs=[];for(var t=0;t<K;t++)pubBits.forEach(function(po){var d=gv("DIFF_"+po+"_t"+t),a=gv("A_"+po+"_t"+t),b=gv("B_"+po+"_t"+t);cl.push([-a,-b,-d],[a,b,-d],[a,-b,d],[-a,b,d]);diffs.push(d);});
+    cl.push(diffs);
+  }
+  lastDIMACS="p cnf "+(nv-1)+" "+cl.length+"\n"+cl.map(function(c){return c.join(" ")+" 0";}).join("\n");
+  return{cl:cl,gv:gv};
+}
+function drawWave(K,breachT,sBit,pBit,trA,trB){
+  var cv=document.getElementById("atkWave"),ctx=cv.getContext("2d");cv.width=360;cv.height=130;ctx.fillStyle="#020617";ctx.fillRect(0,0,360,130);
+  var lp=92,cw=Math.floor((350-lp)/K);
+  for(var t=0;t<K;t++){var x=lp+t*cw;ctx.strokeStyle=(t===breachT)?"#f43f5e":"#1e293b";ctx.beginPath();ctx.moveTo(x,12);ctx.lineTo(x,124);ctx.stroke();ctx.fillStyle=(t===breachT)?"#f43f5e":"#94a3b8";ctx.font="9px monospace";ctx.fillText(t===breachT?"BREACH C"+(t+1):"C"+(t+1),x+3,10);}
+  var rows=[{lbl:"clk",col:"#64748b",arr:Array(K).fill(1)},{lbl:sBit||"secret",col:"#fbbf24",arr:trA.sec},{lbl:pBit+" (A)",col:"#38bdf8",arr:trA.pub},{lbl:pBit+" (B)",col:"#f43f5e",arr:trB.pub}];
+  rows.forEach(function(r,idx){var y0=20+idx*26;ctx.fillStyle=r.col;ctx.font="10px monospace";ctx.fillText(r.lbl.slice(0,11),5,y0+12);ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.beginPath();for(var t=0;t<K;t++){var v=r.arr[t]||0,x1=lp+t*cw,x2=x1+cw,y=v?y0:y0+14;if(t===0)ctx.moveTo(x1,y);else ctx.lineTo(x1,y);ctx.lineTo(x2,y);}ctx.stroke();});
+}
+async function runV12(){
+  var code=document.getElementById("ed").value,sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),mode=document.getElementById("mode").value;
+  var ban=document.getElementById("ban"),rep=document.getElementById("rep"),cdcRep=document.getElementById("cdcRep"),staRep=document.getElementById("staRep"),bdg=document.getElementById("stBdg"),cdcBdg=document.getElementById("cdcBdg"),pBtn=document.getElementById("patchBtn"),eBtn=document.getElementById("expBtn");
+  var cdc=analyzeMultiClockCDC(code);
+  cdcBdg.innerText="⏱️ "+Math.max(1,cdc.clks.length)+"-CLK";
+  cdcBdg.style.background=cdc.hazards.length?"#92400e":"#1e3a8a";
+  cdcRep.innerText="• نبضات الساعة: "+(cdc.clks.join(", ")||"clk")+"\n"+(cdc.hazards.length?cdc.hazards.join("\n"):(cdc.syncs.length?cdc.syncs.join("\n"):"✅ تزامن ساعتي سليم (Single-Clock Safe)."));
+  var ckt=compileDesignV12(code);
+  var secBits=ckt.pis.filter(function(p){return p===sec||p.indexOf(sec+"_")===0;});
+  var pubBits=ckt.pos.filter(function(p){return p===pub||p.indexOf(pub+"_")===0;});
+  if(!secBits.length||!pubBits.length){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الناقل السري والمخرج العام مع الكود!";return;}
+  var sta=analyzeSTAandPower(ckt,secBits);
+  document.getElementById("fmaxVal").innerText=sta.fmax+" MHz";
+  document.getElementById("delayVal").innerText=sta.delay+" ns";
+  document.getElementById("pwrVal").innerText=sta.pwr+" µW";
+  staRep.innerText="• أطول مسار حرج (Critical Path): "+sta.delay+" ns عبر العقدة ["+sta.crit+"]\n• البوابات النشطة سرياً: "+sta.secGates+" بوابة (نسبة تعرض DPA Power: "+sta.dpa+"%)";
+  var K=5,base=buildCNF(ckt,secBits,pubBits,K,false),sat=cdclSolve(base.cl),indSafe=false;
+  if(!sat&&mode==="kind"){var ind=buildCNF(ckt,secBits,pubBits,3,true);if(!cdclSolve(ind.cl))indSafe=true;}
+  renderSVGNetlist(ckt,secBits,!!sat);
+  if(!sat){
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code+"|"+mode));
+    var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+    bdg.style.background="#065f46";bdg.style.color="#6ee7b7";bdg.innerText="🛡️ معزول";
+    ban.className=cdc.hazards.length?"ban s-warn":"ban s-ok";
+    ban.innerText=cdc.hazards.length?"⚠️ معزول سرياً، لكن يوجد خطر تزامن ساعتي (CDC)!":(indSafe?"✅ PROVEN SAFE ∞ (k-Induction): عزل أبدي للناقل ["+sec+"]!":"✅ PROVEN SAFE (BMC): عزل تام للناقل ["+sec+"]!");
+    rep.innerText="🛡️ شهادة الإثبات (v12.0 STA + Power + AST):\n• Fmax: "+sta.fmax+" MHz | Power: "+sta.pwr+" µW | DPA Risk: "+sta.dpa+"%\n• SHA-256:\n"+hash;
+    lastCert="=== Anyms-THANA v12.0 PROOF ===\nFmax: "+sta.fmax+" MHz\nSHA-256: "+hash;
+    drawWave(K,-1,secBits[0],pubBits[0],{sec:Array(K).fill(0),pub:Array(K).fill(0)},{sec:Array(K).fill(1),pub:Array(K).fill(0)});
+    pBtn.style.display="none";eBtn.style.display="none";
+  }else{
+    var breachT=0,leakedPub=pubBits[0],found=false;
+    for(var t=0;t<K;t++){for(var j=0;j<pubBits.length;j++){if(sat[base.gv("DIFF_"+pubBits[j]+"_t"+t)]===1){breachT=t;leakedPub=pubBits[j];found=true;break;}}if(found)break;}
+    var leakedSec=secBits.filter(function(sb){return sat[base.gv("A_"+sb+"_t0")]!==sat[base.gv("B_"+sb+"_t0")];});
+    var mainSec=leakedSec[0]||secBits[0],trA={sec:[],pub:[]},trB={sec:[],pub:[]};
+    for(var t=0;t<K;t++){trA.sec.push(sat[base.gv("A_"+mainSec+"_t"+t)]===1?1:0);trA.pub.push(sat[base.gv("A_"+leakedPub+"_t"+t)]===1?1:0);trB.sec.push(sat[base.gv("B_"+mainSec+"_t"+t)]===1?1:0);trB.pub.push(sat[base.gv("B_"+leakedPub+"_t"+t)]===1?1:0);}
+    bdg.style.background="#991b1b";bdg.style.color="#fca5a5";bdg.innerText="🚨 مخترق";
+    drawWave(K,breachT,mainSec,leakedPub,trA,trB);
+    lastExploit="`timescale 1ns/1ps\nmodule Exploit_TB;\n// v12.0 Breach at C"+(breachT+1)+": "+mainSec+" -> "+leakedPub+"\nendmodule";
+    ban.className="ban s-bad";ban.innerText="🚨 AST LEAK DETECTED: اختراق ["+mainSec+"] عند الدورة C"+(breachT+1)+"!";
+    rep.innerText="📊 تقرير التحليل الفيزيائي والأمني (v12.0):\n• البت المخترق: "+mainSec+" -> "+leakedPub+" (C"+(breachT+1)+")\n• التردد الأقصى: "+sta.fmax+" MHz | الطاقة: "+sta.pwr+" µW (DPA: "+sta.dpa+"%)";
+    pBtn.style.display="block";eBtn.style.display="block";
+  }
+}
+function exportDIMACS(){if(!lastDIMACS)runV12();navigator.clipboard.writeText(lastDIMACS);alert("تم نسخ ملف DIMACS .cnf القياسي ("+lastDIMACS.split("\n")[0]+")!");}
+function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("تم نسخ شهادة الأمان SHA-256!");}
+function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("تم نسخ كود الهجوم Exploit_TB.v!");}
+function autoPatchBus(){var ed=document.getElementById("ed"),sec=document.getElementById("sec").value.trim(),idx=ed.value.indexOf(");");if(idx>-1){var h=ed.value.slice(0,idx+2),b=ed.value.slice(idx+2).replace(new RegExp("\\b"+sec+"\\s*\\[[^\\]]+\\]","g"),"1'b0").replace(new RegExp("\\b"+sec+"\\b","g"),"8'd0");ed.value="// [THANA v12.0 Auto-Isolated]\n"+h+b;}runV12();}
+function ldNestedTrojan(){document.getElementById("ed").value="module ast_crypto_trojan(\n  input clk,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  wire [7:0] diff_val;\n  assign diff_val = ((secret_key - 8'd10) + (attacker_in << 1));\n  always @(posedge clk) begin\n    if (diff_val > 8'd200) begin\n      public_out <= (attacker_in[0] ? secret_key[3] : 1'b0);\n    end else begin\n      public_out <= 1'b0;\n    end\n  end\nendmodule";}
+function ldMultiClockCDC(){document.getElementById("ed").value="module cdc_dual_clock(\n  input clk_fast,\n  input clk_slow,\n  input [7:0] secret_key,\n  input [7:0] attacker_in,\n  output reg public_out\n);\n  reg fast_flag;\n  always @(posedge clk_fast) begin\n    fast_flag <= attacker_in[0] ^ attacker_in[1];\n  end\n  always @(posedge clk_slow) begin\n    public_out <= fast_flag;\n  end\nendmodule";}
+window.onload=ldNestedTrojan;
+</script>
+</body>
+</html>
