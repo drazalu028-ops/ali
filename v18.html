@@ -332,7 +332,7 @@ endmodule`,
       }
 
       async function verifyCanonicalHash(report) {
-        const { report_sha256, ...unsigned } = report;
+                const { report_sha256, chain_entry_sha256, ...unsigned } = report;
         const normalized = {};
         Object.keys(unsigned).sort().forEach((k) => { normalized[k] = unsigned[k]; });
         const canonicalText = JSON.stringify(normalized);
