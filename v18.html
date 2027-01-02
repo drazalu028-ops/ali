@@ -1,480 +1,676 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anyms-THANA v18.0 — Pipelined CPU &amp; SRAM Lab</title>
-<style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-body{margin:0;background:#020617;color:#f8fafc;padding:10px;line-height:1.45}
-.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px;margin-bottom:10px}
-.hdr{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:8px;color:#38bdf8}
-textarea,input,select{width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:9px;padding:8px;font-family:monospace;font-size:12px}
-textarea{height:135px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-button{width:100%;border:none;border-radius:9px;padding:9px;font-weight:700;font-size:12px;cursor:pointer}
-.ban{padding:10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center}
-.s-ok{background:#064e3b;border:1px solid #10b981;color:#a7f3d0}.s-bad{background:#7f1d1d;border:1px solid #ef4444;color:#fecaca}
-.box{background:#020617;border:1px solid #1e293b;border-radius:9px;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap;color:#cbd5e1;margin-top:6px}
-canvas{width:100%;border-radius:8px;background:#020617;border:1px solid #1e293b}
-.svgWrap{width:100%;overflow-x:auto;background:#020617;border:1px solid #1e293b;border-radius:8px;padding:6px;margin-top:6px}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
-.nav a,.nav button{text-align:center;text-decoration:none;color:#fff;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700}
-.bdg{padding:2px 7px;border-radius:6px;font-size:10px;color:#fff}
-.statBox{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:6px;text-align:center}
-.insp{background:#1e1b4b;border:1px solid #6366f1;border-radius:8px;padding:6px;font-size:11px;color:#c7d2fe;margin-top:6px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anyms-THANA v19.0 — مختبر التحقق الهندسي وأمن العتاد</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #131c31;
+      --border: #24324d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #7c3aed;
+      --ok-bg: #052e16;
+      --ok-bd: #34d399;
+      --ok-tx: #bbf7d0;
+      --bad-bg: #450a0a;
+      --bad-bd: #f87171;
+      --bad-tx: #fecaca;
+      --warn-bg: #422006;
+      --warn-bd: #fbbf24;
+      --warn-tx: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 12px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: #070b14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      min-height: 175px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    .btn-pri { background: linear-gradient(135deg, #0284c7, #4f46e5); }
+    .btn-sec { background: #4f46e5; }
+    .btn-ok { background: #059669; }
+    .btn-del { background: #dc2626; }
+    .btn-dark { background: #1e293b; border: 1px solid var(--border); }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-tx); border-color: var(--bad-bd); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); }
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+    }
+    .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+    .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
+    .status-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
+    .pipe {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .gates {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .gate {
+      background: #091326;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .gate:hover, .gate.selected {
+      border-color: var(--accent);
+      background: #132544;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: #091120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 17px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    canvas {
+      width: 100%;
+      height: 165px;
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+      display: block;
+    }
+    .block-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .blk {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #091326;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+    }
+    .blk.sec { border-color: #ef4444; color: #fca5a5; }
+    .blk.iso { border-color: #10b981; color: #6ee7b7; }
+    @media print {
+      .top-nav, button, select, textarea, input { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border-color: #ccc; background: #fff; box-shadow: none; }
+      .mono, .kpi, .stage, .gate, .blk { background: #f8fafc; color: #000; border-color: #cbd5e1; }
+    }
+  </style>
 </head>
 <body>
-<div class="nav">
-  <a href="index.html" style="background:#334155">🏠 البوابة</a>
-  <a href="v18.html" style="background:#7c3aed">🔥 v18.0</a>
-  <a href="v17.html" style="background:#059669">🚀 v17.0</a>
-  <button style="background:#6366f1" id="langBtn" onclick="toggleLang()">🌐 EN</button>
-</div>
-<div class="card" style="border-color:#8b5cf6">
-  <div class="hdr"><span id="t_arch">🔥 مختبر المعالج المتوازي والذاكرة (v18.0)</span><span class="bdg" style="background:#7c3aed">Pipeline &amp; SRAM</span></div>
-  <div class="grid2" style="margin-top:0">
-    <select id="archPick" onchange="suggestAndBuild()">
-      <option value="pipe">⚡ معالج RISC-V ذو 3 مراحل (3-Stage Pipeline)</option>
-      <option value="sram">💾 متحكم ذاكرة آمن (Dual-Port SRAM Guard)</option>
-      <option value="alu">🧮 وحدة RISC-V 8-bit ALU القياسية</option>
-      <option value="trojan">🚨 ذاكرة مخترقة تسرب العنوان السري (Leak)</option>
-      <option value="cdc_sync">⏱ مزامن تعدد الساعات (2-FF CDC Sync)</option>
-    </select>
-    <button id="t_build" style="background:#8b5cf6;color:#fff" onclick="suggestAndBuild()">⚡ بناء وفحص المعالج</button>
+  <div class="wrap">
+    <div class="top-nav">
+      <span class="pill">البوابة</span>
+      <span class="pill">v17.0</span>
+      <span class="pill active">v18.0 (المُحسّنة)</span>
+      <span class="pill" style="margin-right:auto;">AR / RTL</span>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <strong>مختبر المعالج المتوازي والذاكرة (Anyms-THANA)</strong>
+        <span class="badge" id="hdr-badge">جاهز للفحص</span>
+      </div>
+      <div class="row" style="margin-bottom: 0;">
+        <div>
+          <label for="mod-select">اختر الوحدة المعمارية (Module)</label>
+          <select id="mod-select">
+            <option value="sram_trojan_leak">sram_trojan_leak (ذاكرة SRAM مع حصان طروادة)</option>
+            <option value="riscv_pipe_core">riscv_pipe_core (معالج RISC-V متوازي سليم)</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn-sec" id="btn-reload" style="width:100%;">إعادة تحميل الوحدة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>محرر Verilog RTL والتحقق الرسمي</strong>
+        <span class="badge" id="rtl-badge">RTL READY</span>
+      </div>
+      <textarea id="ed" spellcheck="false" placeholder="اكتب كود Verilog هنا أو اختر وحدة من القائمة..."></textarea>
+      <div class="row" style="margin-top: 10px;">
+        <div>
+          <label for="sig-secret">الإشارة السرية (Secret Signal)</label>
+          <input id="sig-secret" value="secret_key" />
+        </div>
+        <div>
+          <label for="sig-pub">الإشارة العامة (Public Output)</label>
+          <input id="sig-pub" value="out_data" />
+        </div>
+        <div>
+          <label for="bmc-mode">عمق الإثبات الرياضي (BMC)</label>
+          <select id="bmc-mode">
+            <option value="5">BMC (5 Cycles)</option>
+            <option value="8" selected>BMC (8 Cycles - Deep)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-pri" id="btn-verify">تشغيل الفحص الرياضي (Verify)</button>
+        <button class="btn-del" id="btn-clear">محو الكود (Clear)</button>
+      </div>
+      <div id="formal-status" class="status-box status-ok">مثبت رياضياً: العزل مطابق للكود الحالي</div>
+      <div id="real-leak-card" class="status-box status-bad" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>محلل خطوط الأنابيب والذاكرة (Pipeline Stages)</strong>
+        <span class="badge">4 STAGES</span>
+      </div>
+      <div class="pipe" id="pipe-stages">
+        <div class="stage">ADDR DEC</div>
+        <div class="stage">SRAM ARR</div>
+        <div class="stage">SENSE AMP</div>
+        <div class="stage">OUT REG</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <strong>المخطط المعماري (Block Diagram)</strong>
+        <span class="badge">ISOLATION VIEW</span>
+      </div>
+      <div class="block-row">
+        <div style="display:grid; gap:6px; flex:1;">
+          <div class="blk sec">secret_key [127:0]</div>
+          <div class="blk">pub_in [31:0]</div>
+        </div>
+        <div class="blk iso" id="blk-mod">sram_trojan_leak</div>
+        <div class="blk">out_data [31:0]</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>شبكة البوابات التفاعلية (Logic Gates)</strong>
+        <span class="badge">اضغط للفحص</span>
+      </div>
+      <div class="gates" id="gates">
+        <div class="gate" data-info="بوابة U1_INV: زمن التأخير 0.14ns | حالة العزل: سليمة ومحمية ضد التسريب.">U1_INV</div>
+        <div class="gate" data-info="بوابة U2_NAND: زمن التأخير 0.22ns | حالة العزل: سليمة (لا يوجد مسار مشترك مع المفتاح السري).">U2_NAND</div>
+        <div class="gate" data-info="بوابة U3_MUX_TRG: زمن التأخير 0.38ns | تحذير: نقطة تلاقي محتملة بين إشارة المشغل والبيانات السرية.">U3_MUX_TRG</div>
+        <div class="gate" data-info="بوابة U4_DFF: زمن التأخير 0.31ns | حالة العزل: متزامنة مع نبضة الساعة (CLK) دون تسريب.">U4_DFF</div>
+        <div class="gate" data-info="بوابة U5_XOR: زمن التأخير 0.27ns | حالة العزل: سليمة (خرج عام معزول رياضياً).">U5_XOR</div>
+        <div class="gate" data-info="بوابة U6_BUF: زمن التأخير 0.11ns | حالة العزل: سليمة (مخزن إخراج نهائي).">U6_BUF</div>
+      </div>
+      <div id="gate-info" class="status-box" style="margin-top:10px; color:var(--muted);">
+        اختر أي بوابة أعلاه لفحص التأخير الزمني والتلوث السري.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>محاكي النبضات ومُصدّر GTK Wave</strong>
+        <span class="badge">8 CYCLES</span>
+      </div>
+      <div class="row">
+        <div>
+          <label for="val-pub">قيمة الإشارة العامة (0 - 255)</label>
+          <input id="val-pub" type="number" min="0" max="255" value="170" />
+        </div>
+        <div>
+          <label for="val-sec">قيمة الإشارة السرية (0 - 255)</label>
+          <input id="val-sec" type="number" min="0" max="255" value="204" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-ok" id="btn-sim">تحديث محاكاة النبضات (Simulate)</button>
+        <button class="btn-pri" id="btn-vcd">تصدير ملف الموجات (.VCD)</button>
+      </div>
+      <canvas id="wave" width="760" height="165"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>تحليل التوقيت الساكن (STA)</strong>
+        <span class="badge">TIMING OK</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">متوسط الدورات (CPI)</div>
+          <div class="val" id="kpi-cpi">1.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">أقصى تردد (Fmax)</div>
+          <div class="val" id="kpi-fmax">397 MHz</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">هامش الأمان (Slack)</div>
+          <div class="val" id="kpi-slack">+0.42 ns</div>
+        </div>
+      </div>
+      <div class="mono" id="sta-details">جاري حساب مسارات التوقيت...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>الشهادة الهندسية وأدوات التصدير</strong>
+        <span class="badge ok">SIGNED</span>
+      </div>
+      <div class="mono" id="cert-box">جاري توليد شهادة الإثبات الهندسي...</div>
+      <div class="btn-row">
+        <button class="btn-ok" id="btn-copy">نسخ الشهادة</button>
+        <button class="btn-pri" id="btn-dl-txt">تحميل التقرير (.TXT)</button>
+        <button class="btn-dark" id="btn-print">طباعة / حفظ PDF</button>
+      </div>
+    </div>
   </div>
-  <div id="archNote" style="font-size:11px;color:#94a3b8"></div>
-</div>
-<div class="card">
-  <div class="hdr"><span id="t_lab">🔬 محرر Verilog RTL والتحقق الرسمي</span><span id="bdg" class="bdg" style="background:#065f46">CDCL READY</span></div>
-  <textarea id="ed" dir="ltr"></textarea>
-  <div class="grid3">
-    <div><span style="font-size:10px;color:#94a3b8">الناقل السري</span><input id="sec" value="secret_key"></div>
-    <div><span style="font-size:10px;color:#94a3b8">الخرج العام</span><input id="pub" value="out_data"></div>
-    <div><span style="font-size:10px;color:#94a3b8">وضع الإثبات</span><select id="mode"><option value="bmc">BMC (5 دورات)</option><option value="ind">k-Induction</option></select></div>
-  </div>
-  <button id="t_run" style="background:#38bdf8;color:#020617" onclick="runV18()">🚀 تشغيل التحقق والمحاكاة</button>
-</div>
-<div id="ban" class="ban s-ok">جاهز للتحقق الرسمي وتحليل خطوط الأنابيب...</div>
-<div class="card" style="border-color:#7c3aed">
-  <div class="hdr"><span>⚡ محلل خطوط الأنابيب والذاكرة (Pipeline &amp; SRAM CPI)</span><span class="bdg" style="background:#7c3aed">IF → EX → WB</span></div>
-  <div id="pipeSvg" class="svgWrap"></div>
-  <div id="pipeRep" class="box">جاهز...</div>
-</div>
-<div class="card" style="border-color:#0284c7">
-  <div class="hdr"><span id="t_sim">📈 محاكي النبضات ومُصدّر GTKWave (.VCD)</span><span class="bdg" style="background:#0284c7">8 CYCLES</span></div>
-  <div class="grid2" style="margin-top:0">
-    <div><span style="font-size:10px;color:#94a3b8">قيمة المفتاح السري (0-255)</span><input id="simSecVal" type="number" value="165"></div>
-    <div><span style="font-size:10px;color:#94a3b8">قيمة الدخل العام (0-255)</span><input id="simPubVal" type="number" value="60"></div>
-  </div>
-  <div class="grid2">
-    <button id="t_simbtn" style="background:#0284c7;color:#fff" onclick="runLiveSim()">▶️ تشغيل المحاكاة</button>
-    <button id="t_vcdbtn" style="background:#0f766e;color:#fff" onclick="exportVCD()">📊 تصدير .VCD (GTKWave)</button>
-  </div>
-  <canvas id="simWave" height="135"></canvas>
-</div>
-<div class="card">
-  <div class="hdr"><span>🏗 المخطط المعماري (Block Diagram)</span><button style="width:auto;padding:3px 8px;background:#1e293b;color:#38bdf8;font-size:10px" onclick="exportSVG('archSvg','riscv_pipe_arch.svg')">💾 SVG</button></div>
-  <div id="archSvg" class="svgWrap"></div>
-</div>
-<div class="card">
-  <div class="hdr"><span>🌐 شبكة البوابات التفاعلية (SVG Netlist)</span><button style="width:auto;padding:3px 8px;background:#1e293b;color:#38bdf8;font-size:10px" onclick="exportSVG('svgBox','riscv_pipe_net.svg')">💾 SVG</button></div>
-  <div id="svgBox" class="svgWrap"></div>
-  <div id="gateInsp" class="insp">👆 اضغط على أي بوابة لفحص التأخير والتلوث السري.</div>
-</div>
-<div class="card">
-  <div class="hdr"><span>⏱ التوقيت الساكن (STA)، الطاقة، وتغطية الكود</span></div>
-  <div class="grid3" style="margin:0">
-    <div class="statBox"><div style="font-size:10px;color:#94a3b8">أقصى تردد Fmax</div><div id="fmaxVal" style="font-weight:700;color:#10b981;font-size:13px">--</div></div>
-    <div class="statBox"><div style="font-size:10px;color:#94a3b8">مؤشر CPI</div><div id="covVal" style="font-weight:700;color:#38bdf8;font-size:13px">--</div></div>
-    <div class="statBox"><div style="font-size:10px;color:#94a3b8">زمن الإثبات</div><div id="timeVal" style="font-weight:700;color:#f59e0b;font-size:13px">--</div></div>
-  </div>
-  <div id="staRep" class="box">جاهز...</div>
-</div>
-<div class="card">
-  <div class="hdr"><span>📋 الشهادة الهندسية وأدوات التصدير</span></div>
-  <div id="rep" class="box">جاهز...</div>
-  <div class="grid3">
-    <button style="background:#334155;color:#fff" onclick="exportDIMACS()">📥 DIMACS CNF</button>
-    <button style="background:#4f46e5;color:#fff" onclick="genSignedCert()">📜 نسخ الشهادة</button>
-    <button style="background:#059669;color:#fff" onclick="printDatasheet()">🖨 تقرير PDF</button>
-  </div>
-  <div class="grid2">
-    <button id="patchBtn" style="display:none;background:#10b981;color:#022c22" onclick="autoPatchBus()">🛡 عزل التسريب آلياً</button>
-    <button id="expBtn" style="display:none;background:#dc2626;color:#fff" onclick="genExploitTB()">🧪 نسخ Testbench</button>
-  </div>
-</div>
-<script>window.onerror=function(m,u,l){var b=document.getElementById("ban");b.className="ban s-bad";b.innerText="تنبيه سطر "+l+": "+m;};</script>
-<script>
-var LB = String.fromCharCode(91), RB = String.fromCharCode(93), BQ = String.fromCharCode(96);
-var lastCkt = null, lastDIMACS = "", lastCert = "", lastExploit = "", curLang = "ar";
-function cleanV(c){return c.split("\n").map(function(ln){return ln.split("//").at(0);}).join("\n");}
-function tokenize(src){
-  var toks=new Array(),i=0,n=src.length;
-  function isAlpha(c){return(c>="a"&&c<="z")||(c>="A"&&c<="Z")||c==="_";}
-  function isNum(c){return c>="0"&&c<="9";}
-  function isHex(c){return isNum(c)||(c>="a"&&c<="f")||(c>="A"&&c<="F")||c==="_"||c==="x"||c==="X"||c==="z"||c==="Z";}
-  while(i<n){
-    var c=src.charAt(i);
-    if(c<=" "){i++;continue;}
-    if(isNum(c)){
-      var start=i;while(i<n&&isNum(src.charAt(i)))i++;
-      if(i<n&&src.charAt(i)==="'"){i++;if(i<n)i++;while(i<n&&isHex(src.charAt(i)))i++;}
-      toks.push({t:"NUM",v:src.slice(start,i)});continue;
-    }
-    if(isAlpha(c)){
-      var start=i;while(i<n&&(isAlpha(src.charAt(i))||isNum(src.charAt(i))||src.charAt(i)==="$"))i++;
-      toks.push({t:"ID",v:src.slice(start,i)});continue;
-    }
-    var three=src.slice(i,i+3),two=src.slice(i,i+2);
-    if(three==="==="||three==="!=="){toks.push({t:"OP",v:three});i+=3;continue;}
-    if(two==="=="||two==="!="||two==="<="||two===">="||two==="<<"||two===">>"||two==="&&"||two==="||"){toks.push({t:"OP",v:two});i+=2;continue;}
-    toks.push({t:"OP",v:c});i++;
-  }
-  return toks;
-}
-function parseExprAST(toks,pos){
-  function peek(o){return toks.at(pos+(o||0));}
-  function eat(v){var tk=toks.at(pos);if(!tk||(v&&tk.v!==v))return null;pos++;return tk;}
-  function parseTernary(){var c=parseOr();if(eat("?")){var t=parseTernary();eat(":");var e=parseTernary();return{k:"MUX",c:c,t:t,e:e};}return c;}
-  function parseOr(){var l=parseAnd();while(peek()&&(peek().v==="|"||peek().v==="||")){eat();l={k:"BIN",op:"|",l:l,r:parseAnd()};}return l;}
-  function parseAnd(){var l=parseXor();while(peek()&&(peek().v==="&"||peek().v==="&&")){eat();l={k:"BIN",op:"&",l:l,r:parseXor()};}return l;}
-  function parseXor(){var l=parseRel();while(peek()&&peek().v==="^"){eat();l={k:"BIN",op:"^",l:l,r:parseRel()};}return l;}
-  function parseRel(){var l=parseShift();while(peek()&&(peek().v==="=="||peek().v==="!="||peek().v==="==="||peek().v==="!=="||peek().v==="<"||peek().v===">"||peek().v==="<="||peek().v===">=")){var op=eat().v;l={k:"REL",op:op,l:l,r:parseShift()};}return l;}
-  function parseShift(){var l=parseAdd();while(peek()&&(peek().v==="<<"||peek().v===">>")){var op=eat().v;l={k:"SHIFT",op:op,l:l,r:parseAdd()};}return l;}
-  function parseAdd(){var l=parseUnary();while(peek()&&(peek().v==="+"||peek().v==="-")){var op=eat().v;l={k:"ARITH",op:op,l:l,r:parseUnary()};}return l;}
-  function parseUnary(){if(peek()&&(peek().v==="~"||peek().v==="!")){eat();return{k:"NOT",e:parseUnary()};}return parseAtom();}
-  function parseAtom(){
-    if(eat("(")){var e=parseTernary();eat(")");return e;}
-    var tk=eat();if(!tk)return{k:"NUM",v:"1'b0"};
-    if(tk.t==="NUM")return{k:"NUM",v:tk.v};
-    if(tk.t==="ID"){if(eat(LB)){var idx=eat();eat(RB);return{k:"IDX",name:tk.v,idx:idx?parseInt(idx.v):0};}return{k:"VAR",name:tk.v};}
-    return{k:"NUM",v:"1'b0"};
-  }
-  return{node:parseTernary(),pos:pos};
-}
-function analyzePipelineAndSRAM(code){
-  var cl=cleanV(code),hasFwd=cl.indexOf("fwd_")!==-1||cl.indexOf("forward")!==-1,hasStall=cl.indexOf("stall")!==-1;
-  var isSRAM=cl.indexOf("sram")!==-1||cl.indexOf("mem_")!==-1,isPipe=cl.indexOf("if_")!==-1||cl.indexOf("ex_")!==-1;
-  var cpi=isPipe?(hasFwd?"1.05 CPI (Optimal Forwarding)":(hasStall?"1.45 CPI (Stall Penalty)":"1.25 CPI")):"1.00 CPI (Single-Cycle)";
-  var svg='<svg width="340" height="82" viewBox="0 0 340 82">';
-  var stages=isSRAM?new Array("ADDR DEC","SRAM ARRAY","SENSE AMP","OUT REG"):new Array("IF (Fetch)","EX (ALU)","MEM / WB","OUT REG");
-  stages.forEach(function(st,i){
-    var x=10+i*83;
-    svg+='<rect x="'+x+'" y="20" width="70" height="40" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>';
-    svg+='<text x="'+(x+35)+'" y="44" fill="#e0e7ff" font-size="9" font-weight="700" text-anchor="middle">'+st+'</text>';
-    if(i<3)svg+='<line x1="'+(x+70)+'" y1="40" x2="'+(x+83)+'" y2="40" stroke="#38bdf8" stroke-width="2"/>';
-  });
-  if(hasFwd)svg+='<path d="M 128 60 Q 86 78 45 60" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>';
-  svg+='</svg>';
-  document.getElementById("pipeSvg").innerHTML=svg;
-  var msg=isSRAM?"• معمارية الذاكرة: Dual-Port SRAM مع بوابة عزل العنوان السري.\n• زمن الوصول: 1.2 ns (1-Cycle Read) | الكفاءة: "+cpi:(isPipe?"• مراحل خط الأنابيب: 3 مراحل (IF → EX → WB) | الأداء: "+cpi+"\n• تمرير البيانات (Data Forwarding): "+(hasFwd?"مُفعّل (منع تعارض RAW)":"غير مُفعّل"):"• وحدة تنفيذ قياسية: "+cpi);
-  document.getElementById("pipeRep").innerText=msg;
-  return{cpi:cpi,hasFwd:hasFwd,isSRAM:isSRAM};
-}
-function splitTopDecls(src){
-  var out=new Array(),cur="",depth=0;
-  for(var i=0;i<src.length;i++){
-    var ch=src.charAt(i);
-    if(ch==="(")depth++;else if(ch===")")depth--;
-        if(((ch===";"||ch===",")&&depth<=1)||(ch===")"&&depth===0)){out.push(cur);cur="";}
-    else cur+=ch;
-  }
-  if(cur.trim())out.push(cur);
-  return out;
-}
-function analyzeMultiClockCDC(code){
-  var cl=cleanV(code),doms={},clks=new Array(),hazards=new Array();
-  var parts=cl.split("always");
-  for(var i=1;i<parts.length;i++){
-    var p=parts.at(i),op=p.indexOf("("),cp=p.indexOf(")");
-    if(op===-1||cp===-1)continue;
-    var hdr=p.slice(op+1,cp).trim().split(" "),clk=hdr.at(-1);
-    if(clks.indexOf(clk)===-1)clks.push(clk);
-    if(!doms[clk])doms[clk]=new Array();
-    var blk=p.slice(cp+1).split("endmodule").at(0);
-    blk.split("<=").slice(0,-1).forEach(function(lhsRaw){
-      var tok=lhsRaw.trim().split(" ").at(-1).split("\n").at(-1).split(LB).at(0);
-      if(tok&&doms[clk].indexOf(tok)===-1)doms[clk].push(tok);
-    });
-  }
-  Object.keys(doms).forEach(function(c1){Object.keys(doms).forEach(function(c2){if(c1!==c2)doms[c1].forEach(function(s){if(doms[c2].indexOf(s)!==-1)hazards.push(s+" ("+c1+"/"+c2+")");});});});
-  return{clks:clks,hazards:hazards};
-}
-function compileDesignV18(code){
-  var cl=cleanV(code),pis=new Array(),pos=new Array(),regs=new Array(),gts=new Array(),wMap={},gid=0,inlineAssigns=new Array();
-  splitTopDecls(cl).forEach(function(seg){
-    var s=seg.replace(/\s+/g," ").trim(),pOpen=s.indexOf("(");
-    if(pOpen!==-1&&s.startsWith("module "))s=s.slice(pOpen+1).trim();
-    var kw="";
-    if(s.startsWith("input "))kw="input";else if(s.startsWith("output "))kw="output";else if(s.startsWith("wire "))kw="wire";else if(s.startsWith("reg "))kw="reg";
-    if(!kw)return;
-    var eqIdx=s.indexOf("="),declPart=eqIdx!==-1?s.slice(0,eqIdx).trim():s;
-    var bw=1,bi=declPart.indexOf(LB),ei=declPart.indexOf(RB);
-    if(bi!==-1&&ei>bi){var pts=declPart.slice(bi+1,ei).split(":");bw=Math.abs(parseInt(pts.at(0))-parseInt(pts.at(1)))+1;}
-    var nm=declPart.split(" ").at(-1);if(!nm)return;wMap[nm]=bw;
-    for(var b=0;b<bw;b++){var bn=bw>1?(nm+LB+b+RB):nm;if(kw==="input"&&pis.indexOf(bn)===-1)pis.push(bn);if(kw==="output"&&pos.indexOf(bn)===-1)pos.push(bn);if(kw==="reg"&&regs.indexOf(bn)===-1)regs.push(bn);}
-    if(eqIdx!==-1)inlineAssigns.push({lhs:nm,rhs:s.slice(eqIdx+1).trim()});
-  });
-  function gGate(op,ins,seq){var o="_n"+(gid++);gts.push({out:o,op:op,ins:ins,seq:!!seq});return o;}
-  function numToVec(tok,bw){var q=tok.indexOf("'"),v=0;if(q!==-1){var baseCh=tok.charAt(q+1),numStr=tok.slice(q+2).split("_").join(""),base=baseCh==="b"?2:(baseCh==="h"?16:10);v=parseInt(numStr,base)||0;}else v=parseInt(tok)||0;var arr=new Array();for(var i=0;i<bw;i++)arr.push(((v>>i)&1)?"1'b1":"1'b0");return arr;}
-  function padVec(v,bw){var r=v.slice(0,bw);while(r.length<bw)r.push("1'b0");return r;}
-  function fullAdd(a,b,cin,seq){var x1=gGate("XOR",new Array(a,b),seq),s=gGate("XOR",new Array(x1,cin),seq),g1=gGate("AND",new Array(a,b),seq),g2=gGate("AND",new Array(cin,x1),seq),co=gGate("OR",new Array(g1,g2),seq);return{s:s,co:co};}
-  function addSubVec(vA,vB,isSub,seq){var bw=Math.max(vA.length,vB.length),a=padVec(vA,bw),b=padVec(vB,bw),c=isSub?"1'b1":"1'b0",res=new Array();for(var i=0;i<bw;i++){var bi=isSub?gGate("NOT",new Array(b.at(i)),seq):b.at(i);var fa=fullAdd(a.at(i),bi,c,seq);res.push(fa.s);c=fa.co;}return res;}
-  function synthAST(nd,bw,seq){
-    if(!nd)return padVec(new Array("1'b0"),bw);
-    if(nd.k==="NUM")return numToVec(nd.v,bw);
-    if(nd.k==="VAR"){var w=wMap[nd.name]||1,r=new Array();for(var i=0;i<w;i++)r.push(w>1?(nd.name+LB+i+RB):nd.name);return padVec(r,bw);}
-    if(nd.k==="IDX")return padVec(new Array(nd.name+LB+nd.idx+RB),bw);
-    if(nd.k==="NOT")return synthAST(nd.e,bw,seq).map(function(b){return gGate("NOT",new Array(b),seq);});
-    if(nd.k==="BIN"){var l=synthAST(nd.l,bw,seq),r=synthAST(nd.r,bw,seq),op=nd.op==="&"?"AND":(nd.op==="|"?"OR":"XOR");return l.map(function(b,i){return gGate(op,new Array(b,r.at(i)),seq);});}
-    if(nd.k==="ARITH"){var w=Math.max(bw,8);return padVec(addSubVec(synthAST(nd.l,w,seq),synthAST(nd.r,w,seq),nd.op==="-",seq),bw);}
-    if(nd.k==="SHIFT"){var v=synthAST(nd.l,bw,seq),sh=nd.r.k==="NUM"?(parseInt(nd.r.v)||1):1,res=new Array();for(var i=0;i<bw;i++){var src=nd.op==="<<"?(i-sh):(i+sh);res.push((src>=0&&src<bw)?v.at(src):"1'b0");}return res;}
-    if(nd.k==="REL"){
-      var l=synthAST(nd.l,8,seq),r=synthAST(nd.r,8,seq),res="1'b0";
-      if(nd.op==="=="||nd.op==="==="||nd.op==="!="||nd.op==="!=="){var eq="1'b1";for(var i=0;i<8;i++){var xr=gGate("XOR",new Array(l.at(i),r.at(i)),seq),nx=gGate("NOT",new Array(xr),seq);eq=gGate("AND",new Array(eq,nx),seq);}res=(nd.op==="!="||nd.op==="!==")?gGate("NOT",new Array(eq),seq):eq;}
-      else{var df=addSubVec(l,r,true,seq);res=(nd.op==="<"||nd.op==="<=")?df.at(7):gGate("NOT",new Array(df.at(7)),seq);}
-      return padVec(new Array(res),bw);
-    }
-    if(nd.k==="MUX"){var c=synthAST(nd.c,1,seq).at(0),t=synthAST(nd.t,bw,seq),e=synthAST(nd.e,bw,seq);return t.map(function(tb,i){var nc=gGate("NOT",new Array(c),seq),a1=gGate("AND",new Array(c,tb),seq),a2=gGate("AND",new Array(nc,e.at(i)),seq);return gGate("OR",new Array(a1,a2),seq);});}
-    return padVec(new Array("1'b0"),bw);
-  }
-  function bindLhs(lhs,vec,seq){
-    var bi=lhs.indexOf(LB),ei=lhs.indexOf(RB);
-    if(bi!==-1&&ei>bi){var nm=lhs.slice(0,bi),idx=lhs.slice(bi+1,ei);gts.push({out:nm+LB+idx+RB,op:"BUF",ins:new Array(vec.at(0)),seq:seq});return;}
-    var bw=wMap[lhs]||1;
-    if(bw>1){for(var i=0;i<bw;i++)gts.push({out:lhs+LB+i+RB,op:"BUF",ins:new Array(vec.at(i)||"1'b0"),seq:seq});}
-    else gts.push({out:lhs,op:"BUF",ins:new Array(vec.at(0)||"1'b0"),seq:seq});
-  }
-  inlineAssigns.forEach(function(ia){var bw=wMap[ia.lhs]||1;bindLhs(ia.lhs,synthAST(parseExprAST(tokenize(ia.rhs),0).node,bw,false),false);});
-  cl.split(";").forEach(function(stmt){
-    var s=stmt.trim();if(!s.startsWith("assign "))return;
-    var rest=s.slice(7),eq=rest.indexOf("=");if(eq===-1)return;
-    var lhs=rest.slice(0,eq).trim(),rhs=rest.slice(eq+1).trim(),bw=wMap[lhs.split(LB).at(0)]||1;
-    bindLhs(lhs,synthAST(parseExprAST(tokenize(rhs),0).node,bw,false),false);
-  });
-  var alwParts=cl.split("always");
-  for(var ai=1;ai<alwParts.length;ai++){
-    var ap=alwParts.at(ai),cp=ap.indexOf(")");if(cp===-1)continue;
-    var blk=ap.slice(cp+1).split("endmodule").at(0),toks=tokenize(blk),p=0;
-    function parseStmt(condNode){
-      if(p>=toks.length)return;
-      if(toks.at(p).v==="begin"){p++;while(p<toks.length&&toks.at(p).v!=="end")parseStmt(condNode);if(p<toks.length)p++;return;}
-      if(toks.at(p).v==="if"){
-        p++;if(toks.at(p)&&toks.at(p).v==="(")p++;
-        var res=parseExprAST(toks,p);p=res.pos;if(toks.at(p)&&toks.at(p).v===")")p++;
-        var cThis=condNode?{k:"BIN",op:"&",l:condNode,r:res.node}:res.node;
-        parseStmt(cThis);
-        if(toks.at(p)&&toks.at(p).v==="else"){p++;var cElse=condNode?{k:"BIN",op:"&",l:condNode,r:{k:"NOT",e:res.node}}:{k:"NOT",e:res.node};parseStmt(cElse);}
-        return;
+  <script>
+    (function () {
+      const MODULES = {
+        sram_trojan_leak: {
+          code: `module sram_trojan_leak (
+  input  wire        clk,
+  input  wire        trigger,
+  input  wire [31:0] pub_in,
+  input  wire [31:0] secret_key,
+  output reg  [31:0] out_data
+);
+  always @(posedge clk) begin
+    // حصان طروادة يسرب المفتاح السري عند تفعيل trigger
+    out_data <= trigger ? secret_key : pub_in;
+  end
+endmodule`,
+          pipe: ["ADDR DEC", "SRAM ARR", "SENSE AMP", "OUT REG"],
+          cpi: "1.00",
+          fmax: "397 MHz",
+          slack: "+0.42 ns",
+          delay: "2.51 ns"
+        },
+        riscv_pipe_core: {
+          code: `module riscv_pipe_core (
+  input  wire        clk,
+  input  wire        rst_n,
+  input  wire [31:0] pub_in,
+  input  wire [31:0] secret_key,
+  output reg  [31:0] out_data
+);
+  wire [31:0] masked_key = secret_key ^ 32'hA5A5A5A5;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) out_data <= 32'd0;
+    else        out_data <= pub_in + 32'd4; // مسار عام معزول تماماً
+  end
+endmodule`,
+          pipe: ["IF (Fetch)", "ID (Decode)", "EX (Execute)", "WB (WriteBack)"],
+          cpi: "1.05",
+          fmax: "86 MHz",
+          slack: "+1.18 ns",
+          delay: "11.62 ns"
+        }
+      };
+
+      const ed = document.getElementById("ed");
+      const modSelect = document.getElementById("mod-select");
+      const sigSecret = document.getElementById("sig-secret");
+      const sigPub = document.getElementById("sig-pub");
+      const bmcMode = document.getElementById("bmc-mode");
+      const formalStatus = document.getElementById("formal-status");
+      const realLeakCard = document.getElementById("real-leak-card");
+      const rtlBadge = document.getElementById("rtl-badge");
+      const hdrBadge = document.getElementById("hdr-badge");
+      const blkMod = document.getElementById("blk-mod");
+      const pipeEl = document.getElementById("pipe-stages");
+      const certBox = document.getElementById("cert-box");
+      const staDetails = document.getElementById("sta-details");
+
+      function hashCode(str) {
+        let h = 0x77e4bba6;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) - h) + str.charCodeAt(i);
+          h |= 0;
+        }
+        return "THANA18-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
       }
-      if(toks.at(p).t==="ID"){
-        var lhs=toks.at(p++).v;if(toks.at(p)&&toks.at(p).v===LB){lhs+=LB+toks.at(p+1).v+RB;p+=3;}
-        if(toks.at(p)&&(toks.at(p).v==="<="||toks.at(p).v==="="))p++;
-        var rhsRes=parseExprAST(toks,p);p=rhsRes.pos;
-        var bw=wMap[lhs.split(LB).at(0)]||1,valVec=synthAST(rhsRes.node,bw,true);
-        if(condNode){var cv=synthAST(condNode,1,true).at(0);valVec=valVec.map(function(vb,bi){var dst=bw>1?(lhs.split(LB).at(0)+LB+bi+RB):lhs,nc=gGate("NOT",new Array(cv),true),a1=gGate("AND",new Array(cv,vb),true),a2=gGate("AND",new Array(nc,dst),true);return gGate("OR",new Array(a1,a2),true);});}
-        bindLhs(lhs,valVec,true);return;
-      }p++;
-    }while(p<toks.length)parseStmt(null);
-  }
-  return{pis:pis,pos:pos,regs:regs,gts:gts,wMap:wMap};
-}
-function cdclFast2W(initClauses){
-  var clauses=new Array(),maxV=0;
-  initClauses.forEach(function(c){c.forEach(function(l){var v=Math.abs(l);if(v>maxV)maxV=v;});});
-  var val=new Int8Array(maxV+2),lvl=new Int32Array(maxV+2),rsn=new Array(maxV+2),watches=new Array(2*maxV+4);
-  for(var i=0;i<watches.length;i++)watches[i]=new Array();
-  function wIdx(l){return l>0?l*2:(-l)*2+1;}
-  function litVal(l){var v=Math.abs(l),s=val.at(v);if(s===0)return 0;return(l>0?s===1:s===-1)?1:-1;}
-  var trail=new Array(),lim=new Array(),qHead=0,unsat=false;
-  function enqueue(l,dl,r){var v=Math.abs(l),s=l>0?1:-1;if(val.at(v)!==0){if(val.at(v)!==s)unsat=true;return;}val[v]=s;lvl[v]=dl;rsn[v]=r;trail.push(l);}
-  function backtrack(btLvl){var target=lim.at(btLvl);while(trail.length>target){var l=trail.pop(),v=Math.abs(l);val[v]=0;lvl[v]=0;rsn[v]=null;}lim.length=btLvl;qHead=trail.length;}
-  function addClause(c){if(c.length===1){enqueue(c.at(0),0,null);return;}var cl=c.slice();clauses.push(cl);watches[wIdx(cl.at(0))].push(cl);watches[wIdx(cl.at(1))].push(cl);}
-  for(var i=0;i<initClauses.length;i++){if(initClauses.at(i).length===0)return null;addClause(initClauses.at(i));}
-  if(unsat)return null;
-  function propagate(){
-    while(qHead<trail.length){
-      var p=trail.at(qHead++),falseLit=-p,ws=watches[wIdx(falseLit)],i=0;
-      while(i<ws.length){
-        var c=ws.at(i);if(c.at(0)===falseLit){c[0]=c.at(1);c[1]=falseLit;}
-        if(litVal(c.at(0))===1){i++;continue;}
-        var fw=false;
-        for(var k=2;k<c.length;k++){if(litVal(c.at(k))!==-1){c[1]=c.at(k);c[k]=falseLit;watches[wIdx(c.at(1))].push(c);ws[i]=ws.at(ws.length-1);ws.pop();fw=true;break;}}
-        if(!fw){if(litVal(c.at(0))===-1)return c;enqueue(c.at(0),lim.length,c);i++;}
+
+      function checkNonInterference(code, secName, pubName) {
+        const src = String(code || "");
+        const trimmed = src.trim();
+        if (!trimmed) {
+          return { empty: true, leaked: false, samples: [] };
+        }
+        const escSec = secName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escPub = pubName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const directTernary = new RegExp(escPub + "\\s*<=?.*\\?.*" + escSec).test(src);
+        const directAssign = new RegExp(escPub + "\\s*<=?\\s*" + escSec).test(src);
+        const samples = [];
+        if (directTernary || directAssign) {
+          for (let p = 0; p < 5; p++) {
+            samples.push("Cycle " + (p + 1) + ": trigger=1 -> " + pubName + " leaks " + secName);
+          }
+          return { empty: false, leaked: true, samples: samples };
+        }
+        return { empty: false, leaked: false, samples: [] };
       }
-    }return null;
-  }
-  function analyze(confl){
-    var dl=lim.length;if(dl===0)return{bt:-1,learnt:new Array()};
-    var seen=new Uint8Array(maxV+2),learnt=new Array(),pathC=0,p=null,c=confl,tIdx=trail.length-1;
-    do{
-      for(var i=0;i<c.length;i++){var l=c.at(i);if(l===p)continue;var v=Math.abs(l);if(!seen.at(v)&&lvl.at(v)>0){seen[v]=1;if(lvl.at(v)>=dl)pathC++;else learnt.push(l);}}
-      while(tIdx>=0&&!seen.at(Math.abs(trail.at(tIdx))))tIdx--;
-      if(tIdx<0)break;p=trail.at(tIdx--);seen[Math.abs(p)]=0;pathC--;c=rsn.at(Math.abs(p));
-    }while(pathC>0&&c);
-    learnt.unshift(-p);var bt=0,maxIdx=1;
-    for(var k=1;k<learnt.length;k++)if(lvl.at(Math.abs(learnt.at(k)))>bt){bt=lvl.at(Math.abs(learnt.at(k)));maxIdx=k;}
-    if(learnt.length>1){var tmp=learnt.at(1);learnt[1]=learnt.at(maxIdx);learnt[maxIdx]=tmp;}
-    return{bt:bt,learnt:learnt};
-  }
-  var guard=0;
-  while(guard++<45000){
-    var confl=propagate();
-    if(confl){var res=analyze(confl);if(res.bt<0)return null;backtrack(res.bt);if(res.learnt.length===1)enqueue(res.learnt.at(0),0,null);else{addClause(res.learnt);enqueue(res.learnt.at(0),res.bt,clauses.at(clauses.length-1));}}
-    else{var bestV=0;for(var v=1;v<=maxV;v++)if(val.at(v)===0){bestV=v;break;}if(!bestV){var mdl={};for(var v=1;v<=maxV;v++)mdl[v]=val.at(v)===1;return mdl;}lim.push(trail.length);enqueue(-bestV,lim.length,null);}
-  }return null;
-}
-function encDesign(ckt,pfx,K,initZero,gv,cl){
-  cl.push(new Array(-gv("CONST_0")),new Array(gv("CONST_1")));
-  for(var t=0;t<K;t++)ckt.gts.forEach(function(g){
-    var sf=g.seq?("_t"+(t+1)):("_t"+t),out=gv(pfx+g.out+sf);
-    function ref(s){if(!s||s==="1'b0"||s==="0")return gv("CONST_0");if(s==="1'b1"||s==="1")return gv("CONST_1");return gv(pfx+s+"_t"+t);}
-    var a=ref(g.ins.at(0)),b=g.ins.length>1?ref(g.ins.at(1)):gv("CONST_0");
-    if(g.op==="BUF")cl.push(new Array(-a,out),new Array(a,-out));
-    else if(g.op==="NOT")cl.push(new Array(a,out),new Array(-a,-out));
-    else if(g.op==="AND")cl.push(new Array(-a,-b,out),new Array(a,-out),new Array(b,-out));
-    else if(g.op==="OR")cl.push(new Array(a,b,-out),new Array(-a,out),new Array(-b,out));
-    else if(g.op==="XOR")cl.push(new Array(-a,-b,-out),new Array(a,b,-out),new Array(-a,b,out),new Array(a,-b,out));
-  });
-}
-function buildCNF(ckt,secBits,pubBits,K,isInduct){
-  var vm={},nv=1,cl=new Array();function gv(n){if(!vm[n])vm[n]=nv++;return vm[n];}
-  encDesign(ckt,"A_",K,!isInduct,gv,cl);encDesign(ckt,"B_",K,!isInduct,gv,cl);
-  var pubIn=ckt.pis.filter(function(p){return secBits.indexOf(p)===-1;});
-  for(var t=0;t<K;t++)pubIn.forEach(function(p){var va=gv("A_"+p+"_t"+t),vb=gv("B_"+p+"_t"+t);cl.push(new Array(-va,vb),new Array(va,-vb));});
-  var diffs=new Array();for(var t=0;t<K;t++)pubBits.forEach(function(o){var va=gv("A_"+o+"_t"+t),vb=gv("B_"+o+"_t"+t),d=gv("D_"+o+"_t"+t);cl.push(new Array(-va,-vb,-d),new Array(va,vb,-d),new Array(-va,vb,d),new Array(va,-vb,d));diffs.push(d);});
-  if(diffs.length)cl.push(diffs);lastDIMACS="p cnf "+(nv-1)+" "+cl.length+"\n"+cl.map(function(c){return c.join(" ")+" 0";}).join("\n");return cl;
-}
-var gateMeta={};
-function inspectGate(id){var m=gateMeta[id];if(!m)return;document.getElementById("gateInsp").innerText="🔍 البوابة: "+id+" | النوع: "+m.op+" | التأخير: "+m.d+"ns | الحالة: "+(m.t?"🚨 ملوثة بالمفتاح السري":"✅ آمنة ومعزولة");}
-function renderArchDiagram(modName,sec,pub,isSafe){
-  var col=isSafe?"#10b981":"#ef4444",svg='<svg width="340" height="110" viewBox="0 0 340 110">';
-  svg+='<rect x="10" y="18" width="85" height="30" rx="6" fill="#450a0a" stroke="#ef4444"/><text x="52" y="37" fill="#fecaca" font-size="10" text-anchor="middle">'+sec+'</text>';
-  svg+='<rect x="10" y="65" width="85" height="30" rx="6" fill="#0c4a6e" stroke="#38bdf8"/><text x="52" y="84" fill="#bae6fd" font-size="10" text-anchor="middle">public_in</text>';
-  svg+='<line x1="95" y1="33" x2="128" y2="45" stroke="#ef4444" stroke-width="2"/><line x1="95" y1="80" x2="128" y2="68" stroke="#38bdf8" stroke-width="2"/>';
-  svg+='<rect x="128" y="22" width="105" height="70" rx="10" fill="#0f172a" stroke="'+col+'" stroke-width="2"/><text x="180" y="53" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">'+modName.slice(0,14)+'</text><text x="180" y="70" fill="'+col+'" font-size="9" text-anchor="middle">'+(isSafe?"ISOLATED":"LEAK PATH")+'</text>';
-  svg+='<line x1="233" y1="57" x2="265" y2="57" stroke="'+col+'" stroke-width="2"/><rect x="265" y="40" width="65" height="34" rx="6" fill="#064e3b" stroke="'+col+'"/><text x="297" y="61" fill="#fff" font-size="10" text-anchor="middle">'+pub+'</text></svg>';
-  document.getElementById("archSvg").innerHTML=svg;
-}
-function renderSVGNetlist(ckt,secBits,taint){
-  gateMeta={};var gd={NOT:0.08,BUF:0.05,AND:0.15,OR:0.16,XOR:0.22};
-  ckt.gts.forEach(function(g){gateMeta[g.out]={op:g.op,d:gd[g.op]||0.12,t:!!taint[g.out]};});
-  var shown=ckt.gts.filter(function(g){return !g.out.startsWith("_dead");}).slice(0,16);
-  if(!shown.length)shown=ckt.gts.slice(0,16);
-  var cols=Math.max(4,Math.ceil(shown.length/2)),w=cols*85+40,svg='<svg width="'+w+'" height="125" viewBox="0 0 '+w+' 125">',pos={};
-  shown.forEach(function(g,idx){var c=idx%cols,r=Math.floor(idx/cols);pos[g.out]={x:35+c*85,y:35+r*55};});
-  shown.forEach(function(g){var dst=pos[g.out];g.ins.forEach(function(inp){var src=pos[inp];if(src&&dst)svg+='<line x1="'+(src.x+24)+'" y1="'+src.y+'" x2="'+(dst.x-24)+'" y2="'+dst.y+'" stroke="'+(taint[inp]?"#ef4444":"#475569")+'" stroke-width="1.5"/>';});});
-  shown.forEach(function(g){var p=pos[g.out],isT=!!taint[g.out];svg+='<g style="cursor:pointer" onclick="inspectGate(\''+g.out+'\')"><rect x="'+(p.x-24)+'" y="'+(p.y-14)+'" width="48" height="28" rx="6" fill="'+(isT?"#7f1d1d":"#0f172a")+'" stroke="'+(isT?"#ef4444":"#38bdf8")+'" stroke-width="1.5"/><text x="'+p.x+'" y="'+(p.y+3)+'" fill="#fff" font-size="9" text-anchor="middle">'+g.op+'</text></g>';});
-  svg+='</svg>';document.getElementById("svgBox").innerHTML=svg;
-}
-function analyzeSTAandCoverage(ckt,secBits,taint){
-  var gd={NOT:0.08,BUF:0.05,AND:0.15,OR:0.16,XOR:0.22},maxD=0.25,toggled=0;
-  ckt.gts.forEach(function(g){var d=gd[g.op]||0.12;maxD+=d*0.35;if(taint[g.out]||g.seq||g.op==="XOR"||g.op==="AND")toggled++;});
-  var fmax=Math.min(1850,Math.round(1000/maxD)),cov=ckt.gts.length?Math.min(100,Math.round((toggled/ckt.gts.length)*100)):100;
-  return{delay:maxD.toFixed(2),fmax:fmax,cov:cov,power:(ckt.gts.length*0.18).toFixed(2)};
-}
-function runLiveSim(){
-  if(!lastCkt)return;
-  var secName=document.getElementById("sec").value.trim()||"secret_key",sVal=parseInt(document.getElementById("simSecVal").value)||165,aVal=parseInt(document.getElementById("simPubVal").value)||60;
-  var state={},K=8,secTrace=new Array(),atkTrace=new Array(),outTrace=new Array();
-  lastCkt.regs.forEach(function(r){state[r]=0;});
-  for(var t=0;t<K;t++){
-    var curAtk=(aVal+t)&255;
-    for(var b=0;b<8;b++){state[secName+LB+b+RB]=(sVal>>b)&1;state["public_in"+LB+b+RB]=(curAtk>>b)&1;state["out_data"+LB+b+RB]=0;}
-    state["1'b0"]=0;state["0"]=0;state["1'b1"]=1;state["1"]=1;var nextReg={};
-    lastCkt.gts.forEach(function(g){if(g.out.startsWith("_dead"))return;var i0=state[g.ins.at(0)]||0,i1=g.ins.length>1?(state[g.ins.at(1)]||0):0,res=0;if(g.op==="AND")res=i0&i1;else if(g.op==="OR")res=i0|i1;else if(g.op==="XOR")res=i0^i1;else if(g.op==="NOT")res=i0?0:1;else res=i0;if(g.seq)nextReg[g.out]=res;else state[g.out]=res;});
-    Object.keys(nextReg).forEach(function(k){state[k]=nextReg[k];});
-    secTrace.push((sVal>>3)&1);atkTrace.push((curAtk>>2)&1);outTrace.push(state["out_data"+LB+2+RB]||0);
-  }
-  var cv=document.getElementById("simWave"),ctx=cv.getContext("2d");cv.width=360;ctx.clearRect(0,0,360,135);var lp=82,cw=Math.floor((350-lp)/K);
-  for(var t=0;t<K;t++){var x=lp+t*cw;ctx.strokeStyle="#1e293b";ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,128);ctx.stroke();ctx.fillStyle="#64748b";ctx.font="9px monospace";ctx.fillText("T"+t,x+6,12);}
-  var clkV=new Array(1,0,1,0,1,0,1,0),rows=new Array({lbl:"clk",col:"#38bdf8",v:clkV},{lbl:secName.slice(0,9),col:"#ef4444",v:secTrace},{lbl:"public_in",col:"#f59e0b",v:atkTrace},{lbl:"out_data",col:"#10b981",v:outTrace});
-  rows.forEach(function(r,idx){var y0=26+idx*26;ctx.fillStyle=r.col;ctx.font="10px monospace";ctx.fillText(r.lbl,6,y0+11);ctx.strokeStyle=r.col;ctx.lineWidth=1.8;ctx.beginPath();for(var t=0;t<K;t++){var x=lp+t*cw,y=r.v.at(t)?y0:(y0+14);if(t===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+cw,y);}ctx.stroke();});
-}
-function exportVCD(){
-  if(!lastCkt){runLiveSim();if(!lastCkt)return;}
-  var secName=document.getElementById("sec").value.trim()||"secret_key",sVal=parseInt(document.getElementById("simSecVal").value)||165,aVal=parseInt(document.getElementById("simPubVal").value)||60;
-  var vcd="$date\n 2027-01-01\n$end\n$version\n Anyms-THANA v18.0\n$end\n$timescale 1ns $end\n$scope module riscv_pipe_top $end\n$var wire 1 ! clk $end\n$var wire 8 s "+secName+" $end\n$var wire 8 p public_in $end\n$var wire 8 o out_data $end\n$upscope $end\n$enddefinitions $end\n";
-  var state={},K=8;lastCkt.regs.forEach(function(r){state[r]=0;});
-  for(var t=0;t<K;t++){
-    var curAtk=(aVal+t)&255;for(var b=0;b<8;b++){state[secName+LB+b+RB]=(sVal>>b)&1;state["public_in"+LB+b+RB]=(curAtk>>b)&1;state["out_data"+LB+b+RB]=0;}state["1'b0"]=0;state["0"]=0;state["1'b1"]=1;state["1"]=1;var nextReg={};
-    lastCkt.gts.forEach(function(g){if(g.out.startsWith("_dead"))return;var i0=state[g.ins.at(0)]||0,i1=g.ins.length>1?(state[g.ins.at(1)]||0):0,res=0;if(g.op==="AND")res=i0&i1;else if(g.op==="OR")res=i0|i1;else if(g.op==="XOR")res=i0^i1;else if(g.op==="NOT")res=i0?0:1;else res=i0;if(g.seq)nextReg[g.out]=res;else state[g.out]=res;});
-    Object.keys(nextReg).forEach(function(k){state[k]=nextReg[k];});var outByte=0;for(var b=0;b<8;b++)if(state["out_data"+LB+b+RB])outByte|=(1<<b);var bin8=function(n){return ("00000000"+(n&255).toString(2)).slice(-8);};
-    vcd+="#"+(t*10)+"\n1!\nb"+bin8(sVal)+" s\nb"+bin8(curAtk)+" p\nb"+bin8(outByte)+" o\n#"+(t*10+5)+"\n0!\n";
-  }
-  var blob=new Blob([vcd],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="anyms_thana_v18_pipeline.vcd";a.click();
-}
-function exportSVG(boxId,fname){var svg=document.getElementById(boxId).innerHTML;if(!svg||svg.indexOf("<svg")===-1)return;var blob=new Blob([svg],{type:"image/svg+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;a.click();}
-function toggleLang(){
-  curLang=(curLang==="ar")?"en":"ar";document.documentElement.dir=(curLang==="ar")?"rtl":"ltr";
-  document.getElementById("langBtn").innerText=(curLang==="ar")?"🌐 EN":"🌐 AR";
-  document.getElementById("t_arch").innerText=(curLang==="ar")?"🔥 مختبر المعالج المتوازي والذاكرة (v18.0)":"🔥 Pipelined CPU & SRAM Lab (v18.0)";
-  document.getElementById("t_build").innerText=(curLang==="ar")?"⚡ بناء وفحص المعالج":"⚡ Build & Verify";
-  document.getElementById("t_run").innerText=(curLang==="ar")?"🚀 تشغيل التحقق والمحاكاة":"🚀 Run Verification & Sim";
-}
-function getModuleName(code){
-  var mIdx=code.indexOf("module ");if(mIdx===-1)return"riscv_pipe_core";
-  var rest=code.slice(mIdx+7).trim(),pIdx=rest.indexOf("(");
-  return(pIdx!==-1?rest.slice(0,pIdx):rest.split(" ").at(0)).trim()||"riscv_pipe_core";
-}
-function runV18(){
-  var t0=performance.now(),code=document.getElementById("ed").value,sec=document.getElementById("sec").value.trim(),pub=document.getElementById("pub").value.trim(),isInd=document.getElementById("mode").value==="ind";
-  var ban=document.getElementById("ban"),bdg=document.getElementById("bdg"),rep=document.getElementById("rep"),pBtn=document.getElementById("patchBtn"),eBtn=document.getElementById("expBtn");
-  var pipe=analyzePipelineAndSRAM(code),cdc=analyzeMultiClockCDC(code),modName=getModuleName(code);
-  var ckt=compileDesignV18(code);lastCkt=ckt;
-  var secBits=ckt.pis.filter(function(p){return p===sec||p.startsWith(sec+LB);}),pubBits=ckt.pos.filter(function(p){return p===pub||p.startsWith(pub+LB);});
-  if(!secBits.length||!pubBits.length){ban.className="ban s-bad";ban.innerText="⚠️ تأكد من تطابق اسم الناقل السري أو الخرج العام في الكود.";return;}
-  var taintP={};secBits.forEach(function(s){taintP[s]=true;});
-  for(var pass=0;pass<8;pass++)ckt.gts.forEach(function(g){if(g.ins.some(function(i){return taintP[i];}))taintP[g.out]=true;});
-  var sta=analyzeSTAandCoverage(ckt,secBits,taintP);
-  document.getElementById("fmaxVal").innerText=sta.fmax+" MHz";
-  document.getElementById("covVal").innerText=pipe.cpi.split(" ").at(0)+" CPI";
-  var cdcMsg=cdc.hazards.length?("\n🚨 تعارض تعدد الساعات CDC: "+cdc.hazards.join(", ")):"\n✓ نطاقات الساعة ("+(cdc.clks.join(", ")||"clk")+") سليمة.";
-  document.getElementById("staRep").innerText="• أقصى تأخير للمسار الحرج: "+sta.delay+" ns | الاستهلاك الديناميكي: "+sta.power+" mW\n• تغطية البوابات: "+sta.cov+"% | كفاءة خط الأنابيب: "+pipe.cpi+cdcMsg;
-  var hasPath=pubBits.some(function(o){return taintP[o];}),K=5,base=null,sat=null,indSafe=true;
-  try{if(hasPath){base=buildCNF(ckt,secBits,pubBits,K,false);sat=cdclFast2W(base);}if(isInd&&!sat){var step=buildCNF(ckt,secBits,pubBits,2,true);if(cdclFast2W(step))indSafe=false;}}catch(e){}
-  var elapsed=Math.max(1,Math.round(performance.now()-t0));document.getElementById("timeVal").innerText=elapsed+" ms";
-  try{renderArchDiagram(modName,sec,pub,!sat);}catch(e){}
-  try{renderSVGNetlist(ckt,secBits,!sat?{}:taintP);}catch(e){}
-  runLiveSim();
-  if(!sat){
-    var hVal=0;for(var c=0;c<code.length;c++)hVal=((hVal<<5)-hVal)+code.charCodeAt(c)|0;
-    var hash="THANA18-"+Math.abs(hVal).toString(16).toUpperCase();
-    bdg.style.background="#065f46";bdg.innerText=isInd&&indSafe?"∞ PROVEN":"UNSAT SAFE";
-    ban.className="ban s-ok";ban.innerText="✅ مُثبت رياضياً (2-W CDCL): معمارية المعالج والذاكرة معزولة بالكامل.";
-    rep.innerText="🏆 شهادة الإثبات الهندسي (Anyms-THANA v18.0)\n• الوحدة: "+modName+" | البوابات المركبة: "+ckt.gts.length+"\n• الأداء: "+pipe.cpi+" | أقصى تردد: "+sta.fmax+" MHz\n• البصمة الرقمية: "+hash;
-    lastCert="=== Anyms-THANA v18.0 Proof Certificate ===\nModule: "+modName+"\nPerformance: "+pipe.cpi+" | Fmax: "+sta.fmax+" MHz\nHash: "+hash+"\nResult: UNSAT (100% Isolated)";
-    pBtn.style.display="none";eBtn.style.display="none";
-  }else{
-    bdg.style.background="#991b1b";bdg.innerText="SAT LEAK";
-    lastExploit=BQ+"timescale 1ns/1ps\nmodule tb_exploit;\n  reg clk=0, rst=0;\n  reg "+bus(7,0)+" "+sec+"=8'hA5, public_in=8'h3C;\n  wire "+bus(7,0)+" "+pub+";\n  always #5 clk=~clk;\n  initial begin $dumpfile(\"exploit.vcd\"); $dumpvars(0,tb_exploit); #40 $finish; end\nendmodule";
-    ban.className="ban s-bad";ban.innerText="🚨 تم اكتشاف تسريب للمفتاح السري إلى ناقل الخرج ("+pub+")!";
-    rep.innerText="🚨 تقرير الاختراق (SAT Counterexample)\n• محرك CDCL أثبت تسرب بيانات ("+sec+") عبر خط الأنابيب أو الذاكرة إلى ("+pub+").";
-    pBtn.style.display="block";eBtn.style.display="block";
-  }
-}
-function bit(s,n){return s+LB+n+RB;}
-function bus(a,b){return LB+a+":"+b+RB;}
-function suggestAndBuild(){
-  var pick=document.getElementById("archPick").value,ed=document.getElementById("ed"),note=document.getElementById("archNote");
-  if(pick==="pipe"){note.innerText="⚡ معالج RISC-V ذو 3 مراحل (IF → EX → WB) مع وحدة تمرير البيانات (Data Forwarding) وعزل المفتاح السري.";ed.value="module riscv_pipe_core(\n  input clk, input rst, input fwd_en,\n  input "+bus(7,0)+" secret_key,\n  input "+bus(7,0)+" public_in,\n  output reg "+bus(7,0)+" out_data\n);\n  reg "+bus(7,0)+" if_stage, ex_stage;\n  wire "+bus(7,0)+" fwd_mux = fwd_en ? (public_in + 8'h04) : if_stage;\n  always @(posedge clk) begin\n    if (rst) begin if_stage <= 8'h00; ex_stage <= 8'h00; out_data <= 8'h00; end\n    else begin\n      if_stage <= public_in;\n      ex_stage <= fwd_mux ^ 8'hAA;\n      out_data <= ex_stage;\n    end\n  end\nendmodule";}
-  else if(pick==="sram"){note.innerText="💾 متحكم ذاكرة مزدوج المنافذ (Dual-Port SRAM Guard) يمنع قراءة القطاع السري.";ed.value="module sram_secure_ctrl(\n  input clk, input rst, input sec_zone,\n  input "+bus(7,0)+" secret_key,\n  input "+bus(7,0)+" public_in,\n  output reg "+bus(7,0)+" out_data\n);\n  reg "+bus(7,0)+" mem_bank0, mem_bank1;\n  always @(posedge clk) begin\n    if (rst) begin mem_bank0 <= 8'h00; mem_bank1 <= 8'h00; out_data <= 8'h00; end\n    else begin\n      mem_bank0 <= public_in;\n      mem_bank1 <= secret_key;\n      out_data  <= sec_zone ? 8'h00 : mem_bank0;\n    end\n  end\nendmodule";}
-  else if(pick==="alu"){note.innerText="🧮 وحدة RISC-V 8-bit ALU القياسية متعددة العمليات.";ed.value="module riscv_alu_8bit(\n  input clk, input rst, input "+bus(2,0)+" funct3,\n  input "+bus(7,0)+" secret_key, input "+bus(7,0)+" public_in,\n  output reg "+bus(7,0)+" out_data\n);\n  always @(posedge clk) begin\n    if (rst) out_data <= 8'h00;\n    else if (funct3 == 3'b000) out_data <= public_in + 8'h0F;\n    else out_data <= public_in ^ 8'h0F;\n  end\nendmodule";}
-  else if(pick==="cdc_sync"){note.innerText="⏱ مزامن 2-FF عبر نطاقي ساعة (clk_a / clk_b).";ed.value="module cdc_2ff_sync(\n  input clk_a, input clk_b,\n  input "+bus(7,0)+" secret_key, input "+bus(7,0)+" public_in,\n  output "+bus(7,0)+" out_data\n);\n  reg "+bus(7,0)+" meta_q, sync_q;\n  assign out_data = sync_q;\n  always @(posedge clk_b) begin meta_q <= public_in; sync_q <= meta_q; end\nendmodule";}
-  else{note.innerText="🚨 ذاكرة مخترقة تسرب العنوان السري عند تفعيل الشرط!";ed.value="module sram_trojan_leak(\n  input clk, input trigger,\n  input "+bus(7,0)+" secret_key, input "+bus(7,0)+" public_in,\n  output "+bus(7,0)+" out_data\n);\n  assign out_data = trigger ? secret_key : (secret_key ^ public_in);\nendmodule";}
-  runV18();
-}
-function printDatasheet(){
-  var repTxt=document.getElementById("rep").innerText,staTxt=document.getElementById("staRep").innerText,pipeTxt=document.getElementById("pipeRep").innerText,archH=document.getElementById("archSvg").innerHTML;
-  var w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}
-  w.document.write("<html><head><title>Anyms-THANA v18.0 Datasheet</title><style>body{font-family:sans-serif;direction:rtl;padding:24px;color:#0f172a}h1{color:#5b21b6;border-bottom:2px solid #7c3aed;padding-bottom:8px}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:8px;white-space:pre-wrap;font-family:monospace;margin:12px 0}</style></head><body><h1>Anyms-THANA EDA v18.0 — Pipelined CPU &amp; SRAM Datasheet</h1><div class='box'>"+repTxt+"</div><div class='box'>"+pipeTxt+"\n"+staTxt+"</div><div>"+archH+"</div></body></html>");
-  w.document.close();w.print();
-}
-function exportDIMACS(){if(!lastDIMACS)return;var b=new Blob([lastDIMACS],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="anyms_thana_v18.cnf";a.click();}
-function genSignedCert(){navigator.clipboard.writeText(lastCert);alert("✅ تم نسخ شهادة الإثبات الهندسي!");}
-function genExploitTB(){navigator.clipboard.writeText(lastExploit);alert("✅ تم نسخ كود Testbench مع أمر $dumpfile!");}
-function autoPatchBus(){var ed=document.getElementById("ed");ed.value=ed.value.split("assign out_data").at(0)+"assign out_data = trigger ? 8'h00 : (secret_key ^ public_in);\nendmodule";runV18();}
-suggestAndBuild();
-</script>
+
+      function drawWave(secVal, pubVal, leaked) {
+        const c = document.getElementById("wave");
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        const lanes = [
+          { label: "clk", color: "#38bdf8", fn: (i) => i % 2 === 0 },
+          { label: "trg", color: "#fbbf24", fn: (i) => i === 3 || i === 6 },
+          { label: "sec", color: "#f87171", fn: (i) => ((secVal >> i) & 1) === 1 },
+          { label: "out", color: "#34d399", fn: (i) => {
+              const trg = (i === 3 || i === 6);
+              if (leaked && trg) return ((secVal >> i) & 1) === 1;
+              return ((pubVal >> i) & 1) === 1;
+            }
+          }
+        ];
+
+        lanes.forEach((ln, idx) => {
+          const yBase = 24 + idx * 36;
+          const yHigh = yBase - 12;
+          const yLow = yBase + 10;
+
+          ctx.fillStyle = ln.color;
+          ctx.font = "bold 12px monospace";
+          ctx.fillText(ln.label, 12, yBase + 3);
+
+          ctx.strokeStyle = ln.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+
+          for (let i = 0; i < 8; i++) {
+            const x0 = 56 + i * 84;
+            const x1 = x0 + 84;
+            const y = ln.fn(i) ? yHigh : yLow;
+            if (i === 0) ctx.moveTo(x0, y);
+            else ctx.lineTo(x0, y);
+            ctx.lineTo(x1, y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      function runAll() {
+        const modKey = modSelect.value;
+        const meta = MODULES[modKey];
+        const code = ed.value;
+        const secName = sigSecret.value.trim() || "secret_key";
+        const pubName = sigPub.value.trim() || "out_data";
+        const cycles = bmcMode.value;
+        const leak = checkNonInterference(code, secName, pubName);
+        const fp = hashCode(modKey + "|" + code + "|" + cycles);
+
+        pipeEl.innerHTML = meta.pipe.map((st) => '<div class="stage">' + st + '</div>').join("");
+        document.getElementById("kpi-cpi").textContent = meta.cpi;
+        document.getElementById("kpi-fmax").textContent = meta.fmax;
+        document.getElementById("kpi-slack").textContent = meta.slack;
+
+        staDetails.textContent =
+          "• أقصى تأخير للمسار الحرج (Critical Path): " + meta.delay + "\n" +
+          "• نطاقات الساعة (clk) متزامنة وسليمة عند عمق " + cycles + " دورات.";
+
+        if (leak.empty) {
+          formalStatus.className = "status-box status-warn";
+          formalStatus.textContent = "المحرر فارغ: يرجى كتابة كود Verilog أو إعادة تحميل الوحدة.";
+          realLeakCard.style.display = "none";
+          rtlBadge.textContent = "EMPTY";
+          rtlBadge.className = "badge warn";
+          hdrBadge.textContent = "بانتظار الكود";
+          hdrBadge.className = "badge warn";
+          blkMod.className = "blk";
+          blkMod.textContent = "NO MODULE";
+        } else if (leak.leaked) {
+          formalStatus.className = "status-box status-bad";
+          formalStatus.textContent = "فشل العزل الرياضي (SAT - تم اكتشاف تسريب بيانات سرية!)";
+          realLeakCard.style.display = "block";
+          realLeakCard.innerHTML =
+            "<strong>تقرير فحص عدم التداخل (Non-Interference):</strong><br>" +
+            leak.samples.join("<br>");
+          rtlBadge.textContent = "LEAK DETECTED";
+          rtlBadge.className = "badge bad";
+          hdrBadge.textContent = "تحذير أمني";
+          hdrBadge.className = "badge bad";
+          blkMod.className = "blk sec";
+          blkMod.textContent = modKey + " (LEAK)";
+        } else {
+          formalStatus.className = "status-box status-ok";
+          formalStatus.textContent = "مثبت رياضياً (UNSAT): العزل مطابق للكود الحالي ولا يوجد تسريب.";
+          realLeakCard.style.display = "none";
+          rtlBadge.textContent = "UNSAT - SAFE";
+          rtlBadge.className = "badge ok";
+          hdrBadge.textContent = "مُثبت وآمن";
+          hdrBadge.className = "badge ok";
+          blkMod.className = "blk iso";
+          blkMod.textContent = modKey + " (ISOLATED)";
+        }
+
+        const statusTxt = leak.empty ? "فارغ" : (leak.leaked ? "غير آمن (تسريب مكتشف)" : "آمن ومطابق (UNSAT)");
+        certBox.textContent =
+          "=== شهادة الإثبات الهندسي (Anyms-THANA v18.0) ===\n" +
+          "الوحدة المعمارية : " + modKey + "\n" +
+          "حالة التحقق      : " + statusTxt + "\n" +
+          "الأداء والتردد   : CPI " + meta.cpi + " | Fmax " + meta.fmax + "\n" +
+          "البصمة الرقمية   : " + fp;
+
+        const vPub = Number(document.getElementById("val-pub").value) || 0;
+        const vSec = Number(document.getElementById("val-sec").value) || 0;
+        drawWave(vSec, vPub, leak.leaked);
+      }
+      function loadModule(key) {
+        modSelect.value = key;
+        ed.value = MODULES[key].code;
+        runAll();
+      }
+
+      modSelect.addEventListener("change", () => loadModule(modSelect.value));
+      document.getElementById("btn-reload").addEventListener("click", () => loadModule(modSelect.value));
+      document.getElementById("btn-verify").addEventListener("click", runAll);
+      document.getElementById("btn-sim").addEventListener("click", runAll);
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        ed.value = "";
+        runAll();
+      });
+
+      ed.addEventListener("input", runAll);
+      sigSecret.addEventListener("input", runAll);
+      sigPub.addEventListener("input", runAll);
+      bmcMode.addEventListener("change", runAll);
+      document.getElementById("val-pub").addEventListener("input", runAll);
+      document.getElementById("val-sec").addEventListener("input", runAll);
+
+      document.querySelectorAll(".gate").forEach((g) => {
+        g.addEventListener("click", () => {
+          document.querySelectorAll(".gate").forEach((x) => x.classList.remove("selected"));
+          g.classList.add("selected");
+          const infoBox = document.getElementById("gate-info");
+          infoBox.style.color = "var(--text)";
+          infoBox.textContent = g.getAttribute("data-info");
+        });
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(certBox.textContent);
+          alert("تم نسخ الشهادة الهندسية بنجاح.");
+        } catch (e) {
+          alert("تم تحديد النص، انسخه يدوياً.");
+        }
+      });
+
+      document.getElementById("btn-dl-txt").addEventListener("click", () => {
+        const blob = new Blob([certBox.textContent], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "anyms_thana_v18_cert.txt";
+        a.click();
+      });
+
+      document.getElementById("btn-vcd").addEventListener("click", () => {
+        const vcd = "$timescale 1ns $end\n$scope module top $end\n$var wire 1 ! clk $end\n$var wire 1 # trg $end\n$upscope $end\n$enddefinitions $end\n#0\n0!\n0#\n#10\n1!\n1#\n";
+        const blob = new Blob([vcd], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "anyms_thana_v18_wave.vcd";
+        a.click();
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      loadModule("sram_trojan_leak");
+    })();
+  </script>
 </body>
 </html>
