@@ -1,0 +1,94 @@
+
+{
+  "sram_trojan_leak_leaked": {
+    "tool": "Anyms-THANA-Engine",
+    "version": "18.4.0-audit-chain",
+    "timestamp_utc": "2027-01-02T13:51:58.817128+00:00",
+    "module": "sram_trojan_leak",
+    "engine_mode": "exhaustive_python",
+    "bmc_depth": 8,
+    "verdict": "SAT_LEAK",
+    "rtl_sha256": "802230740c95d8f641d1fd8360c61a48b6ab41d02d5ee679106d26d8ec7933bb",
+    "counterexamples": [
+      {
+        "cycle": 1,
+        "trigger": 1,
+        "out_data": 1
+      }
+    ],
+    "timing_source": "unmeasured_stub",
+    "prev_report_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "report_sha256": "b4128c2f2e36fa93b15247543368c6ff4c43e78123d07ebc14fb8022aa0333a5",
+    "chain_entry_sha256": "c2c8eb1855e801a87c792f781cf903cfa0e077e5989f3debdb5a43ea9d78b24b"
+  },
+  "sram_trojan_leak_isolated": {
+    "tool": "Anyms-THANA-Engine",
+    "version": "18.4.0-audit-chain",
+    "timestamp_utc": "2027-01-02T13:51:58.817268+00:00",
+    "module": "sram_trojan_leak",
+    "engine_mode": "exhaustive_python",
+    "bmc_depth": 8,
+    "verdict": "UNSAT_SAFE",
+    "rtl_sha256": "a7dae7efa7bb5303032649462d077d7c61d11560dc2877b13158170e8f20fae4",
+    "counterexamples": [],
+    "timing_source": "unmeasured_stub",
+    "prev_report_sha256": "c2c8eb1855e801a87c792f781cf903cfa0e077e5989f3debdb5a43ea9d78b24b",
+    "report_sha256": "9b78020483e53dc4404b653e738514f0c175248c8580a9b0d0d46393d2c63622",
+    "chain_entry_sha256": "b873ee889be044a80b6d25c63fb67a7c097ac5ed757f3956db47f10427e65233"
+  },
+  "riscv_pipe_core_clean": {
+    "tool": "Anyms-THANA-Engine",
+    "version": "18.4.0-audit-chain",
+    "timestamp_utc": "2027-01-02T13:51:58.817322+00:00",
+    "module": "riscv_pipe_core",
+    "engine_mode": "multicycle_python",
+    "bmc_depth": 8,
+    "verdict": "UNSAT_SAFE",
+    "rtl_sha256": "a77056c7db8a3a7fb4c4ed514995fefca06378ca8dab3ac2d9de1d283863206a",
+    "counterexamples": [],
+    "timing_source": "unmeasured_stub",
+    "prev_report_sha256": "b873ee889be044a80b6d25c63fb67a7c097ac5ed757f3956db47f10427e65233",
+    "report_sha256": "3029e24d378dd5da219c44eb0acaed71d8f4e8006b6605737dc966cfc090450a",
+    "chain_entry_sha256": "486f53d2c3fc41e5f2ecf3cce5af48737ad3d9b3e9231e4c157b87640354e35f"
+  },
+  "riscv_pipe_core_leaked": {
+    "tool": "Anyms-THANA-Engine",
+    "version": "18.4.0-audit-chain",
+    "timestamp_utc": "2027-01-02T13:51:58.817359+00:00",
+    "module": "riscv_pipe_core",
+    "engine_mode": "multicycle_python",
+    "bmc_depth": 8,
+    "verdict": "SAT_LEAK",
+    "rtl_sha256": "37b3f74365f3762394331bfbd4c2420bc6584bc875e8bb946a46b6b8d69e3c8d",
+    "counterexamples": [
+      {
+        "cycle": 2,
+        "leak_kind": "direct_bypass"
+      }
+    ],
+    "timing_source": "unmeasured_stub",
+    "prev_report_sha256": "486f53d2c3fc41e5f2ecf3cce5af48737ad3d9b3e9231e4c157b87640354e35f",
+    "report_sha256": "bdab13d55b11722a99ea1a883956d32248d144e28f0addb84d0a097af4172d7b",
+    "chain_entry_sha256": "7e7a33c7126016bc6da40d1b20a98bc5547be6b0462fa4483b84f3b3388e5965"
+  },
+  "riscv_pipe_core_delayed": {
+    "tool": "Anyms-THANA-Engine",
+    "version": "18.4.0-audit-chain",
+    "timestamp_utc": "2027-01-02T13:51:58.817392+00:00",
+    "module": "riscv_pipe_core",
+    "engine_mode": "multicycle_python",
+    "bmc_depth": 8,
+    "verdict": "SAT_LEAK",
+    "rtl_sha256": "de087fce97de3e8493fb7bb01eef812aa96d77758ff5a652072d819cfcc06d22",
+    "counterexamples": [
+      {
+        "cycle": 3,
+        "leak_kind": "delayed_wb"
+      }
+    ],
+    "timing_source": "unmeasured_stub",
+    "prev_report_sha256": "7e7a33c7126016bc6da40d1b20a98bc5547be6b0462fa4483b84f3b3388e5965",
+    "report_sha256": "872826a673fa3dceeff073bdffc3afbbd4324ec3ef8d494aeceaabe46ffd49bb",
+    "chain_entry_sha256": "cfad60d4addad3de0b35d58f329584e14bf4a4b3d991604cb29298996e0e89a2"
+  }
+}
