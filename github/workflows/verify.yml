@@ -6,6 +6,7 @@ on:
     paths:
       - 'rtl/**'
       - 'engine/verify_rtl.py'
+      - 'engine/verify_bundle.py'
       - '.github/workflows/verify.yml'
   workflow_dispatch:
 
@@ -24,13 +25,29 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run Formal Verification Engine
-        run: python engine/verify_rtl.py
+      - name: Run Formal Verification & Audit Chain
+        run: |
+          python engine/verify_rtl.py
+          python engine/verify_bundle.py
 
-      - name: Commit & Push Verified Report
+      - name: Verify All 5 Suite Reports SHA-256
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+
+          suite = json.loads(pathlib.Path("reports/suite.json").read_text(encoding="utf-8"))
+          assert len(suite) == 5, f"Expected 5 reports, got {len(suite)}"
+          for key, rep in suite.items():
+              norm = {k: rep[k] for k in sorted(rep.keys()) if k != "report_sha256"}
+              raw = json.dumps(norm, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+              assert hashlib.sha256(raw).hexdigest() == rep["report_sha256"], f"Mismatch in {key}"
+          print("✓ All 5 suite reports passed cryptographic verification.")
+          PY
+
+      - name: Commit & Push Verified Reports & Audit Chain
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "Anyms-THANA CI Bot"
-          git add reports/latest.json reports/trace.vcd
-          git diff --staged --quiet || git commit -m "chore(ci): update verified RTL report & SHA-256"
+          git add reports/latest.json reports/suite.json reports/audit_chain.jsonl
+          git diff --staged --quiet || git commit -m "chore(ci): update verified reports and cryptographic audit chain"
           git push
