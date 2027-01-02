@@ -5,7 +5,7 @@ on:
   push:
     branches: [ main, master ]
     paths:
-      - "scripts/**"
+      - "engine/**"
       - "testbench/**"
       - "v21.html"
       - ".github/workflows/anyms_thana_v21.yml"
@@ -26,10 +26,10 @@ jobs:
           python-version: "3.11"
 
       - name: Build v21 Bundle & Replayable Witness
-        run: python3 scripts/build_bundle_v21.py --out-dir dist/v21
+        run: python3 engine/build_bundle_v21.py --out-dir dist/v21
 
       - name: Verify v21 Bundle, Chain, Policy & Timestamps
-        run: python3 scripts/verify_bundle.py --bundle dist/v21/bundle_v21.json --chain dist/v21/audit_chain.jsonl
+        run: python3 engine/verify_bundle.py --bundle dist/v21/bundle_v21.json --chain dist/v21/audit_chain.jsonl
 
       - name: Install Icarus Verilog (Optional RTL Replay)
         continue-on-error: true
@@ -58,4 +58,3 @@ jobs:
             dist/v21/rtl/riscv_pipe_core.v
             dist/v21/simulation_log.txt
             dist/v21/simulation_log.sha256
-
