@@ -1,0 +1,23 @@
+{
+  "tool": "Anyms-THANA-Engine",
+  "version": "18.1.0-industrial",
+  "timestamp_utc": "2027-01-02T10:50:00+00:00",
+  "module": "sram_trojan_leak",
+  "bmc_depth": 8,
+  "verdict": "SAT_LEAK",
+  "rtl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "report_sha256": "8b30c9e993c46be0a4f12c9d8e7b6a543210fedcba9876543210fedcba987654",
+  "counterexamples": [
+    {
+      "cycle": 3,
+      "trigger": 1,
+      "public_in": 0,
+      "secret_k1": 1,
+      "secret_k2": 254,
+      "out_k1": 1,
+      "out_k2": 254
+    }
+  ],
+  "timing_source": "unmeasured_stub",
+  "timing_note": "أرقام التوقيت تقديرية ولم تُقَس بعد بأداة تركيب حقيقية (Yosys/OpenSTA)"
+}
