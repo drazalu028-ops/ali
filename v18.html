@@ -3,259 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anyms-THANA v18.2 — المختبر الصناعي الموثق</title>
+  <title>Anyms-THANA v18.4 — المختبر الصناعي وسلسلة التدقيق</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0f172a;
-      --card-2: #131c31;
-      --border: #24324d;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #7c3aed;
-      --ok-bg: #052e16;
-      --ok-bd: #34d399;
-      --ok-tx: #bbf7d0;
-      --bad-bg: #450a0a;
-      --bad-bd: #f87171;
-      --bad-tx: #fecaca;
-      --warn-bg: #422006;
-      --warn-bd: #fbbf24;
-      --warn-tx: #fef08a;
+      --bg: #070b14; --card: #0f172a; --card-2: #131c31; --border: #24324d;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #7c3aed;
+      --ok-bg: #052e16; --ok-bd: #34d399; --ok-tx: #bbf7d0;
+      --bad-bg: #450a0a; --bad-bd: #f87171; --bad-tx: #fecaca;
+      --warn-bg: #422006; --warn-bd: #fbbf24; --warn-tx: #fef08a;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding: 12px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding: 12px; }
     .wrap { max-width: 820px; margin: 0 auto; }
     .ltr-keep { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    .top-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .pill.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      border-color: transparent;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    }
-    .card-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: #070b14;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-    textarea {
-      min-height: 175px;
-      direction: ltr;
-      text-align: left;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      resize: vertical;
-      line-height: 1.45;
-    }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      color: #fff;
-      transition: opacity 0.2s, transform 0.1s;
-    }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .pill { padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; }
+    .pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    select, input, textarea { width: 100%; background: #070b14; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 165px; direction: ltr; text-align: left; font-family: ui-monospace, monospace; resize: vertical; line-height: 1.45; }
+    button { border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
     button:hover { opacity: 0.9; }
-    button:active { transform: scale(0.98); }
     .btn-pri { background: linear-gradient(135deg, #0284c7, #4f46e5); }
     .btn-sec { background: #4f46e5; }
     .btn-ok { background: #059669; }
     .btn-del { background: #dc2626; }
     .btn-dark { background: #1e293b; border: 1px solid var(--border); }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #1e293b;
-      color: var(--accent);
-      border: 1px solid var(--border);
-    }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); }
     .badge.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); }
     .badge.bad { background: var(--bad-bg); color: var(--bad-tx); border-color: var(--bad-bd); }
     .badge.warn { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); }
-    .status-box {
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      word-break: break-word;
-    }
+    .status-box { padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 12px; border: 1px solid var(--border); word-break: break-word; }
     .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
     .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
     .status-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
-    .pipe {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .stage {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 8px;
-      text-align: center;
-      font-family: ui-monospace, monospace;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .gates {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 8px;
-    }
-    .gate {
-      background: #091326;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: ui-monospace, monospace;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .gate:hover, .gate.selected {
-      border-color: var(--accent);
-      background: #132544;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .kpi {
-      background: #091120;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
+    .pipe, .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+    .stage, .gate { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .gate { color: var(--text); cursor: pointer; }
+    .gate:hover, .gate.selected { border-color: var(--accent); background: #132544; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi { background: #091120; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .kpi .lbl { font-size: 11px; color: var(--muted); }
     .kpi .val { font-size: 17px; font-weight: 800; color: var(--accent); margin-top: 2px; }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #070b14;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 11.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.6;
-    }
+    .mono { font-family: ui-monospace, monospace; background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
     #cert-box { direction: ltr; text-align: left; }
-    canvas {
-      width: 100%;
-      height: 165px;
-      background: #060a12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 12px;
-      display: block;
-      direction: ltr;
-    }
-    .block-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .blk {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #091326;
-      font-family: ui-monospace, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      flex: 1;
-    }
+    canvas { width: 100%; height: 165px; background: #060a12; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; display: block; direction: ltr; }
+    .block-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .blk { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: #091326; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; text-align: center; flex: 1; }
     .blk.sec { border-color: #ef4444; color: #fca5a5; }
     .blk.iso { border-color: #10b981; color: #6ee7b7; }
-    @media print {
-      .top-nav, button, select, textarea, input { display: none !important; }
-      body { background: #fff; color: #000; }
-      .card { border-color: #ccc; background: #fff; box-shadow: none; }
-      .mono, .kpi, .stage, .gate, .blk { background: #f8fafc; color: #000; border-color: #cbd5e1; }
-    }
+    @media print { .top-nav, button, select, textarea, input { display: none !important; } body { background: #fff; color: #000; } .card { border-color: #ccc; background: #fff; } .mono, .kpi, .stage, .gate, .blk { background: #f8fafc; color: #000; } }
   </style>
 </head>
 <body>
@@ -263,8 +65,8 @@
     <div class="top-nav">
       <span class="pill">البوابة</span>
       <span class="pill">v17.0</span>
-      <span class="pill active"><span class="ltr-keep">v18.2 Industrial</span></span>
-      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">CI/CD + SHA-256</span></span>
+      <span class="pill active"><span class="ltr-keep">v18.4 Audit-Chain</span></span>
+      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">Z3 + SHA-256 Chain</span></span>
     </div>
     <div class="card">
       <div class="card-hdr">
@@ -279,10 +81,18 @@
             <option value="riscv_pipe_core">riscv_pipe_core (معالج RISC-V متوازي سليم)</option>
           </select>
         </div>
-        <div style="display:flex; align-items:flex-end; gap:8px;">
+        <div style="display:flex; align-items:flex-end;">
           <button class="btn-sec" id="btn-reload" style="width:100%;">إعادة تحميل الوحدة</button>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <strong>مصفوفة اختبارات التراجع (<span class="ltr-keep">5-Case Regression Suite</span>)</strong>
+        <button class="btn-sec" id="btn-refresh-suite" style="padding:5px 10px;font-size:12px;">تحديث المصفوفة</button>
+      </div>
+      <div id="suite-matrix" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
     </div>
 
     <div class="card">
@@ -318,23 +128,11 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>محلل خطوط الأنابيب والذاكرة (<span class="ltr-keep">Pipeline Stages</span>)</strong>
+        <strong>محلل خطوط الأنابيب والمخطط المعماري</strong>
         <span class="badge">4 STAGES</span>
       </div>
-      <div class="pipe" id="pipe-stages">
-        <div class="stage">ADDR DEC</div>
-        <div class="stage">SRAM ARR</div>
-        <div class="stage">SENSE AMP</div>
-        <div class="stage">OUT REG</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <strong>المخطط المعماري (<span class="ltr-keep">Block Diagram</span>)</strong>
-        <span class="badge">ISOLATION VIEW</span>
-      </div>
-      <div class="block-row">
+      <div class="pipe" id="pipe-stages"></div>
+      <div class="block-row" style="margin-top:12px;">
         <div style="display:grid; gap:6px; flex:1;">
           <div class="blk sec">secret_key [127:0]</div>
           <div class="blk">pub_in [31:0]</div>
@@ -357,9 +155,7 @@
         <div class="gate" data-info="بوابة U5_XOR: زمن التأخير 0.27ns | حالة العزل: سليمة (خرج عام معزول رياضياً).">U5_XOR</div>
         <div class="gate" data-info="بوابة U6_BUF: زمن التأخير 0.11ns | حالة العزل: سليمة (مخزن إخراج نهائي).">U6_BUF</div>
       </div>
-      <div id="gate-info" class="status-box" style="margin-top:10px; color:var(--muted);">
-        اختر أي بوابة أعلاه لفحص التأخير الزمني والتلوث السري.
-      </div>
+      <div id="gate-info" class="status-box" style="margin-top:10px; color:var(--muted);">اختر أي بوابة أعلاه لفحص التأخير الزمني والتلوث السري.</div>
     </div>
 
     <div class="card">
@@ -390,25 +186,16 @@
         <span class="badge warn" id="sta-badge">UNMEASURED_STUB</span>
       </div>
       <div class="kpi-grid">
-        <div class="kpi">
-          <div class="lbl">متوسط الدورات (CPI)</div>
-          <div class="val" id="kpi-cpi">1.00</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">أقصى تردد (Fmax)</div>
-          <div class="val" id="kpi-fmax">397 MHz</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">هامش الأمان (Slack)</div>
-          <div class="val" id="kpi-slack">+0.42 ns</div>
-        </div>
+        <div class="kpi"><div class="lbl">متوسط الدورات (CPI)</div><div class="val" id="kpi-cpi">1.00</div></div>
+        <div class="kpi"><div class="lbl">أقصى تردد (Fmax)</div><div class="val" id="kpi-fmax">397 MHz</div></div>
+        <div class="kpi"><div class="lbl">هامش الأمان (Slack)</div><div class="val" id="kpi-slack">+0.42 ns</div></div>
       </div>
       <div class="mono" id="sta-details">جاري حساب مسارات التوقيت...</div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>الشهادة الهندسية الموثقة (<span class="ltr-keep">SHA-256</span>)</strong>
+        <strong>الشهادة الهندسية وسلسلة التدقيق (<span class="ltr-keep">Audit Chain</span>)</strong>
         <span class="badge warn" id="cert-badge">UNVERIFIED</span>
       </div>
       <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
@@ -423,7 +210,6 @@
       </div>
     </div>
   </div>
-
   <script>
     (function () {
       const MODULES = {
@@ -436,15 +222,11 @@
   output reg  [31:0] out_data
 );
   always @(posedge clk) begin
-    // حصان طروادة يسرب المفتاح السري عند تفعيل trigger
     out_data <= trigger ? secret_key : pub_in;
   end
 endmodule`,
           pipe: ["ADDR DEC", "SRAM ARR", "SENSE AMP", "OUT REG"],
-          cpi: "1.00",
-          fmax: "397 MHz",
-          slack: "+0.42 ns",
-          delay: "2.51 ns"
+          cpi: "1.00", fmax: "397 MHz", slack: "+0.42 ns", delay: "2.51 ns"
         },
         riscv_pipe_core: {
           code: `module riscv_pipe_core (
@@ -457,14 +239,11 @@ endmodule`,
   wire [31:0] masked_key = secret_key ^ 32'hA5A5A5A5;
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) out_data <= 32'd0;
-    else        out_data <= pub_in + 32'd4; // مسار عام معزول تماماً
+    else        out_data <= pub_in + 32'd4;
   end
 endmodule`,
           pipe: ["IF (Fetch)", "ID (Decode)", "EX (Execute)", "WB (WriteBack)"],
-          cpi: "1.05",
-          fmax: "86 MHz",
-          slack: "+1.18 ns",
-          delay: "11.62 ns"
+          cpi: "1.05", fmax: "86 MHz", slack: "+1.18 ns", delay: "11.62 ns"
         }
       };
 
@@ -526,15 +305,12 @@ endmodule`,
           const yBase = 24 + idx * 36;
           const yHigh = yBase - 12;
           const yLow = yBase + 10;
-
           ctx.fillStyle = ln.color;
           ctx.font = "bold 13px monospace";
           ctx.fillText(ln.label, 14, yBase);
-
           ctx.strokeStyle = ln.color;
           ctx.lineWidth = 2;
           ctx.beginPath();
-
           for (let i = 0; i < 8; i++) {
             const x0 = 62 + i * 84;
             const x1 = x0 + 84;
@@ -567,54 +343,109 @@ endmodule`,
           .join("");
         return computedHex === String(report_sha256 || "").toLowerCase();
       }
+      async function applyVerifiedReport(data, label = "latest.json") {
+        if (!isRealSha256(data.report_sha256)) {
+          verifiedReport = null;
+          verifiedBanner.className = "status-box status-bad";
+          verifiedBanner.innerHTML = "⚠️ <strong>بصمة غير موثقة:</strong> الهاش تجريبي أو غير صالح.";
+          certBadge.textContent = "UNVERIFIED HASH";
+          certBadge.className = "badge bad";
+          runAll();
+          return;
+        }
+        const matches = await verifyCanonicalHash(data);
+        if (!matches) {
+          verifiedReport = null;
+          verifiedBanner.className = "status-box status-bad";
+          verifiedBanner.innerHTML = "⚠️ <strong>فشل التطابق التشفيري:</strong> تم تعديل محتوى التقرير بعد التوقيع!";
+          certBadge.textContent = "TAMPERED";
+          certBadge.className = "badge bad";
+          runAll();
+          return;
+        }
+        verifiedReport = data;
+        const isLeak = data.verdict === "SAT_LEAK";
+        const prevShort = data.prev_report_sha256 ? data.prev_report_sha256.slice(0, 14) + "..." : "GENESIS";
+        verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
+        verifiedBanner.innerHTML =
+          `<strong>✓ تقرير موثق تشفيرياً (<span class="ltr-keep">${label}</span>):</strong> ${data.verdict}<br>` +
+          `المُحلّل: <span class="ltr-keep">${data.engine_mode || "python"}</span> | السابق: <span class="ltr-keep">${prevShort}</span><br>` +
+          `بصمة SHA-256: <span class="ltr-keep">${data.report_sha256}</span>`;
+        certBadge.textContent = "VERIFIED SHA-256";
+        certBadge.className = "badge " + (isLeak ? "bad" : "ok");
+        runAll();
+      }
 
       async function loadVerifiedReport() {
         try {
           const res = await fetch("./reports/latest.json?t=" + Date.now());
           if (!res.ok) throw new Error("missing");
           const data = await res.json();
-
-          if (!isRealSha256(data.report_sha256)) {
-            verifiedReport = null;
-            verifiedBanner.className = "status-box status-bad";
-            verifiedBanner.innerHTML = "⚠️ <strong>بصمة غير موثقة:</strong> الهاش تجريبي أو غير صالح.";
-            certBadge.textContent = "UNVERIFIED HASH";
-            certBadge.className = "badge bad";
-            runAll();
-            return;
-          }
-
-          const matches = await verifyCanonicalHash(data);
-          if (!matches) {
-            verifiedReport = null;
-            verifiedBanner.className = "status-box status-bad";
-            verifiedBanner.innerHTML = "⚠️ <strong>فشل التطابق التشفيري:</strong> تم تعديل محتوى التقرير بعد التوقيع!";
-            certBadge.textContent = "TAMPERED";
-            certBadge.className = "badge bad";
-            runAll();
-            return;
-          }
-
-          verifiedReport = data;
-          const isLeak = data.verdict === "SAT_LEAK";
-          verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
-          verifiedBanner.innerHTML =
-            `<strong>✓ تقرير موثق تشفيرياً (<span class="ltr-keep">${data.tool}</span>):</strong> ${data.verdict}<br>` +
-            `المُحلّل: <span class="ltr-keep">${data.engine_mode || "exhaustive"}</span> | عمق BMC: ${data.bmc_depth}<br>` +
-            `بصمة SHA-256: <span class="ltr-keep">${data.report_sha256}</span>`;
-          certBadge.textContent = "VERIFIED SHA-256";
-          certBadge.className = "badge " + (isLeak ? "bad" : "ok");
+          await applyVerifiedReport(data, "latest.json");
         } catch (e) {
           verifiedReport = null;
           verifiedBanner.className = "status-box status-warn";
           verifiedBanner.textContent = "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/latest.json).";
           certBadge.textContent = "UNVERIFIED";
           certBadge.className = "badge warn";
+          runAll();
         }
-        runAll();
       }
 
+      const SUITE_ORDER = [
+        { key: "sram_trojan_leak_leaked", title: "SRAM • تسريب طروادة" },
+        { key: "sram_trojan_leak_isolated", title: "SRAM • معزول رياضياً" },
+        { key: "riscv_pipe_core_clean", title: "RISC-V • مسار سليم" },
+        { key: "riscv_pipe_core_leaked", title: "RISC-V • تسريب فوري" },
+        { key: "riscv_pipe_core_delayed", title: "RISC-V • تسريب مؤجّل (WB)" }
+      ];
 
+      async function renderSuite(activeKey = "sram_trojan_leak_leaked") {
+        const matrix = document.getElementById("suite-matrix");
+        if (!matrix) return;
+        try {
+          const res = await fetch("./reports/suite.json?t=" + Date.now());
+          if (!res.ok) throw new Error("suite missing");
+          const suite = await res.json();
+          matrix.innerHTML = "";
+          SUITE_ORDER.forEach(({ key, title }) => {
+            const rep = suite[key];
+            const card = document.createElement("button");
+            card.type = "button";
+            if (!rep) {
+              card.disabled = true;
+              card.style.cssText = "text-align:right;padding:10px;border-radius:10px;border:1px solid #24324d;background:#091120;color:#64748b;";
+              card.innerHTML = `<div style="font-size:12px;font-weight:700;">${title}</div><div style="font-size:11px;">غير متوفر</div>`;
+              matrix.appendChild(card);
+              return;
+            }
+            const isLeak = rep.verdict === "SAT_LEAK";
+            const isSelected = key === activeKey;
+            const leakKind = rep.counterexamples?.[0]?.leak_kind || "";
+            card.style.cssText = [
+              "text-align:right;padding:10px;border-radius:10px;cursor:pointer;color:#e2e8f0;",
+              `border:1px solid ${isSelected ? "#38bdf8" : (isLeak ? "#f87171" : "#34d399")};`,
+              `background:${isLeak ? "#2b0909" : "#042211"};`
+            ].join("");
+            card.innerHTML =
+              `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">` +
+              `<strong style="font-size:12px;">${title}</strong>` +
+              `<span style="font-size:10px;padding:2px 6px;border-radius:999px;background:#0f172a;">${rep.verdict}</span>` +
+              `</div>` +
+              `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">${rep.engine_mode || "python"} ${leakKind ? "• " + leakKind : ""}</div>` +
+              `<div style="font-family:monospace;font-size:10px;color:#cbd5e1;margin-top:4px;direction:ltr;text-align:left;">` +
+              `${isRealSha256(rep.report_sha256) ? rep.report_sha256.slice(0, 20) + "..." : "INVALID SHA-256"}` +
+              `</div>`;
+            card.addEventListener("click", () => {
+              applyVerifiedReport(rep, key);
+              renderSuite(key);
+            });
+            matrix.appendChild(card);
+          });
+        } catch (err) {
+          matrix.innerHTML = `<div style="grid-column:1/-1;padding:10px;border-radius:10px;background:#422006;color:#fef08a;font-size:12px;">تعذّر تحميل reports/suite.json (تأكد من تشغيل GitHub Actions أو رفع الملفات).</div>`;
+        }
+      }
       function runAll() {
         const modKey = modSelect.value;
         const meta = MODULES[modKey];
@@ -628,7 +459,6 @@ endmodule`,
         document.getElementById("kpi-cpi").textContent = meta.cpi;
         document.getElementById("kpi-fmax").textContent = meta.fmax;
         document.getElementById("kpi-slack").textContent = meta.slack;
-
         staDetails.textContent =
           "• مصدر التوقيت : unmeasured_stub (أرقام تقديرية غير مقاسة بأداة تركيب)\n" +
           "• المسار الحرج   : " + meta.delay + " | عمق الفحص: " + cycles + " دورات.";
@@ -637,46 +467,37 @@ endmodule`,
           formalStatus.className = "status-box status-warn";
           formalStatus.textContent = "المحرر فارغ: يرجى كتابة كود Verilog أو إعادة تحميل الوحدة.";
           realLeakCard.style.display = "none";
-          rtlBadge.textContent = "EMPTY";
-          rtlBadge.className = "badge warn";
-          hdrBadge.textContent = "بانتظار الكود";
-          hdrBadge.className = "badge warn";
-          blkMod.className = "blk";
-          blkMod.textContent = "NO MODULE";
+          rtlBadge.textContent = "EMPTY"; rtlBadge.className = "badge warn";
+          hdrBadge.textContent = "بانتظار الكود"; hdrBadge.className = "badge warn";
+          blkMod.className = "blk"; blkMod.textContent = "NO MODULE";
         } else if (leak.leaked) {
           formalStatus.className = "status-box status-bad";
           formalStatus.textContent = "فشل العزل الرياضي (SAT_LEAK - تم اكتشاف تسريب بيانات سرية!)";
           realLeakCard.style.display = "block";
-          realLeakCard.innerHTML =
-            "<strong>تقرير فحص عدم التداخل (Non-Interference):</strong><br>" +
-            leak.samples.join("<br>");
-          rtlBadge.textContent = "SAT_LEAK";
-          rtlBadge.className = "badge bad";
-          hdrBadge.textContent = "تحذير أمني";
-          hdrBadge.className = "badge bad";
-          blkMod.className = "blk sec";
-          blkMod.textContent = modKey + " (LEAK)";
+          realLeakCard.innerHTML = "<strong>تقرير فحص عدم التداخل:</strong><br>" + leak.samples.join("<br>");
+          rtlBadge.textContent = "SAT_LEAK"; rtlBadge.className = "badge bad";
+          hdrBadge.textContent = "تحذير أمني"; hdrBadge.className = "badge bad";
+          blkMod.className = "blk sec"; blkMod.textContent = modKey + " (LEAK)";
         } else {
           formalStatus.className = "status-box status-ok";
           formalStatus.textContent = "مثبت رياضياً (UNSAT_SAFE): العزل مطابق للكود الحالي ولا يوجد تسريب.";
           realLeakCard.style.display = "none";
-          rtlBadge.textContent = "UNSAT_SAFE";
-          rtlBadge.className = "badge ok";
-          hdrBadge.textContent = "مُثبت وآمن";
-          hdrBadge.className = "badge ok";
-          blkMod.className = "blk iso";
-          blkMod.textContent = modKey + " (ISOLATED)";
+          rtlBadge.textContent = "UNSAT_SAFE"; rtlBadge.className = "badge ok";
+          hdrBadge.textContent = "مُثبت وآمن"; hdrBadge.className = "badge ok";
+          blkMod.className = "blk iso"; blkMod.textContent = modKey + " (ISOLATED)";
         }
 
         const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (Browser Preview Only)";
         const repSha = verifiedReport ? verifiedReport.report_sha256 : "NOT_VERIFIED (Requires CI/Python Engine)";
+        const prevSha = verifiedReport && verifiedReport.prev_report_sha256 ? verifiedReport.prev_report_sha256 : "N/A";
         const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
 
         certBox.textContent =
-          "=== Anyms-THANA v18.2 Engineering Certificate ===\n" +
+          "=== Anyms-THANA v18.4 Engineering Audit Certificate ===\n" +
           "Module Architecture : " + modKey + "\n" +
           "Official Verdict    : " + repVerdict + "\n" +
           "Canonical SHA-256   : " + repSha + "\n" +
+          "Prev Chain Hash     : " + prevSha + "\n" +
           "Timing Metrics      : CPI " + meta.cpi + " | Fmax " + meta.fmax + " (" + timingSrc + ")";
 
         const vPub = Number(document.getElementById("val-pub").value) || 0;
@@ -695,11 +516,8 @@ endmodule`,
       document.getElementById("btn-verify").addEventListener("click", runAll);
       document.getElementById("btn-sim").addEventListener("click", runAll);
       document.getElementById("btn-reload-json").addEventListener("click", loadVerifiedReport);
-
-      document.getElementById("btn-clear").addEventListener("click", () => {
-        ed.value = "";
-        runAll();
-      });
+      document.getElementById("btn-refresh-suite").addEventListener("click", () => renderSuite());
+      document.getElementById("btn-clear").addEventListener("click", () => { ed.value = ""; runAll(); });
 
       ed.addEventListener("input", runAll);
       sigSecret.addEventListener("input", runAll);
@@ -731,7 +549,7 @@ endmodule`,
         const blob = new Blob([certBox.textContent], { type: "text/plain;charset=utf-8" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "anyms_thana_v18_cert.txt";
+        a.download = "anyms_thana_v18_audit_cert.txt";
         a.click();
       });
 
@@ -748,6 +566,7 @@ endmodule`,
 
       loadModule("sram_trojan_leak");
       loadVerifiedReport();
+      renderSuite();
     })();
   </script>
 </body>
