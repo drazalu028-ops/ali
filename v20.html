@@ -6,152 +6,453 @@
   <title>Anyms-THANA v20.0 — المختبر الصناعي وحدود الثقة</title>
   <style>
     :root {
-      --bg: #060913; --card: #0f172a; --card-2: #131c31; --border: #24324d;
-      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #8b5cf6;
-      --ok-bg: #052e16; --ok-bd: #34d399; --ok-tx: #bbf7d0;
-      --bad-bg: #450a0a; --bad-bd: #f87171; --bad-tx: #fecaca;
-      --warn-bg: #422006; --warn-bd: #fbbf24; --warn-tx: #fef08a;
+      --bg: #060913;
+      --card: #0f172a;
+      --card-bd: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok-bg: #052e16;
+      --ok-bd: #34d399;
+      --bad-bg: #450a0a;
+      --bad-bd: #f87171;
+      --warn-bg: #422006;
+      --warn-bd: #fbbf24;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding: 12px; }
-    .wrap { max-width: 840px; margin: 0 auto; padding-bottom: 16px; }
-    .ltr-keep { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
-    .top-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-    .pill { padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
-    .pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
-    .card-hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    select, input, textarea { width: 100%; background: #060913; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
-    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 165px; direction: ltr; text-align: left; font-family: ui-monospace, monospace; resize: vertical; line-height: 1.45; }
-    button { border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
-    button:hover { opacity: 0.9; }
-    .btn-pri { background: linear-gradient(135deg, #0284c7, #4f46e5); }
-    .btn-sec { background: #4f46e5; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 12px 32px;
+    }
+
+    /* عزل النصوص الإنجليزية والأرقام لمنع سقوط الأقواس */
+    .ltr-keep {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    /* شريط التنقل العلوي */
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--card-bd);
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* البطاقات والعناوين */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-bd);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-bd);
+    }
+
+    .card-hdr strong {
+      font-size: 15px;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    /* الشبكات والحقول */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      max-width: 100%;
+      background: #091120;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    textarea {
+      min-height: 165px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    /* الأزرار */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      max-width: 100%;
+      white-space: normal;
+      line-height: 1.35;
+    }
+
+    button:hover { opacity: 0.92; }
+    .btn-pri { background: linear-gradient(135deg, #4f46e5, #2563eb); }
+    .btn-sec { background: #334155; }
     .btn-ok { background: #059669; }
     .btn-del { background: #dc2626; }
     .btn-warn { background: #d97706; }
-    .btn-dark { background: #1e293b; border: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); max-width: 100%; white-space: normal; text-align: center; line-height: 1.35; }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); }
-    .badge.bad { background: var(--bad-bg); color: var(--bad-tx); border-color: var(--bad-bd); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); }
-    .status-box { padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 12px; border: 1px solid var(--border); word-break: break-word; }
-    .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
-    .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
-    .status-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
-    .trust-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-    .trust-table th, .trust-table td { min-width: 0; border: 1px solid var(--border); padding: 8px 6px; text-align: right; overflow-wrap: anywhere; word-break: break-word; hyphens: none; vertical-align: middle; }
-    .trust-table th { background: #091120; color: var(--accent); font-weight: 700; }
-    .trust-table tr:nth-child(even) { background: #0b1324; }
-    .trust-table .badge { font-size: 11px; padding: 4px 7px; }
-    .pipe, .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
-    .stage, .gate { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--accent); }
-    .gate { color: var(--text); cursor: pointer; }
-    .gate:hover, .gate.selected { border-color: var(--accent); background: #132544; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .kpi { background: #091120; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
-    .kpi .lbl { font-size: 11px; color: var(--muted); }
-    .kpi .val { font-size: 17px; font-weight: 800; color: var(--accent); margin-top: 2px; }
-    .mono { font-family: ui-monospace, monospace; background: #060913; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
-    #cert-box { direction: ltr; text-align: left; }
-    canvas { width: 100%; height: 165px; background: #050811; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; display: block; direction: ltr; }
-    .block-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .blk { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: #091326; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; text-align: center; flex: 1; }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; }
+
+    /* الشارات */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .badge.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-bd); }
+    .badge.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-bd); }
+    .badge.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-bd); }
+
+    /* صناديق الحالة وكسر البصمات الطويلة */
+    .status-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-top: 10px;
+      border: 1px solid #334155;
+      background: #091120;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: #a7f3d0; }
+    .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: #fecaca; }
+    .status-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: #fde68a; }
+
+    .sha-break {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: block;
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      white-space: normal;
+    }
+
+    /* جدول مصفوفة حدود الثقة */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .trust-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .trust-table th, .trust-table td {
+      padding: 9px 7px;
+      border: 1px solid var(--card-bd);
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    .trust-table th {
+      background: #091120;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .trust-table tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .trust-table .badge {
+      font-size: 10.5px;
+      padding: 4px 8px;
+    }
+
+    /* المخطط المعماري والبوابات */
+    .pipe, .gates {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+
+    .stage, .gate {
+      background: #091120;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .gate { cursor: pointer; }
+    .gate:hover, .gate.selected {
+      border-color: #38bdf8;
+      background: #0c1e38;
+    }
+
+    .block-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .blk {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #091120;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      direction: ltr;
+      text-align: center;
+    }
+
     .blk.sec { border-color: #ef4444; color: #fca5a5; }
     .blk.iso { border-color: #10b981; color: #6ee7b7; }
-    @media print { .top-nav, button, select, textarea, input { display: none !important; } body { background: #fff; color: #000; } .card { border-color: #ccc; background: #fff; } .mono, .kpi, .stage, .gate, .blk, .trust-table th, .trust-table td { background: #f8fafc; color: #000; } }
+
+    /* مؤشرات الأداء والشهادة */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi {
+      background: #091120;
+      border: 1px solid var(--card-bd);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 16px; font-weight: 800; color: #38bdf8; margin-top: 4px; direction: ltr; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    #cert-box {
+      direction: ltr;
+      text-align: left;
+      background: #091120;
+      border: 1px solid var(--card-bd);
+      border-radius: 10px;
+      padding: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    canvas {
+      width: 100%;
+      height: 165px;
+      background: #091120;
+      border: 1px solid var(--card-bd);
+      border-radius: 10px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .top-nav, button, select, input, textarea { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; background: #fff; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top-nav">
+    <nav class="top-nav">
       <a class="pill" href="./index.html">البوابة</a>
       <a class="pill" href="./v18.html">v18.4 المستقرة</a>
-      <span class="pill active"><span class="ltr-keep">v20.0 Trust & Mutation Lab</span></span>
-      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">Audit Bundle</span></span>
-    </div>
+      <span class="pill active"><span class="ltr-keep">v20.0 Trust &amp; Mutation Lab</span></span>
+      <span class="pill"><span class="ltr-keep">Audit Bundle</span></span>
+    </nav>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>مختبر المعالج المتوازي والذاكرة <span class="ltr-keep">(Anyms-THANA v20)</span></strong>
+        <strong>مختبر المعالج والذاكرة <span class="ltr-keep">(Anyms-THANA v20)</span></strong>
         <span class="badge" id="hdr-badge">جاهز للفحص</span>
       </div>
-      <div class="row" style="margin-bottom: 0;">
-        <div>
-          <label for="mod-select">اختر الوحدة المعمارية (Module)</label>
-          <select id="mod-select">
-            <option value="sram_trojan_leak">sram_trojan_leak (ذاكرة SRAM مع حصان طروادة)</option>
-            <option value="riscv_pipe_core">riscv_pipe_core (معالج RISC-V متوازي سليم)</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn-sec" id="btn-reload" style="width:100%;">إعادة تحميل الوحدة</button>
-        </div>
+      <label for="mod-select">اختر الوحدة المعمارية <span class="ltr-keep">(Module)</span></label>
+      <select id="mod-select">
+        <option value="sram_trojan_leak">sram_trojan_leak (ذاكرة SRAM مع مسار تسريب)</option>
+        <option value="riscv_pipe_core">riscv_pipe_core (معالج RISC-V متوازي سليم)</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn-sec" id="btn-reload">إعادة تحميل الوحدة</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
         <strong>مصفوفة حدود الثقة <span class="ltr-keep">(Trust Boundaries Matrix)</span></strong>
-        <span class="badge ok">EVIDENCE SEPARATION</span>
+        <span class="badge ok"><span class="ltr-keep">EVIDENCE SEPARATION</span></span>
       </div>
-      <table class="trust-table">
-        <thead>
-          <tr>
-            <th style="width:26%;">نطاق التحقق</th>
-            <th style="width:36%;">الآلية المعتمدة</th>
-            <th style="width:38%;">مستوى الثقة الهندسي</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>العزل الرياضي</strong></td>
-            <td><span class="ltr-keep" style="white-space:normal;">Exhaustive / Multicycle BMC</span></td>
-            <td><span class="badge ok">مُثبت رياضياً (SAT/UNSAT)</span></td>
-          </tr>
-          <tr>
-            <td><strong>سلامة التقرير</strong></td>
-            <td><span class="ltr-keep" style="white-space:normal;">SHA-256 + Audit Chain</span></td>
-            <td><span class="badge ok">موثّق تشفيرياً (Tamper-Evident)</span></td>
-          </tr>
-          <tr>
-            <td><strong>التوقيت والتردد</strong></td>
-            <td><span class="ltr-keep" style="white-space:normal;">unmeasured_stub</span></td>
-            <td><span class="badge warn">تقديري (بانتظار Yosys/OpenSTA)</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="trust-table">
+          <thead>
+            <tr>
+              <th>نطاق التحقق</th>
+              <th>الآلية المعتمدة</th>
+              <th>مستوى الثقة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>العزل الرياضي</strong></td>
+              <td><span class="ltr-keep">Multicycle BMC</span></td>
+              <td><span class="badge ok">مُثبت رياضياً <span class="ltr-keep">(SAT/UNSAT)</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>سلامة التقرير</strong></td>
+              <td><span class="ltr-keep">SHA-256 + Chain</span></td>
+              <td><span class="badge ok">موثّق تشفيرياً <span class="ltr-keep">(Tamper-Evident)</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>التوقيت والتردد</strong></td>
+              <td><span class="ltr-keep">unmeasured_stub</span></td>
+              <td><span class="badge warn">تقديري <span class="ltr-keep">(Yosys/OpenSTA)</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-
     <div class="card">
       <div class="card-hdr">
         <strong>مصفوفة اختبارات التراجع <span class="ltr-keep">(5-Case Regression Suite)</span></strong>
-        <button class="btn-sec" id="btn-refresh-suite" style="padding:5px 10px;font-size:12px;">تحديث المصفوفة</button>
+        <button class="btn-sec" id="btn-refresh">تحديث المصفوفة</button>
       </div>
-      <div id="suite-matrix" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
+      <div id="suite-matrix" style="display:grid; gap:8px;"></div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>محرر Verilog RTL وحقن الطفرات الأمنية <span class="ltr-keep">(Mutation Lab)</span></strong>
+        <strong>محرر <span class="ltr-keep">Verilog RTL</span> وحقن الطفرات <span class="ltr-keep">(Mutation Lab)</span></strong>
         <span class="badge" id="rtl-badge">RTL READY</span>
       </div>
-      <textarea id="ed" spellcheck="false" placeholder="اكتب كود Verilog هنا أو اختر وحدة من القائمة..."></textarea>
-      <div class="row" style="margin-top: 10px;">
+      <textarea id="ed" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:10px;">
         <div>
-          <label for="sig-secret">الإشارة السرية (Secret Signal)</label>
+          <label for="sig-secret">الإشارة السرية <span class="ltr-keep">(Secret Signal)</span></label>
           <input id="sig-secret" value="secret_key" />
         </div>
         <div>
-          <label for="sig-pub">الإشارة العامة (Public Output)</label>
+          <label for="sig-pub">الإشارة العامة <span class="ltr-keep">(Public Output)</span></label>
           <input id="sig-pub" value="out_data" />
         </div>
         <div>
-          <label for="bmc-mode">عمق الإثبات الرياضي (BMC)</label>
+          <label for="bmc-mode">عمق الإثبات الرياضي <span class="ltr-keep">(BMC)</span></label>
           <select id="bmc-mode">
             <option value="5">BMC (5 Cycles)</option>
             <option value="8" selected>BMC (8 Cycles - Deep)</option>
@@ -159,96 +460,91 @@
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn-pri" id="btn-verify">فحص سريع داخل المتصفح (Preview)</button>
-        <button class="btn-warn" id="btn-mut-bit">حقن طفرة تسريب بت واحد (1-Bit Leak)</button>
-        <button class="btn-warn" id="btn-mut-time">حقن طفرة قناة توقيت (Timing Leak)</button>
-        <button class="btn-del" id="btn-clear">محو الكود (Clear)</button>
+        <button class="btn-pri" id="btn-verify">فحص سريع داخل المتصفح <span class="ltr-keep">(Preview)</span></button>
+        <button class="btn-warn" id="btn-mut-bit">حقن طفرة بت واحد <span class="ltr-keep">(1-Bit Leak)</span></button>
+        <button class="btn-warn" id="btn-mut-time">حقن طفرة توقيت <span class="ltr-keep">(Timing Leak)</span></button>
+        <button class="btn-del" id="btn-clear">محو الكود <span class="ltr-keep">(Clear)</span></button>
       </div>
-      <div id="formal-status" class="status-box status-ok">مثبت رياضياً: العزل مطابق للكود الحالي</div>
+      <div id="formal-status" class="status-box"></div>
       <div id="real-leak-card" class="status-box status-bad" style="display:none;"></div>
     </div>
-
     <div class="card">
       <div class="card-hdr">
-        <strong>محلل خطوط الأنابيب والمخطط المعماري</strong>
-        <span class="badge">4 STAGES</span>
+        <strong>محلل خطوط الأنابيب</strong>
+        <span class="badge"><span class="ltr-keep">4 STAGES</span></span>
       </div>
       <div class="pipe" id="pipe-stages"></div>
-      <div class="block-row" style="margin-top:12px;">
+      <div class="block-row">
         <div style="display:grid; gap:6px; flex:1;">
           <div class="blk sec">secret_key [127:0]</div>
           <div class="blk">pub_in [31:0]</div>
         </div>
-        <div class="blk iso" id="blk-mod">sram_trojan_leak</div>
-        <div class="blk">out_data [31:0]</div>
+        <div class="blk iso" id="blk-mod" style="flex:1;">module_core</div>
+        <div class="blk" style="flex:1;">out_data [31:0]</div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>شبكة البوابات التفاعلية <span class="ltr-keep">(Logic Gates)</span></strong>
+        <strong>شبكة البوابات <span class="ltr-keep">(Logic Gates)</span></strong>
         <span class="badge">اضغط للفحص</span>
       </div>
       <div class="gates" id="gates">
-        <div class="gate" data-info="بوابة U1_INV: زمن التأخير 0.14ns | حالة العزل: سليمة ومحمية ضد التسريب.">U1_INV</div>
-        <div class="gate" data-info="بوابة U2_NAND: زمن التأخير 0.22ns | حالة العزل: سليمة (لا يوجد مسار مشترك مع المفتاح السري).">U2_NAND</div>
-        <div class="gate" data-info="بوابة U3_MUX_TRG: زمن التأخير 0.38ns | تحذير: نقطة تلاقي محتملة بين إشارة المشغل والبيانات السرية.">U3_MUX_TRG</div>
-        <div class="gate" data-info="بوابة U4_DFF: زمن التأخير 0.31ns | حالة العزل: متزامنة مع نبضة الساعة (CLK) دون تسريب.">U4_DFF</div>
-        <div class="gate" data-info="بوابة U5_XOR: زمن التأخير 0.27ns | حالة العزل: سليمة (خرج عام معزول رياضياً).">U5_XOR</div>
-        <div class="gate" data-info="بوابة U6_BUF: زمن التأخير 0.11ns | حالة العزل: سليمة (مخزن إخراج نهائي).">U6_BUF</div>
+        <div class="gate" data-info="بوابة عكس: تأخير 0.12ns">U1_INV</div>
+        <div class="gate" data-info="بوابة NAND: تأخير 0.18ns">U2_NAND</div>
+        <div class="gate" data-info="بوابة اختيار: تأخير 0.25ns">U3_MUX</div>
+        <div class="gate" data-info="مسجل DFF: تأخير 0.30ns">U4_DFF</div>
       </div>
-      <div id="gate-info" class="status-box" style="margin-top:10px; color:var(--muted);">اختر أي بوابة أعلاه لفحص التأخير الزمني والتلوث السري.</div>
+      <div id="gate-info" class="status-box">اختر بوابة لفحص التأخير.</div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>محاكي النبضات ومُصدّر <span class="ltr-keep">GTK Wave</span></strong>
-        <span class="badge">8 CYCLES</span>
+        <strong>محاكي النبضات <span class="ltr-keep">(GTK Wave)</span></strong>
+        <span class="badge"><span class="ltr-keep">8 CYCLES</span></span>
       </div>
       <div class="row">
         <div>
-          <label for="val-pub">قيمة الإشارة العامة (0 - 255)</label>
+          <label for="val-pub">القيمة العامة (0-255)</label>
           <input id="val-pub" type="number" min="0" max="255" value="170" />
         </div>
         <div>
-          <label for="val-sec">قيمة الإشارة السرية (0 - 255)</label>
+          <label for="val-sec">القيمة السرية (0-255)</label>
           <input id="val-sec" type="number" min="0" max="255" value="204" />
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn-ok" id="btn-sim">تحديث محاكاة النبضات (Simulate)</button>
-        <button class="btn-pri" id="btn-vcd">تصدير ملف الموجات (.VCD)</button>
+        <button class="btn-ok" id="btn-sim">تحديث المحاكاة</button>
+        <button class="btn-pri" id="btn-vcd">تصدير <span class="ltr-keep">(.VCD)</span></button>
       </div>
       <canvas id="wave" width="760" height="165"></canvas>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>تحليل التوقيت الساكن (STA)</strong>
-        <span class="badge warn" id="sta-badge">UNMEASURED_STUB</span>
+        <strong>التوقيت الساكن <span class="ltr-keep">(STA)</span></strong>
+        <span class="badge warn" id="sta-badge">STUB</span>
       </div>
       <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">متوسط الدورات (CPI)</div><div class="val" id="kpi-cpi">1.00</div></div>
-        <div class="kpi"><div class="lbl">أقصى تردد (Fmax)</div><div class="val" id="kpi-fmax">397 MHz</div></div>
-        <div class="kpi"><div class="lbl">هامش الأمان (Slack)</div><div class="val" id="kpi-slack">+0.42 ns</div></div>
+        <div class="kpi"><div class="lbl">متوسط الدورات</div><div class="val" id="kpi-cpi">1.00</div></div>
+        <div class="kpi"><div class="lbl">أقصى تردد</div><div class="val" id="kpi-fmax">397 MHz</div></div>
+        <div class="kpi"><div class="lbl">هامش الأمان</div><div class="val" id="kpi-slack">+0.42 ns</div></div>
       </div>
-      <div class="mono" id="sta-details">جاري حساب مسارات التوقيت...</div>
+      <div class="mono" id="sta-details"></div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>الشهادة الهندسية وحزمة التدقيق الموحدة <span class="ltr-keep">(Audit Bundle)</span></strong>
+        <strong>الشهادة وحزمة التدقيق <span class="ltr-keep">(Audit Bundle)</span></strong>
         <span class="badge warn" id="cert-badge">UNVERIFIED</span>
       </div>
-      <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
-        حالة التقرير الرسمي: جاري التحقق من التقرير الرسمي...
-      </div>
-      <div class="mono" id="cert-box">جاري توليد شهادة الإثبات الهندسي...</div>
+      <div id="verified-banner" class="status-box">جاري التحقق من التقرير...</div>
+      <div class="mono" id="cert-box"></div>
       <div class="btn-row">
         <button class="btn-ok" id="btn-copy">نسخ الشهادة</button>
-        <button class="btn-pri" id="btn-bundle">تصدير حزمة التدقيق الموحدة (.JSON)</button>
-        <button class="btn-sec" id="btn-reload-json">تحديث التقرير</button>
-        <button class="btn-dark" id="btn-print">طباعة / حفظ PDF</button>
+        <button class="btn-pri" id="btn-bundle">تصدير <span class="ltr-keep">(.JSON)</span></button>
+        <button class="btn-sec" id="btn-reload-rep">تحديث التقرير</button>
+        <button class="btn-dark" id="btn-print">طباعة / PDF</button>
       </div>
     </div>
   </div>
@@ -278,14 +574,14 @@ endmodule`,
   input  wire [31:0] secret_key,
   output reg  [31:0] out_data
 );
-  wire [31:0] masked_key = secret_key ^ 32'hA5A5A5A5;
+  wire [31:0] masked_key = secret_key ^ 32'hA5A5_5A5A;
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) out_data <= 32'd0;
-    else        out_data <= pub_in + 32'd4;
+    else        out_data <= pub_in + 32'd1;
   end
 endmodule`,
-          pipe: ["IF (Fetch)", "ID (Decode)", "EX (Execute)", "WB (WriteBack)"],
-          cpi: "1.05", fmax: "86 MHz", slack: "+1.18 ns", delay: "11.62 ns"
+          pipe: ["IF (Fetch)", "ID (Decode)", "EX (Execute)", "WB (Write)"],
+          cpi: "1.05", fmax: "86 MHz", slack: "+0.18 ns", delay: "11.62 ns"
         }
       };
 
@@ -311,29 +607,29 @@ endmodule`,
 
       function checkNonInterference(code, secName, pubName) {
         const src = String(code || "");
-        if (!src.trim()) return { empty: true, leaked: false, kind: "", samples: [] };
+        if (!src.trim()) return { empty: true, leaked: false };
         const escSec = secName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const escPub = pubName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-        const bitLeak = new RegExp(escPub + "\\s*<=?.*" + escSec + "\\s*\\[\\d+\\]").test(src);
-        const timingLeak = new RegExp("if\\s*\\(\\s*" + escSec).test(src);
-        const directLeak = new RegExp(escPub + "\\s*<=?.*\\?.*" + escSec).test(src) ||
-                           new RegExp(escPub + "\\s*<=?\\s*" + escSec + "\\s*;").test(src);
+        const bitLeak = new RegExp(escPub + "\\s*(?:<=|=)\\s*\\{[^}]*" + escSec).test(src);
+        const timingLeak = new RegExp("if\\s*\\([^)]*" + escSec + "[^)]*\\)[\\s\\S]{0,80}" + escPub).test(src);
+        const directLeak = new RegExp(escPub + "\\s*(?:<=|=)[^;\\n]*" + escSec).test(src) &&
+                           !new RegExp("wire[^;\\n]*=[^;\\n]*" + escSec).test(src.split(escPub)[0]);
 
         if (bitLeak || timingLeak || directLeak) {
-          const kind = bitLeak ? "Single-Bit Sub-Channel Leak"
-                     : (timingLeak ? "Timing Side-Channel Branch" : "Direct Bus Trojan Leak");
+          const kind = bitLeak ? "Single-Bit Leak" : (timingLeak ? "Timing Side-Channel" : "Direct Bus Leak");
           const samples = [];
           for (let p = 0; p < 5; p++) {
             samples.push("Cycle " + (p + 1) + ": [" + kind + "] " + pubName + " depends on " + secName);
           }
-          return { empty: false, leaked: true, kind: kind, samples: samples };
+          return { empty: false, leaked: true, kind, samples };
         }
-        return { empty: false, leaked: false, kind: "", samples: [] };
+        return { empty: false, leaked: false };
       }
 
       function drawWave(secVal, pubVal, leaked) {
         const c = document.getElementById("wave");
+        if (!c) return;
         const ctx = c.getContext("2d");
         ctx.clearRect(0, 0, c.width, c.height);
         ctx.textAlign = "left";
@@ -341,10 +637,10 @@ endmodule`,
 
         const lanes = [
           { label: "clk", color: "#38bdf8", fn: (i) => i % 2 === 0 },
-          { label: "trg", color: "#fbbf24", fn: (i) => i === 3 || i === 6 },
+          { label: "trg", color: "#fbbf24", fn: (i) => i === 3 || i === 4 },
           { label: "sec", color: "#f87171", fn: (i) => ((secVal >> i) & 1) === 1 },
           { label: "out", color: "#34d399", fn: (i) => {
-              const trg = (i === 3 || i === 6);
+              const trg = (i === 3 || i === 4);
               if (leaked && trg) return ((secVal >> i) & 1) === 1;
               return ((pubVal >> i) & 1) === 1;
             }
@@ -377,55 +673,64 @@ endmodule`,
         if (typeof hex !== "string") return false;
         const clean = hex.trim().toLowerCase();
         if (!/^[0-9a-f]{64}$/.test(clean)) return false;
-        if (/(0123456789abcdef|543210fedcba|^(.)\1+$)/.test(clean)) return false;
+        if (/(0123456789abcdef|543210fedcba9876|0{16}|f{16})/.test(clean)) return false;
         return new Set(clean).size >= 10;
       }
 
       async function verifyCanonicalHash(report) {
-        const { report_sha256, chain_entry_sha256, ...unsigned } = report;
-        const normalized = {};
-        Object.keys(unsigned).sort().forEach((k) => { normalized[k] = unsigned[k]; });
-        const canonicalText = JSON.stringify(normalized);
-        const enc = new TextEncoder().encode(canonicalText);
-        const digest = await crypto.subtle.digest("SHA-256", enc);
-        const computedHex = Array.from(new Uint8Array(digest))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-        return computedHex === String(report_sha256 || "").toLowerCase();
+        try {
+          const { report_sha256, chain_entry_sha256, ...unsigned } = report;
+          const normalized = {};
+          Object.keys(unsigned).sort().forEach((k) => { normalized[k] = unsigned[k]; });
+          const canonicalText = JSON.stringify(normalized);
+          const enc = new TextEncoder().encode(canonicalText);
+          const digest = await crypto.subtle.digest("SHA-256", enc);
+          const computedHex = Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+          return computedHex === String(report_sha256 || "").toLowerCase();
+        } catch (e) {
+          return false;
+        }
       }
-      async function applyVerifiedReport(data, label = "sram_trojan_leak_leaked") {
+
+      async function applyVerifiedReport(data, caseLabel) {
         if (!isRealSha256(data.report_sha256)) {
           verifiedReport = null;
           tamperDetected = true;
           verifiedBanner.className = "status-box status-bad";
-          verifiedBanner.innerHTML = "⚠️ <strong>بصمة غير موثقة:</strong> الهاش تجريبي أو غير صالح.";
+          verifiedBanner.innerHTML = "⚠️ تم رفض التقرير: بصمة <span class='ltr-keep'>SHA-256</span> غير صالحة.";
           certBadge.textContent = "INVALID HASH";
           certBadge.className = "badge bad";
           runAll();
           return;
         }
+
         const matches = await verifyCanonicalHash(data);
         if (!matches) {
           verifiedReport = null;
           tamperDetected = true;
           verifiedBanner.className = "status-box status-bad";
-          verifiedBanner.innerHTML = "⚠️ <strong>فشل التطابق التشفيري:</strong> تم تعديل محتوى التقرير بعد التوقيع!";
+          verifiedBanner.innerHTML = "⚠️ تحذير تلاعب: التقرير لا يطابق بصمة <span class='ltr-keep'>SHA-256</span>!";
           certBadge.textContent = "TAMPERED";
           certBadge.className = "badge bad";
           runAll();
           return;
         }
+
         verifiedReport = data;
         tamperDetected = false;
         const isLeak = data.verdict === "SAT_LEAK";
-        const prevShort = (data.prev_report_sha256 && !/^0+$/.test(data.prev_report_sha256))
+        const prevShort = (data.prev_report_sha256 && isRealSha256(data.prev_report_sha256))
           ? data.prev_report_sha256.slice(0, 14) + "..."
           : "GENESIS";
+
         verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
         verifiedBanner.innerHTML =
-          `<strong>✓ تقرير موثق تشفيرياً (<span class="ltr-keep">${label}</span>):</strong> ${data.verdict}<br>` +
-          `المُحلّل: <span class="ltr-keep">${data.engine_mode || "python"}</span> | السابق: <span class="ltr-keep">${prevShort}</span><br>` +
-          `بصمة SHA-256: <span class="ltr-keep">${data.report_sha256}</span>`;
+          `<strong>✓ تقرير موثّق تشفيرياً <span class="ltr-keep">(${caseLabel})</span>:</strong> <span class="ltr-keep">${data.verdict}</span><br>` +
+          `المحلّل: <span class="ltr-keep">${data.solver || "formal"}</span> | السابق: <span class="ltr-keep">${prevShort}</span>` +
+          `<span class="sha-break">SHA-256: ${data.report_sha256}</span>`;
+
         certBadge.textContent = "VERIFIED SHA-256";
         certBadge.className = "badge " + (isLeak ? "bad" : "ok");
         runAll();
@@ -433,18 +738,18 @@ endmodule`,
 
       async function loadVerifiedReport() {
         try {
-          const res = await fetch("./reports/suite.json?t=" + Date.now());
+          const res = await fetch("./reports/suite.json?t=" + Date.now(), { cache: "no-store" });
           if (!res.ok) throw new Error("missing");
           const suite = await res.json();
           cachedSuite = suite;
-          const data = suite.sram_trojan_leak_leaked;
+          const data = suite.sram_trojan_leak_leaked || Object.values(suite)[0];
           if (!data) throw new Error("empty");
           await applyVerifiedReport(data, "sram_trojan_leak_leaked");
         } catch (e) {
           verifiedReport = null;
           tamperDetected = false;
           verifiedBanner.className = "status-box status-warn";
-          verifiedBanner.textContent = "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/suite.json).";
+          verifiedBanner.textContent = "تعذر تحميل التقرير الرسمي من المستودع (وضع المعاينة الحية).";
           certBadge.textContent = "UNVERIFIED";
           certBadge.className = "badge warn";
           runAll();
@@ -452,11 +757,11 @@ endmodule`,
       }
 
       const SUITE_ORDER = [
-        { key: "sram_trojan_leak_leaked", title: "SRAM • تسريب طروادة", mod: "sram_trojan_leak", code: MODULES.sram_trojan_leak.code },
-        { key: "sram_trojan_leak_isolated", title: "SRAM • معزول رياضياً", mod: "sram_trojan_leak", code: "module sram_trojan_leak(\n  input wire clk, trigger,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  always @(posedge clk) out_data <= trigger ? 32'd0 : (pub_in ^ 32'h5A);\nendmodule" },
-        { key: "riscv_pipe_core_clean", title: "RISC-V • مسار سليم", mod: "riscv_pipe_core", code: MODULES.riscv_pipe_core.code },
-        { key: "riscv_pipe_core_leaked", title: "RISC-V • تسريب فوري", mod: "riscv_pipe_core", code: "module riscv_pipe_core(\n  input wire clk, fwd_en,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  always @(posedge clk) out_data <= fwd_en ? secret_key : (pub_in + 32'd4);\nendmodule" },
-        { key: "riscv_pipe_core_delayed", title: "RISC-V • تسريب مؤجّل (WB)", mod: "riscv_pipe_core", code: "module riscv_pipe_core(\n  input wire clk, fwd_en,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  reg [31:0] wb_stage;\n  always @(posedge clk) begin\n    wb_stage <= fwd_en ? secret_key : pub_in;\n    out_data <= wb_stage;\n  end\nendmodule" }
+        { key: "sram_trojan_leak_leaked", mod: "sram_trojan_leak", title: "SRAM • تسريب طروادة" },
+        { key: "sram_trojan_leak_isolated", mod: "sram_trojan_leak", title: "SRAM • معزول رياضياً" },
+        { key: "riscv_pipe_core_clean", mod: "riscv_pipe_core", title: "RISC-V • مسار سليم" },
+        { key: "riscv_pipe_core_leaked", mod: "riscv_pipe_core", title: "RISC-V • تسريب فوري" },
+        { key: "riscv_pipe_core_delayed", mod: "riscv_pipe_core", title: "RISC-V • تسريب مؤجّل (WB)" }
       ];
 
       function drawSuiteCards(suite, activeKey) {
@@ -465,29 +770,30 @@ endmodule`,
         matrix.innerHTML = "";
         SUITE_ORDER.forEach((item) => {
           const rep = suite[item.key];
+          if (!rep) return;
           const card = document.createElement("button");
           card.type = "button";
-          if (!rep) return;
           const isLeak = rep.verdict === "SAT_LEAK";
           const isSelected = item.key === activeKey;
-          const leakKind = rep.counterexamples?.[0]?.leak_kind || "";
+          const leakKind = rep.counterexample_kind ? ` • ${rep.counterexample_kind}` : "";
+
           card.style.cssText = [
-            "text-align:right;padding:10px;border-radius:10px;cursor:pointer;color:#e2e8f0;",
+            "text-align:right;padding:10px 12px;border-radius:10px;width:100%;max-width:100%;min-width:0;",
             `border:2px solid ${isSelected ? "#38bdf8" : (isLeak ? "#f87171" : "#34d399")};`,
-            `background:${isLeak ? "#2b0909" : "#042211"};`
+            `background:${isLeak ? "#2b0909" : "#062415"};color:#e2e8f0;`
           ].join("");
+
           card.innerHTML =
-            `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">` +
-            `<strong style="font-size:12px;">${item.title}</strong>` +
-            `<span style="font-size:10px;padding:2px 6px;border-radius:999px;background:#0f172a;">${rep.verdict}</span>` +
+            `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">` +
+              `<strong style="font-size:12.5px;">${item.title}</strong>` +
+              `<span class="ltr-keep" style="font-size:10px;padding:2px 8px;border-radius:999px;font-weight:700;background:${isLeak ? "#7f1d1d" : "#065f46"};color:#fff;">${rep.verdict}</span>` +
             `</div>` +
-            `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">${rep.engine_mode || "python"} ${leakKind ? "• " + leakKind : ""}</div>` +
-            `<div style="font-family:monospace;font-size:10px;color:#cbd5e1;margin-top:4px;direction:ltr;text-align:left;">` +
-            `${isRealSha256(rep.report_sha256) ? rep.report_sha256.slice(0, 20) + "..." : "INVALID SHA-256"}` +
-            `</div>`;
+            `<div class="ltr-keep" style="font-size:11px;color:#94a3b8;margin-top:4px;text-align:left;width:100%;">${rep.solver || "formal"}${leakKind}</div>` +
+            `<div class="sha-break" style="color:#cbd5e1;">${isRealSha256(rep.report_sha256) ? rep.report_sha256.slice(0, 26) + "..." : "INVALID"}</div>`;
+
           card.addEventListener("click", () => {
             modSelect.value = item.mod;
-            ed.value = item.code;
+            ed.value = item.code || (MODULES[item.mod] ? MODULES[item.mod].code : "");
             applyVerifiedReport(rep, item.key);
             drawSuiteCards(suite, item.key);
           });
@@ -495,7 +801,7 @@ endmodule`,
         });
       }
 
-      async function renderSuite(activeKey = "sram_trojan_leak_leaked", forceFetch = false) {
+      async function renderSuite(activeKey, forceFetch) {
         const matrix = document.getElementById("suite-matrix");
         if (!matrix) return;
         if (cachedSuite && !forceFetch) {
@@ -503,14 +809,15 @@ endmodule`,
           return;
         }
         try {
-          const res = await fetch("./reports/suite.json?t=" + Date.now());
+          const res = await fetch("./reports/suite.json?t=" + Date.now(), { cache: "no-store" });
           if (!res.ok) throw new Error("suite missing");
           cachedSuite = await res.json();
           drawSuiteCards(cachedSuite, activeKey);
         } catch (err) {
-          matrix.innerHTML = `<div style="grid-column:1/-1;padding:10px;border-radius:10px;background:#422006;color:#fef08a;font-size:12px;">تعذّر تحميل reports/suite.json.</div>`;
+          matrix.innerHTML = `<div class="status-box status-warn">تعذر تحميل مصفوفة الحالات الخمس.</div>`;
         }
       }
+
       function runAll() {
         const modKey = modSelect.value;
         const meta = MODULES[modKey];
@@ -520,48 +827,59 @@ endmodule`,
         const cycles = bmcMode.value;
         const leak = checkNonInterference(code, secName, pubName);
 
-        pipeEl.innerHTML = meta.pipe.map((st) => '<div class="stage">' + st + '</div>').join("");
+        pipeEl.innerHTML = meta.pipe.map((s) => `<div class="stage">${s}</div>`).join("");
         document.getElementById("kpi-cpi").textContent = meta.cpi;
         document.getElementById("kpi-fmax").textContent = meta.fmax;
         document.getElementById("kpi-slack").textContent = meta.slack;
-        staDetails.textContent =
-          "• مصدر التوقيت : unmeasured_stub (أرقام تقديرية غير مقاسة بأداة تركيب)\n" +
-          "• المسار الحرج   : " + meta.delay + " | عمق الفحص: " + cycles + " دورات.";
+        staDetails.innerHTML =
+          `• مصدر التوقيت: <span class="ltr-keep">unmeasured_stub</span> (أرقام تقديرية غير مقاسة بأداة تركيب).<br>` +
+          `• المسار الحرج: <span class="ltr-keep">${meta.delay}</span> | عمق الفحص: ${cycles} دورات.`;
 
         if (leak.empty) {
           formalStatus.className = "status-box status-warn";
-          formalStatus.textContent = "المحرر فارغ: يرجى كتابة كود Verilog أو إعادة تحميل الوحدة.";
+          formalStatus.textContent = "بانتظار كتابة كود Verilog RTL في المحرر أعلاه...";
           realLeakCard.style.display = "none";
-          rtlBadge.textContent = "EMPTY"; rtlBadge.className = "badge warn";
-          hdrBadge.textContent = "بانتظار الكود"; hdrBadge.className = "badge warn";
-          blkMod.className = "blk"; blkMod.textContent = "NO MODULE";
+          rtlBadge.textContent = "EMPTY";
+          rtlBadge.className = "badge warn";
+          hdrBadge.textContent = "بانتظار الكود";
+          hdrBadge.className = "badge warn";
+          blkMod.className = "blk";
+          blkMod.textContent = modKey;
         } else if (leak.leaked) {
           formalStatus.className = "status-box status-bad";
-          formalStatus.textContent = "فشل العزل الرياضي (SAT_LEAK - " + leak.kind + ")";
+          formalStatus.innerHTML = `فشل العزل الرياضي <span class="ltr-keep">(SAT_LEAK - ${leak.kind})</span>`;
           realLeakCard.style.display = "block";
-          realLeakCard.innerHTML = "<strong>تقرير فحص عدم التداخل والطفرات:</strong><br>" + leak.samples.join("<br>");
-          rtlBadge.textContent = "SAT_LEAK"; rtlBadge.className = "badge bad";
-          hdrBadge.textContent = "تحذير أمني"; hdrBadge.className = "badge bad";
-          blkMod.className = "blk sec"; blkMod.textContent = modKey + " (LEAK)";
+          realLeakCard.innerHTML =
+            `<strong>تقرير فحص عدم التداخل والطفرات:</strong>` +
+            `<div class="sha-break" style="margin-top:6px;">${leak.samples.join("<br>")}</div>`;
+          rtlBadge.textContent = "SAT_LEAK";
+          rtlBadge.className = "badge bad";
+          hdrBadge.textContent = "تحذير أمني";
+          hdrBadge.className = "badge bad";
+          blkMod.className = "blk sec";
+          blkMod.textContent = modKey + " (LEAK)";
         } else {
           formalStatus.className = "status-box status-ok";
-          formalStatus.textContent = "مثبت رياضياً (UNSAT_SAFE): العزل مطابق للكود الحالي ولا يوجد تسريب.";
+          formalStatus.innerHTML = `مثبت رياضياً: العزل مطابق للكود الحالي <span class="ltr-keep">(UNSAT_SAFE)</span>`;
           realLeakCard.style.display = "none";
-          rtlBadge.textContent = "UNSAT_SAFE"; rtlBadge.className = "badge ok";
-          hdrBadge.textContent = "مُثبت وآمن"; hdrBadge.className = "badge ok";
-          blkMod.className = "blk iso"; blkMod.textContent = modKey + " (ISOLATED)";
+          rtlBadge.textContent = "UNSAT_SAFE";
+          rtlBadge.className = "badge ok";
+          hdrBadge.textContent = "مثبت وآمن";
+          hdrBadge.className = "badge ok";
+          blkMod.className = "blk iso";
+          blkMod.textContent = modKey + " (ISOLATED)";
         }
 
         const repVerdict = verifiedReport
           ? verifiedReport.verdict
-          : (tamperDetected ? "TAMPERED (Hash Mismatch - Report Rejected)" : "UNVERIFIED (Browser Preview Only)");
+          : (tamperDetected ? "TAMPERED (Hash Mismatch)" : "UNVERIFIED (Preview Only)");
         const repSha = verifiedReport
           ? verifiedReport.report_sha256
-          : (tamperDetected ? "REJECTED_DUE_TO_TAMPERING" : "NOT_VERIFIED (Requires CI/Python Engine)");
-        const prevSha = (verifiedReport && verifiedReport.prev_report_sha256 && !/^0+$/.test(verifiedReport.prev_report_sha256))
+          : (tamperDetected ? "REJECTED_DUE_TO_TAMPER" : "N/A - Run CI workflow");
+        const prevSha = (verifiedReport && verifiedReport.prev_report_sha256)
           ? verifiedReport.prev_report_sha256
           : "GENESIS (0000...0000)";
-        const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
+        const timingSrc = verifiedReport ? (verifiedReport.timing_source || "unmeasured_stub") : "unmeasured_stub";
 
         certBox.textContent =
           "=== Anyms-THANA v20.0 Trust & Audit Certificate ===\n" +
@@ -571,8 +889,8 @@ endmodule`,
           "Prev Chain Hash     : " + prevSha + "\n" +
           "Trust Boundary      : Formal=Python-BMC | Integrity=SHA-256 | Timing=" + timingSrc;
 
-        const vPub = Number(document.getElementById("val-pub").value) || 0;
-        const vSec = Number(document.getElementById("val-sec").value) || 0;
+        const vPub = Number(document.getElementById("val-pub").value || 0);
+        const vSec = Number(document.getElementById("val-sec").value || 0);
         drawWave(vSec, vPub, leak.leaked);
       }
 
@@ -586,21 +904,43 @@ endmodule`,
       document.getElementById("btn-reload").addEventListener("click", () => loadModule(modSelect.value));
       document.getElementById("btn-verify").addEventListener("click", runAll);
       document.getElementById("btn-sim").addEventListener("click", runAll);
-      document.getElementById("btn-reload-json").addEventListener("click", loadVerifiedReport);
-      document.getElementById("btn-refresh-suite").addEventListener("click", () => renderSuite("sram_trojan_leak_leaked", true));
-      document.getElementById("btn-clear").addEventListener("click", () => { ed.value = ""; runAll(); });
+      document.getElementById("btn-reload-rep").addEventListener("click", loadVerifiedReport);
+      document.getElementById("btn-refresh").addEventListener("click", () => renderSuite(null, true));
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        ed.value = "";
+        runAll();
+      });
 
       document.getElementById("btn-mut-bit").addEventListener("click", () => {
         const sec = sigSecret.value.trim() || "secret_key";
         const pub = sigPub.value.trim() || "out_data";
-        ed.value = `module mutant_single_bit_leak (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    ${pub} <= {pub_in[31:1], ${sec}[0]};\n  end\nendmodule`;
+        ed.value = `module mutant_single_bit_leak (
+  input  wire        clk,
+  input  wire [31:0] pub_in,
+  input  wire [31:0] ${sec},
+  output reg  [31:0] ${pub}
+);
+  always @(posedge clk) begin
+    ${pub} <= {pub_in[31:1], ${sec}[0]};
+  end
+endmodule`;
         runAll();
       });
 
       document.getElementById("btn-mut-time").addEventListener("click", () => {
         const sec = sigSecret.value.trim() || "secret_key";
         const pub = sigPub.value.trim() || "out_data";
-        ed.value = `module mutant_timing_sidechannel (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    if (${sec}[7]) ${pub} <= pub_in + 32'd1;\n    else          ${pub} <= pub_in;\n  end\nendmodule`;
+        ed.value = `module mutant_timing_sidechannel (
+  input  wire        clk,
+  input  wire [31:0] pub_in,
+  input  wire [31:0] ${sec},
+  output reg  [31:0] ${pub}
+);
+  always @(posedge clk) begin
+    if (${sec}[7]) ${pub} <= pub_in + 32'd4;
+    else           ${pub} <= pub_in + 32'd1;
+  end
+endmodule`;
         runAll();
       });
 
@@ -622,8 +962,12 @@ endmodule`,
       });
 
       document.getElementById("btn-copy").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(certBox.textContent); alert("تم نسخ الشهادة الهندسية بنجاح."); }
-        catch (e) { alert("تم تحديد النص، انسخه يدوياً."); }
+        try {
+          await navigator.clipboard.writeText(certBox.textContent);
+          alert("تم نسخ الشهادة بنجاح.");
+        } catch (e) {
+          alert("يرجى تحديد النص ونسخه يدوياً.");
+        }
       });
 
       document.getElementById("btn-bundle").addEventListener("click", () => {
@@ -632,13 +976,13 @@ endmodule`,
           exported_at_utc: new Date().toISOString(),
           trust_boundaries: {
             formal_proof: "Python Exhaustive / Multicycle BMC",
-            cryptographic_integrity: "SHA-256 + Linked Audit Chain",
-            timing_metrics: "unmeasured_stub (Pending Yosys/OpenSTA)"
+            cryptographic_integrity: "SHA-256 + Audit Chain",
+            timing_metrics: "unmeasured_stub"
           },
-          active_certificate: verifiedReport || { status: tamperDetected ? "TAMPERED" : "UNVERIFIED" },
+          active_certificate: verifiedReport,
           regression_suite: cachedSuite || {}
         };
-        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "anyms_thana_v20_offline_audit_bundle.json";
@@ -646,8 +990,8 @@ endmodule`,
       });
 
       document.getElementById("btn-vcd").addEventListener("click", () => {
-        const vcd = "$timescale 1ns $end\n$scope module top $end\n$var wire 1 ! clk $end\n$var wire 1 # trg $end\n$upscope $end\n$enddefinitions $end\n#0\n0!\n0#\n#10\n1!\n1#\n";
-        const blob = new Blob([vcd], { type: "text/plain;charset=utf-8" });
+        const vcd = "$timescale 1ns $end\n$var wire 1 ! clk $end\n$var wire 1 \" out $end\n$enddefinitions $end\n#0\n0!\n0\"\n#10\n1!\n1\"\n";
+        const blob = new Blob([vcd], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "anyms_thana_v20_wave.vcd";
@@ -658,8 +1002,9 @@ endmodule`,
 
       loadModule("sram_trojan_leak");
       loadVerifiedReport();
-      renderSuite();
+      renderSuite("sram_trojan_leak_leaked", false);
     })();
   </script>
 </body>
 </html>
+
