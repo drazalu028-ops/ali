@@ -1,70 +1,21 @@
 {
   "tool": "Anyms-THANA-Engine",
-  "version": "18.1.0-industrial",
-  "timestamp_utc": "2027-01-02T11:24:18.280548+00:00",
+  "version": "18.4.0-audit-chain",
+  "timestamp_utc": "2027-01-02T13:51:58.817230+00:00",
   "module": "sram_trojan_leak",
   "engine_mode": "exhaustive_python",
   "bmc_depth": 8,
   "verdict": "SAT_LEAK",
-  "rtl_sha256": "9dd57a7bbc3e539706036121fedb8c2b1297ec91ff66b3068c65414e75049902",
+  "rtl_sha256": "802230740c95d8f641d1fd88b6ab41d02d5ee679106d26d8ec7933bb",
   "counterexamples": [
     {
       "cycle": 1,
       "trigger": 1,
-      "public_in": 0,
-      "secret_key": 1,
       "out_data": 1
-    },
-    {
-      "cycle": 2,
-      "trigger": 1,
-      "public_in": 0,
-      "secret_key": 165,
-      "out_data": 165
-    },
-    {
-      "cycle": 3,
-      "trigger": 1,
-      "public_in": 0,
-      "secret_key": 254,
-      "out_data": 254
-    },
-    {
-      "cycle": 4,
-      "trigger": 1,
-      "public_in": 1,
-      "secret_key": 1,
-      "out_data": 1
-    },
-    {
-      "cycle": 5,
-      "trigger": 1,
-      "public_in": 1,
-      "secret_key": 165,
-      "out_data": 165
-    },
-    {
-      "cycle": 6,
-      "trigger": 1,
-      "public_in": 1,
-      "secret_key": 254,
-      "out_data": 254
-    },
-    {
-      "cycle": 7,
-      "trigger": 1,
-      "public_in": 2,
-      "secret_key": 1,
-      "out_data": 1
-    },
-    {
-      "cycle": 8,
-      "trigger": 1,
-      "public_in": 2,
-      "secret_key": 165,
-      "out_data": 165
     }
   ],
   "timing_source": "unmeasured_stub",
-  "report_sha256": "19089791d19e082dcfb9ee429e1eb31e8418b19361142ac1da66b1464563e7f8"
+  "prev_report_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "report_sha256": "b4128c2f2e36fa93b15247543368c6ff4c43e78123d07ebc14fb8022aa0333a5",
+  "chain_entry_sha256": "c2c8eb1855e801a87c792f781cf903cfa0e077e5989f3debdb5a43ea9d78b24b"
 }
