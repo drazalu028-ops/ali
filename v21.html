@@ -589,6 +589,7 @@ endmodule`
           stimulus
         };
       }
+      
       function drawReplayWave(res) {
         const c = document.getElementById("wave");
         if (!c) return;
@@ -601,7 +602,7 @@ endmodule`
         const stepW = 110;
         const startX = 68;
 
-        // 1. رسم نبضات الساعة الحقيقية (0 -> 1 -> 0 لكل دورة)
+        // 1. نبضات الساعة clk
         const yClkBase = 24;
         ctx.fillStyle = "#38bdf8";
         ctx.font = "bold 13px monospace";
@@ -615,7 +616,7 @@ endmodule`
           const x1 = x0 + stepW;
           const yLow = yClkBase + 10;
           const yHigh = yClkBase - 12;
-          if (i === 0) ctx.moveTo(x0, yLow);
+          if (i === 0) ctx.moveTo(x0, yHigh);
           ctx.lineTo(x0, yHigh);
           ctx.lineTo(xMid, yHigh);
           ctx.lineTo(xMid, yLow);
@@ -623,7 +624,7 @@ endmodule`
         });
         ctx.stroke();
 
-        // 2. رسم إشارة التحفيز (trig)
+        // 2. إشارة التحفيز trig
         const yTrigBase = 62;
         ctx.fillStyle = "#fbbf24";
         ctx.fillText("trig", 14, yTrigBase);
@@ -633,13 +634,13 @@ endmodule`
           const x0 = startX + i * stepW;
           const x1 = x0 + stepW;
           const y = st.trigger ? (yTrigBase - 12) : (yTrigBase + 10);
-          if (i === 0) ctx.moveTo(x0, yHigh);
+          if (i === 0) ctx.moveTo(x0, y);
           else ctx.lineTo(x0, y);
           ctx.lineTo(x1, y);
         });
         ctx.stroke();
 
-        // 3. رسم تدرج العدّاد التصاعدي (cnt: 0 -> 1 -> 2 -> 3)
+        // 3. تدرج العداد cnt
         const yCntBase = 102;
         ctx.fillStyle = "#a78bfa";
         ctx.fillText("cnt", 14, yCntBase);
@@ -656,7 +657,7 @@ endmodule`
         });
         ctx.stroke();
 
-        // 4. رسم إشارة التسريب (leak)
+        // 4. إشارة التسريب leak
         const yLeakBase = 142;
         const leakColor = res.leaked ? "#f87171" : "#34d399";
         ctx.fillStyle = leakColor;
@@ -673,7 +674,6 @@ endmodule`
         });
         ctx.stroke();
       }
-
       async function updateAll() {
         const scKey = scenarioSelect.value;
         const meta = SCENARIOS[scKey];
