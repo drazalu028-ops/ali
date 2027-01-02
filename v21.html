@@ -239,7 +239,7 @@
       color: #cbd5e1;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      max-height: 260px;
+      max-height: 380px;
       overflow-y: auto;
       margin-top: 10px;
     }
@@ -633,7 +633,7 @@ endmodule`
           const x0 = startX + i * stepW;
           const x1 = x0 + stepW;
           const y = st.trigger ? (yTrigBase - 12) : (yTrigBase + 10);
-          if (i === 0) ctx.moveTo(x0, y);
+          if (i === 0) ctx.moveTo(x0, yHigh);
           else ctx.lineTo(x0, y);
           ctx.lineTo(x1, y);
         });
