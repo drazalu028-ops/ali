@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anyms-THANA v18.1 — المختبر الصناعي للتحقق وأمن العتاد</title>
+  <title>Anyms-THANA v18.2 — المختبر الصناعي الموثق</title>
   <style>
     :root {
       --bg: #070b14;
@@ -34,6 +34,7 @@
       padding: 12px;
     }
     .wrap { max-width: 820px; margin: 0 auto; }
+    .ltr-keep { direction: ltr; unicode-bidi: isolate; display: inline-block; }
     .top-nav {
       display: flex;
       flex-wrap: wrap;
@@ -213,11 +214,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      font-size: 12px;
+      font-size: 11.5px;
       white-space: pre-wrap;
-      word-break: break-all;
+      word-break: break-word;
       line-height: 1.6;
     }
+    #cert-box { direction: ltr; text-align: left; }
     canvas {
       width: 100%;
       height: 165px;
@@ -261,12 +263,12 @@
     <div class="top-nav">
       <span class="pill">البوابة</span>
       <span class="pill">v17.0</span>
-      <span class="pill active">v18.1 Industrial</span>
-      <span class="pill" style="margin-right:auto;">CI/CD + SHA-256</span>
+      <span class="pill active"><span class="ltr-keep">v18.2 Industrial</span></span>
+      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">CI/CD + SHA-256</span></span>
     </div>
     <div class="card">
       <div class="card-hdr">
-        <strong>مختبر المعالج المتوازي والذاكرة (Anyms-THANA)</strong>
+        <strong>مختبر المعالج المتوازي والذاكرة (<span class="ltr-keep">Anyms-THANA</span>)</strong>
         <span class="badge" id="hdr-badge">جاهز للفحص</span>
       </div>
       <div class="row" style="margin-bottom: 0;">
@@ -316,7 +318,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>محلل خطوط الأنابيب والذاكرة (Pipeline Stages)</strong>
+        <strong>محلل خطوط الأنابيب والذاكرة (<span class="ltr-keep">Pipeline Stages</span>)</strong>
         <span class="badge">4 STAGES</span>
       </div>
       <div class="pipe" id="pipe-stages">
@@ -329,7 +331,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>المخطط المعماري (Block Diagram)</strong>
+        <strong>المخطط المعماري (<span class="ltr-keep">Block Diagram</span>)</strong>
         <span class="badge">ISOLATION VIEW</span>
       </div>
       <div class="block-row">
@@ -344,7 +346,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>شبكة البوابات التفاعلية (Logic Gates)</strong>
+        <strong>شبكة البوابات التفاعلية (<span class="ltr-keep">Logic Gates</span>)</strong>
         <span class="badge">اضغط للفحص</span>
       </div>
       <div class="gates" id="gates">
@@ -362,7 +364,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>محاكي النبضات ومُصدّر GTK Wave</strong>
+        <strong>محاكي النبضات ومُصدّر <span class="ltr-keep">GTK Wave</span></strong>
         <span class="badge">8 CYCLES</span>
       </div>
       <div class="row">
@@ -406,7 +408,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>الشهادة الهندسية الموثقة (SHA-256)</strong>
+        <strong>الشهادة الهندسية الموثقة (<span class="ltr-keep">SHA-256</span>)</strong>
         <span class="badge warn" id="cert-badge">UNVERIFIED</span>
       </div>
       <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
@@ -500,6 +502,7 @@ endmodule`,
         }
         return { empty: false, leaked: false, samples: [] };
       }
+
       function drawWave(secVal, pubVal, leaked) {
         const c = document.getElementById("wave");
         const ctx = c.getContext("2d");
@@ -544,30 +547,74 @@ endmodule`,
         });
       }
 
+      function isRealSha256(hex) {
+        if (typeof hex !== "string") return false;
+        const clean = hex.trim().toLowerCase();
+        if (!/^[0-9a-f]{64}$/.test(clean)) return false;
+        if (/(0123456789abcdef|543210fedcba|^(.)\1+$)/.test(clean)) return false;
+        return new Set(clean).size >= 10;
+      }
+
+      async function verifyCanonicalHash(report) {
+        const { report_sha256, ...unsigned } = report;
+        const normalized = {};
+        Object.keys(unsigned).sort().forEach((k) => { normalized[k] = unsigned[k]; });
+        const canonicalText = JSON.stringify(normalized);
+        const enc = new TextEncoder().encode(canonicalText);
+        const digest = await crypto.subtle.digest("SHA-256", enc);
+        const computedHex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        return computedHex === String(report_sha256 || "").toLowerCase();
+      }
+
       async function loadVerifiedReport() {
         try {
           const res = await fetch("./reports/latest.json?t=" + Date.now());
           if (!res.ok) throw new Error("missing");
           const data = await res.json();
+
+          if (!isRealSha256(data.report_sha256)) {
+            verifiedReport = null;
+            verifiedBanner.className = "status-box status-bad";
+            verifiedBanner.innerHTML = "⚠️ <strong>بصمة غير موثقة:</strong> الهاش تجريبي أو غير صالح.";
+            certBadge.textContent = "UNVERIFIED HASH";
+            certBadge.className = "badge bad";
+            runAll();
+            return;
+          }
+
+          const matches = await verifyCanonicalHash(data);
+          if (!matches) {
+            verifiedReport = null;
+            verifiedBanner.className = "status-box status-bad";
+            verifiedBanner.innerHTML = "⚠️ <strong>فشل التطابق التشفيري:</strong> تم تعديل محتوى التقرير بعد التوقيع!";
+            certBadge.textContent = "TAMPERED";
+            certBadge.className = "badge bad";
+            runAll();
+            return;
+          }
+
           verifiedReport = data;
           const isLeak = data.verdict === "SAT_LEAK";
           verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
           verifiedBanner.innerHTML =
-            `<strong>تقرير المحرك الرسمي (${data.tool} v${data.version}):</strong> ${data.verdict}<br>` +
-            `الوحدة المفحوصة: ${data.module} | عمق BMC: ${data.bmc_depth}<br>` +
-            `بصمة التقرير (SHA-256): ${data.report_sha256}`;
+            `<strong>✓ تقرير موثق تشفيرياً (<span class="ltr-keep">${data.tool}</span>):</strong> ${data.verdict}<br>` +
+            `المُحلّل: <span class="ltr-keep">${data.engine_mode || "exhaustive"}</span> | عمق BMC: ${data.bmc_depth}<br>` +
+            `بصمة SHA-256: <span class="ltr-keep">${data.report_sha256}</span>`;
           certBadge.textContent = "VERIFIED SHA-256";
           certBadge.className = "badge " + (isLeak ? "bad" : "ok");
         } catch (e) {
           verifiedReport = null;
           verifiedBanner.className = "status-box status-warn";
-          verifiedBanner.textContent =
-            "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/latest.json أو تم الفتح محلياً بدون خادم).";
+          verifiedBanner.textContent = "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/latest.json).";
           certBadge.textContent = "UNVERIFIED";
           certBadge.className = "badge warn";
         }
         runAll();
       }
+
+
       function runAll() {
         const modKey = modSelect.value;
         const meta = MODULES[modKey];
@@ -621,16 +668,16 @@ endmodule`,
           blkMod.textContent = modKey + " (ISOLATED)";
         }
 
-        const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (معاينة متصفح فقط)";
-        const repSha = verifiedReport ? verifiedReport.report_sha256 : "غير متوفر (يتطلب تشغيل محرك Python/CI)";
+        const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (Browser Preview Only)";
+        const repSha = verifiedReport ? verifiedReport.report_sha256 : "NOT_VERIFIED (Requires CI/Python Engine)";
         const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
 
         certBox.textContent =
-          "=== شهادة الإثبات الهندسي (Anyms-THANA v18.1) ===\n" +
-          "الوحدة المعمارية : " + modKey + "\n" +
-          "الحكم الرسمي     : " + repVerdict + "\n" +
-          "بصمة SHA-256     : " + repSha + "\n" +
-          "بيانات التوقيت   : CPI " + meta.cpi + " | Fmax " + meta.fmax + " (" + timingSrc + ")";
+          "=== Anyms-THANA v18.2 Engineering Certificate ===\n" +
+          "Module Architecture : " + modKey + "\n" +
+          "Official Verdict    : " + repVerdict + "\n" +
+          "Canonical SHA-256   : " + repSha + "\n" +
+          "Timing Metrics      : CPI " + meta.cpi + " | Fmax " + meta.fmax + " (" + timingSrc + ")";
 
         const vPub = Number(document.getElementById("val-pub").value) || 0;
         const vSec = Number(document.getElementById("val-sec").value) || 0;
