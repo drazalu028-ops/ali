@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anyms-THANA v19.0 — مختبر التحقق الهندسي وأمن العتاد</title>
+  <title>Anyms-THANA v18.1 — المختبر الصناعي للتحقق وأمن العتاد</title>
   <style>
     :root {
       --bg: #070b14;
@@ -149,6 +149,7 @@
       font-weight: 600;
       margin-top: 12px;
       border: 1px solid var(--border);
+      word-break: break-word;
     }
     .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
     .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
@@ -214,6 +215,7 @@
       padding: 12px;
       font-size: 12px;
       white-space: pre-wrap;
+      word-break: break-all;
       line-height: 1.6;
     }
     canvas {
@@ -224,6 +226,7 @@
       border-radius: 10px;
       margin-top: 12px;
       display: block;
+      direction: ltr;
     }
     .block-row {
       display: flex;
@@ -258,8 +261,8 @@
     <div class="top-nav">
       <span class="pill">البوابة</span>
       <span class="pill">v17.0</span>
-      <span class="pill active">v18.0 (المُحسّنة)</span>
-      <span class="pill" style="margin-right:auto;">AR / RTL</span>
+      <span class="pill active">v18.1 Industrial</span>
+      <span class="pill" style="margin-right:auto;">CI/CD + SHA-256</span>
     </div>
     <div class="card">
       <div class="card-hdr">
@@ -304,7 +307,7 @@
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn-pri" id="btn-verify">تشغيل الفحص الرياضي (Verify)</button>
+        <button class="btn-pri" id="btn-verify">فحص سريع داخل المتصفح (Preview)</button>
         <button class="btn-del" id="btn-clear">محو الكود (Clear)</button>
       </div>
       <div id="formal-status" class="status-box status-ok">مثبت رياضياً: العزل مطابق للكود الحالي</div>
@@ -323,6 +326,7 @@
         <div class="stage">OUT REG</div>
       </div>
     </div>
+
     <div class="card">
       <div class="card-hdr">
         <strong>المخطط المعماري (Block Diagram)</strong>
@@ -381,7 +385,7 @@
     <div class="card">
       <div class="card-hdr">
         <strong>تحليل التوقيت الساكن (STA)</strong>
-        <span class="badge">TIMING OK</span>
+        <span class="badge warn" id="sta-badge">UNMEASURED_STUB</span>
       </div>
       <div class="kpi-grid">
         <div class="kpi">
@@ -402,17 +406,22 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>الشهادة الهندسية وأدوات التصدير</strong>
-        <span class="badge ok">SIGNED</span>
+        <strong>الشهادة الهندسية الموثقة (SHA-256)</strong>
+        <span class="badge warn" id="cert-badge">UNVERIFIED</span>
+      </div>
+      <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
+        حالة التقرير الرسمي: جاري البحث عن reports/latest.json...
       </div>
       <div class="mono" id="cert-box">جاري توليد شهادة الإثبات الهندسي...</div>
       <div class="btn-row">
         <button class="btn-ok" id="btn-copy">نسخ الشهادة</button>
         <button class="btn-pri" id="btn-dl-txt">تحميل التقرير (.TXT)</button>
+        <button class="btn-sec" id="btn-reload-json">تحديث التقرير (JSON)</button>
         <button class="btn-dark" id="btn-print">طباعة / حفظ PDF</button>
       </div>
     </div>
   </div>
+
   <script>
     (function () {
       const MODULES = {
@@ -469,23 +478,15 @@ endmodule`,
       const blkMod = document.getElementById("blk-mod");
       const pipeEl = document.getElementById("pipe-stages");
       const certBox = document.getElementById("cert-box");
+      const certBadge = document.getElementById("cert-badge");
+      const verifiedBanner = document.getElementById("verified-banner");
       const staDetails = document.getElementById("sta-details");
 
-      function hashCode(str) {
-        let h = 0x77e4bba6;
-        for (let i = 0; i < str.length; i++) {
-          h = ((h << 5) - h) + str.charCodeAt(i);
-          h |= 0;
-        }
-        return "THANA18-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
-      }
+      let verifiedReport = null;
 
       function checkNonInterference(code, secName, pubName) {
         const src = String(code || "");
-        const trimmed = src.trim();
-        if (!trimmed) {
-          return { empty: true, leaked: false, samples: [] };
-        }
+        if (!src.trim()) return { empty: true, leaked: false, samples: [] };
         const escSec = secName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const escPub = pubName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const directTernary = new RegExp(escPub + "\\s*<=?.*\\?.*" + escSec).test(src);
@@ -499,11 +500,12 @@ endmodule`,
         }
         return { empty: false, leaked: false, samples: [] };
       }
-
       function drawWave(secVal, pubVal, leaked) {
         const c = document.getElementById("wave");
         const ctx = c.getContext("2d");
         ctx.clearRect(0, 0, c.width, c.height);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
 
         const lanes = [
           { label: "clk", color: "#38bdf8", fn: (i) => i % 2 === 0 },
@@ -523,15 +525,15 @@ endmodule`,
           const yLow = yBase + 10;
 
           ctx.fillStyle = ln.color;
-          ctx.font = "bold 12px monospace";
-          ctx.fillText(ln.label, 12, yBase + 3);
+          ctx.font = "bold 13px monospace";
+          ctx.fillText(ln.label, 14, yBase);
 
           ctx.strokeStyle = ln.color;
           ctx.lineWidth = 2;
           ctx.beginPath();
 
           for (let i = 0; i < 8; i++) {
-            const x0 = 56 + i * 84;
+            const x0 = 62 + i * 84;
             const x1 = x0 + 84;
             const y = ln.fn(i) ? yHigh : yLow;
             if (i === 0) ctx.moveTo(x0, y);
@@ -542,6 +544,30 @@ endmodule`,
         });
       }
 
+      async function loadVerifiedReport() {
+        try {
+          const res = await fetch("./reports/latest.json?t=" + Date.now());
+          if (!res.ok) throw new Error("missing");
+          const data = await res.json();
+          verifiedReport = data;
+          const isLeak = data.verdict === "SAT_LEAK";
+          verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
+          verifiedBanner.innerHTML =
+            `<strong>تقرير المحرك الرسمي (${data.tool} v${data.version}):</strong> ${data.verdict}<br>` +
+            `الوحدة المفحوصة: ${data.module} | عمق BMC: ${data.bmc_depth}<br>` +
+            `بصمة التقرير (SHA-256): ${data.report_sha256}`;
+          certBadge.textContent = "VERIFIED SHA-256";
+          certBadge.className = "badge " + (isLeak ? "bad" : "ok");
+        } catch (e) {
+          verifiedReport = null;
+          verifiedBanner.className = "status-box status-warn";
+          verifiedBanner.textContent =
+            "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/latest.json أو تم الفتح محلياً بدون خادم).";
+          certBadge.textContent = "UNVERIFIED";
+          certBadge.className = "badge warn";
+        }
+        runAll();
+      }
       function runAll() {
         const modKey = modSelect.value;
         const meta = MODULES[modKey];
@@ -550,7 +576,6 @@ endmodule`,
         const pubName = sigPub.value.trim() || "out_data";
         const cycles = bmcMode.value;
         const leak = checkNonInterference(code, secName, pubName);
-        const fp = hashCode(modKey + "|" + code + "|" + cycles);
 
         pipeEl.innerHTML = meta.pipe.map((st) => '<div class="stage">' + st + '</div>').join("");
         document.getElementById("kpi-cpi").textContent = meta.cpi;
@@ -558,8 +583,8 @@ endmodule`,
         document.getElementById("kpi-slack").textContent = meta.slack;
 
         staDetails.textContent =
-          "• أقصى تأخير للمسار الحرج (Critical Path): " + meta.delay + "\n" +
-          "• نطاقات الساعة (clk) متزامنة وسليمة عند عمق " + cycles + " دورات.";
+          "• مصدر التوقيت : unmeasured_stub (أرقام تقديرية غير مقاسة بأداة تركيب)\n" +
+          "• المسار الحرج   : " + meta.delay + " | عمق الفحص: " + cycles + " دورات.";
 
         if (leak.empty) {
           formalStatus.className = "status-box status-warn";
@@ -573,12 +598,12 @@ endmodule`,
           blkMod.textContent = "NO MODULE";
         } else if (leak.leaked) {
           formalStatus.className = "status-box status-bad";
-          formalStatus.textContent = "فشل العزل الرياضي (SAT - تم اكتشاف تسريب بيانات سرية!)";
+          formalStatus.textContent = "فشل العزل الرياضي (SAT_LEAK - تم اكتشاف تسريب بيانات سرية!)";
           realLeakCard.style.display = "block";
           realLeakCard.innerHTML =
             "<strong>تقرير فحص عدم التداخل (Non-Interference):</strong><br>" +
             leak.samples.join("<br>");
-          rtlBadge.textContent = "LEAK DETECTED";
+          rtlBadge.textContent = "SAT_LEAK";
           rtlBadge.className = "badge bad";
           hdrBadge.textContent = "تحذير أمني";
           hdrBadge.className = "badge bad";
@@ -586,9 +611,9 @@ endmodule`,
           blkMod.textContent = modKey + " (LEAK)";
         } else {
           formalStatus.className = "status-box status-ok";
-          formalStatus.textContent = "مثبت رياضياً (UNSAT): العزل مطابق للكود الحالي ولا يوجد تسريب.";
+          formalStatus.textContent = "مثبت رياضياً (UNSAT_SAFE): العزل مطابق للكود الحالي ولا يوجد تسريب.";
           realLeakCard.style.display = "none";
-          rtlBadge.textContent = "UNSAT - SAFE";
+          rtlBadge.textContent = "UNSAT_SAFE";
           rtlBadge.className = "badge ok";
           hdrBadge.textContent = "مُثبت وآمن";
           hdrBadge.className = "badge ok";
@@ -596,18 +621,22 @@ endmodule`,
           blkMod.textContent = modKey + " (ISOLATED)";
         }
 
-        const statusTxt = leak.empty ? "فارغ" : (leak.leaked ? "غير آمن (تسريب مكتشف)" : "آمن ومطابق (UNSAT)");
+        const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (معاينة متصفح فقط)";
+        const repSha = verifiedReport ? verifiedReport.report_sha256 : "غير متوفر (يتطلب تشغيل محرك Python/CI)";
+        const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
+
         certBox.textContent =
-          "=== شهادة الإثبات الهندسي (Anyms-THANA v18.0) ===\n" +
+          "=== شهادة الإثبات الهندسي (Anyms-THANA v18.1) ===\n" +
           "الوحدة المعمارية : " + modKey + "\n" +
-          "حالة التحقق      : " + statusTxt + "\n" +
-          "الأداء والتردد   : CPI " + meta.cpi + " | Fmax " + meta.fmax + "\n" +
-          "البصمة الرقمية   : " + fp;
+          "الحكم الرسمي     : " + repVerdict + "\n" +
+          "بصمة SHA-256     : " + repSha + "\n" +
+          "بيانات التوقيت   : CPI " + meta.cpi + " | Fmax " + meta.fmax + " (" + timingSrc + ")";
 
         const vPub = Number(document.getElementById("val-pub").value) || 0;
         const vSec = Number(document.getElementById("val-sec").value) || 0;
         drawWave(vSec, vPub, leak.leaked);
       }
+
       function loadModule(key) {
         modSelect.value = key;
         ed.value = MODULES[key].code;
@@ -618,6 +647,7 @@ endmodule`,
       document.getElementById("btn-reload").addEventListener("click", () => loadModule(modSelect.value));
       document.getElementById("btn-verify").addEventListener("click", runAll);
       document.getElementById("btn-sim").addEventListener("click", runAll);
+      document.getElementById("btn-reload-json").addEventListener("click", loadVerifiedReport);
 
       document.getElementById("btn-clear").addEventListener("click", () => {
         ed.value = "";
@@ -670,6 +700,7 @@ endmodule`,
       document.getElementById("btn-print").addEventListener("click", () => window.print());
 
       loadModule("sram_trojan_leak");
+      loadVerifiedReport();
     })();
   </script>
 </body>
