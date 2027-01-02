@@ -612,10 +612,12 @@ endmodule`
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
 
-        const trigPattern =;
-        const cntPattern  =; // >= 2 at cycle 6
-        const leakPattern = res.leaked
-          ? (res.detectionCycle === 6 ? [0, 0, 0, 0, 0, 1] :)
+                const trigPattern = "101001".split("").map(Number);
+        const cntPattern  = "112223".split("").map(Number);
+        const leakPattern = (res.leaked
+          ? (res.detectionCycle === 6 ? "000001" : "111111")
+          : "000000").split("").map(Number);
+
           :;
 
         const lanes = [
