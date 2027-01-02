@@ -4,11 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
-    paths:
-      - "scripts/**"
-      - "testbench/**"
-      - "v21.html"
-      - ".github/workflows/anyms_thana_v21.yml"
 
 permissions:
   contents: read
@@ -25,11 +20,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Build v21 Bundle & Replayable Witness
-        run: python3 scripts/build_bundle_v21.py --out-dir dist/v21
-
-      - name: Verify v21 Bundle, Chain, Policy & Timestamps
-        run: python3 scripts/verify_bundle.py --bundle dist/v21/bundle_v21.json --chain dist/v21/audit_chain.jsonl
+      - name: Build & Verify v21 Bundle
+        run: |
+          BUILD_PY=$(find . -name "build_bundle_v21.py" | head -n 1)
+          VERIFY_PY=$(find . -name "verify_bundle.py" | head -n 1)
+          echo "Found builder: $BUILD_PY"
+          echo "Found verifier: $VERIFY_PY"
+          python3 "$BUILD_PY" --out-dir dist/v21
+          python3 "$VERIFY_PY" --bundle dist/v21/bundle_v21.json --chain dist/v21/audit_chain.jsonl
 
       - name: Install Icarus Verilog (Optional RTL Replay)
         continue-on-error: true
@@ -38,13 +36,14 @@ jobs:
       - name: Run SystemVerilog Witness Replay & Attest Log
         continue-on-error: true
         run: |
-          if command -v iverilog >/dev/null 2>&1; then
-            iverilog -g2012 -o dist/v21/sim_v21.vvp dist/v21/rtl/riscv_pipe_core.v testbench/tb_riscv_pipe_core.v
+          TB_FILE=$(find . -name "tb_riscv_pipe_core.v" | head -n 1)
+          if command -v iverilog >/dev/null 2>&1 && [ -n "$TB_FILE" ]; then
+            iverilog -g2012 -o dist/v21/sim_v21.vvp dist/v21/rtl/riscv_pipe_core.v "$TB_FILE"
             vvp dist/v21/sim_v21.vvp | tee dist/v21/simulation_log.txt
             grep -q "CONFIRMED_SAT_LEAK" dist/v21/simulation_log.txt
             sha256sum dist/v21/simulation_log.txt > dist/v21/simulation_log.sha256
           else
-            echo "iverilog not available; skipping RTL simulation step." | tee dist/v21/simulation_log.txt
+            echo "iverilog or testbench not found; skipping RTL step." | tee dist/v21/simulation_log.txt
           fi
 
       - name: Upload v21 Audit Artifacts
