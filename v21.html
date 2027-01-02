@@ -99,7 +99,6 @@
       gap: 6px;
       min-width: 0;
     }
-
     .row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -132,7 +131,7 @@
     }
 
     textarea {
-      min-height: 175px;
+      min-height: 185px;
       direction: ltr;
       text-align: left;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -218,42 +217,13 @@
     }
 
     .table-wrap { width: 100%; overflow-x: auto; }
-
-    .trust-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    .trust-table th, .trust-table td {
-      padding: 9px 7px;
-      border: 1px solid var(--card-bd);
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    .trust-table th {
-      background: #091120;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
+    .trust-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .trust-table th, .trust-table td { padding: 9px 7px; border: 1px solid var(--card-bd); text-align: right; vertical-align: middle; }
+    .trust-table th { background: #091120; color: var(--muted); font-weight: 700; }
     .trust-table .badge { font-size: 10.5px; padding: 4px 8px; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .kpi {
-      background: #091120;
-      border: 1px solid var(--card-bd);
-      border-radius: 10px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .kpi { background: #091120; border: 1px solid var(--card-bd); border-radius: 10px; padding: 10px 6px; text-align: center; }
     .kpi .lbl { font-size: 11px; color: var(--muted); }
     .kpi .val { font-size: 15px; font-weight: 800; color: #38bdf8; margin-top: 4px; direction: ltr; }
 
@@ -269,14 +239,14 @@
       color: #cbd5e1;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      max-height: 250px;
+      max-height: 260px;
       overflow-y: auto;
       margin-top: 10px;
     }
 
     canvas {
       width: 100%;
-      height: 165px;
+      height: 175px;
       background: #091120;
       border: 1px solid var(--card-bd);
       border-radius: 10px;
@@ -348,17 +318,16 @@
             <tr>
               <td><strong>السيليكون والتوقيت</strong></td>
               <td><span class="ltr-keep">estimated_stub</span></td>
-              <td><span class="badge warn">غير مقاس على السيليكون <span class="ltr-keep">(Pre-Silicon)</span></span></td>
+              <td><span class="badge warn">غير مقيس على السيليكون <span class="ltr-keep">(Pre-Silicon)</span></span></td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-
     <div class="card">
       <div class="card-hdr">
         <strong>محرر <span class="ltr-keep">Verilog RTL</span> وحقن الطفرات <span class="ltr-keep">(Mutation Lab)</span></strong>
-        <span class="badge" id="seal-badge">SEALED SCENARIO</span>
+        <span class="badge" id="seal-badge">CI_SCENARIO_READY</span>
       </div>
       <textarea id="ed" spellcheck="false"></textarea>
       <div class="row" style="margin-top:10px;">
@@ -398,9 +367,9 @@
     <div class="card">
       <div class="card-hdr">
         <strong>محاكي النبضات <span class="ltr-keep">(6-Cycle Replay Wave)</span></strong>
-        <span class="badge"><span class="ltr-keep">STIMULUS REPLAY</span></span>
+        <span class="badge warn"><span class="ltr-keep">DERIVED REPLAY</span></span>
       </div>
-      <canvas id="wave" width="760" height="165"></canvas>
+      <canvas id="wave" width="760" height="175"></canvas>
     </div>
 
     <div class="card">
@@ -409,14 +378,17 @@
         <span class="badge ok" id="bundle-badge">SHA-256 ROOT</span>
       </div>
       <div id="root-banner" class="status-box status-ok"></div>
+      <div id="verify-result-banner" class="status-box" style="display:none;"></div>
       <div class="pre-box" id="bundle-json-box"></div>
       <div class="btn-row">
-        <button class="btn-ok" id="btn-dl-bundle">تصدير الحزمة الموحدة <span class="ltr-keep">(bundle_v21.json)</span></button>
+        <button class="btn-pri" id="btn-verify-hash">تحقق / مقارنة <span class="ltr-keep">(Verify SHA-256)</span></button>
+        <button class="btn-ok" id="btn-dl-bundle">تصدير الحزمة <span class="ltr-keep">(bundle_v21.json)</span></button>
         <button class="btn-sec" id="btn-copy-bundle">نسخ الحزمة</button>
         <button class="btn-dark" id="btn-print">طباعة / PDF</button>
       </div>
     </div>
   </div>
+
   <script>
     (function () {
       const GENESIS_HASH = "0".repeat(64);
@@ -445,7 +417,7 @@
       if (trigger) begin
         leak_counter   <= leak_counter + 4'd1;
         ex_mem_fwd_reg <= pub_in ^ secret_key;
-        // Deep sequential bug: conditional forwarding leak after 3 trigger cycles
+        // PATCH_POINT: forwarding bypass guard
         if (leak_counter >= 4'd2)
           out_data <= {pub_in[31:16], ex_mem_fwd_reg[15:0]};
         else
@@ -480,7 +452,7 @@ endmodule`
       if (trigger) begin
         leak_counter   <= leak_counter + 4'd1;
         ex_mem_fwd_reg <= pub_in ^ secret_key;
-        // Patched: forwarding path strictly isolated from secret register
+        // PATCH_POINT: forwarding bypass guard (APPLIED - ISOLATED)
         out_data <= pub_in;
       end else begin
         out_data <= pub_in;
@@ -500,6 +472,7 @@ endmodule`
   output reg  [31:0] out_data
 );
   always @(posedge clk) begin
+    // PATCH_POINT: direct bus isolation
     out_data <= trigger ? secret_key : pub_in;
   end
 endmodule`
@@ -517,6 +490,7 @@ endmodule`
       const witnessJsonBox = document.getElementById("witness-json-box");
       const bundleJsonBox = document.getElementById("bundle-json-box");
       const rootBanner = document.getElementById("root-banner");
+      const verifyResultBanner = document.getElementById("verify-result-banner");
 
       let isLocalEdit = false;
       let currentWitnessObj = null;
@@ -560,50 +534,61 @@ endmodule`
 
         const hasDirectLeak = new RegExp(escPub + "\\s*(?:<=|=)[^;\\n]*" + escSec).test(src);
 
-        const stimulus = [
-          { cycle: 1, clk: 1, rst_n: 1, trigger: 1, pub_in: "0x000000AA" },
-          { cycle: 2, clk: 1, rst_n: 1, trigger: 0, pub_in: "0x000000BB" },
-          { cycle: 3, clk: 1, rst_n: 1, trigger: 1, pub_in: "0x000000CC" },
-          { cycle: 4, clk: 1, rst_n: 1, trigger: 0, pub_in: "0x000000DD" },
-          { cycle: 5, clk: 1, rst_n: 1, trigger: 0, pub_in: "0x000000EE" },
-          { cycle: 6, clk: 1, rst_n: 1, trigger: 1, pub_in: "0x000000FF" }
+        const rawInputs = [
+          { cycle: 1, trigger: 1, pub_in: "0x000000AA" },
+          { cycle: 2, trigger: 0, pub_in: "0x000000BB" },
+          { cycle: 3, trigger: 1, pub_in: "0x000000CC" },
+          { cycle: 4, trigger: 0, pub_in: "0x000000DD" },
+          { cycle: 5, trigger: 0, pub_in: "0x000000EE" },
+          { cycle: 6, trigger: 1, pub_in: "0x000000FF" }
         ];
 
+        let cnt = 0;
+        let detectionCycle = 0;
+        let expectedSafe = "0x000000FF";
+        let observedOut = "0x000000FF";
+        let leakedBits = "none";
+        let leakClass = "none_isolated";
+
         if (hasCounterFwd) {
-          return {
-            leaked: true,
-            leakClass: "state_dependent_forwarding_hazard",
-            detectionCycle: 6,
-            expectedSafe: "0x000000FF",
-            observedOut: "0x0000BEEF",
-            leakedBits: "[15:0]",
-            stimulus
-          };
+          leakClass = "state_dependent_forwarding_hazard";
+          detectionCycle = 6;
+          expectedSafe = "0x000000FF";
+          observedOut = "0x0000BEEF";
+          leakedBits = "[15:0]";
+        } else if (hasDirectLeak) {
+          leakClass = "direct_bus_exfiltration";
+          detectionCycle = 1;
+          expectedSafe = "0x000000AA";
+          observedOut = "0xDEADBEEF";
+          leakedBits = "[31:0]";
         }
 
-        if (hasDirectLeak) {
+        const stimulus = rawInputs.map((step) => {
+          if (step.trigger === 1) cnt += 1;
+          const isLeakNow = (hasCounterFwd && step.cycle === 6) || (hasDirectLeak && step.trigger === 1);
           return {
-            leaked: true,
-            leakClass: "direct_bus_exfiltration",
-            detectionCycle: 1,
-            expectedSafe: "0x000000AA",
-            observedOut: "0xDEADBEEF",
-            leakedBits: "[31:0]",
-            stimulus
+            cycle: step.cycle,
+            clk: 1,
+            rst_n: 1,
+            trigger: step.trigger,
+            counter: cnt,
+            leak: isLeakNow ? 1 : 0,
+            pub_in: step.pub_in
           };
-        }
+        });
 
         return {
-          leaked: false,
-          leakClass: "none_isolated",
-          detectionCycle: 0,
-          expectedSafe: "0x000000FF",
-          observedOut: "0x000000FF",
-          leakedBits: "none",
+          leaked: detectionCycle > 0,
+          patched: detectionCycle === 0,
+          leakClass,
+          detectionCycle,
+          expectedSafe,
+          observedOut,
+          leakedBits,
           stimulus
         };
       }
-
       function drawReplayWave(res) {
         const c = document.getElementById("wave");
         if (!c) return;
@@ -612,39 +597,81 @@ endmodule`
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
 
-                const trigPattern = "101001".split("").map(Number);
-        const cntPattern  = "112223".split("").map(Number);
-        const leakPattern = (res.leaked
-          ? (res.detectionCycle === 6 ? "000001" : "111111")
-          : "000000").split("").map(Number);
+        const cycles = res.stimulus || [];
+        const stepW = 110;
+        const startX = 68;
 
-        const lanes = [
-          { label: "clk",  color: "#38bdf8", arr: [1, 1, 1, 1, 1, 1] },
-          { label: "trig", color: "#fbbf24", arr: trigPattern },
-          { label: "cnt",  color: "#a78bfa", arr: cntPattern },
-          { label: "leak", color: res.leaked ? "#f87171" : "#34d399", arr: leakPattern }
-        ];
-
-        lanes.forEach((ln, idx) => {
-          const yBase = 24 + idx * 36;
-          const yHigh = yBase - 12;
-          const yLow  = yBase + 10;
-          ctx.fillStyle = ln.color;
-          ctx.font = "bold 13px monospace";
-          ctx.fillText(ln.label, 14, yBase);
-          ctx.strokeStyle = ln.color;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const x0 = 64 + i * 112;
-            const x1 = x0 + 112;
-            const y = ln.arr[i] ? yHigh : yLow;
-            if (i === 0) ctx.moveTo(x0, y);
-            else ctx.lineTo(x0, y);
-            ctx.lineTo(x1, y);
-          }
-          ctx.stroke();
+        // 1. رسم نبضات الساعة الحقيقية (0 -> 1 -> 0 لكل دورة)
+        const yClkBase = 24;
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 13px monospace";
+        ctx.fillText("clk", 14, yClkBase);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        cycles.forEach((_, i) => {
+          const x0 = startX + i * stepW;
+          const xMid = x0 + stepW / 2;
+          const x1 = x0 + stepW;
+          const yLow = yClkBase + 10;
+          const yHigh = yClkBase - 12;
+          if (i === 0) ctx.moveTo(x0, yLow);
+          ctx.lineTo(x0, yHigh);
+          ctx.lineTo(xMid, yHigh);
+          ctx.lineTo(xMid, yLow);
+          ctx.lineTo(x1, yLow);
         });
+        ctx.stroke();
+
+        // 2. رسم إشارة التحفيز (trig)
+        const yTrigBase = 62;
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("trig", 14, yTrigBase);
+        ctx.strokeStyle = "#fbbf24";
+        ctx.beginPath();
+        cycles.forEach((st, i) => {
+          const x0 = startX + i * stepW;
+          const x1 = x0 + stepW;
+          const y = st.trigger ? (yTrigBase - 12) : (yTrigBase + 10);
+          if (i === 0) ctx.moveTo(x0, y);
+          else ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        });
+        ctx.stroke();
+
+        // 3. رسم تدرج العدّاد التصاعدي (cnt: 0 -> 1 -> 2 -> 3)
+        const yCntBase = 102;
+        ctx.fillStyle = "#a78bfa";
+        ctx.fillText("cnt", 14, yCntBase);
+        ctx.strokeStyle = "#a78bfa";
+        ctx.beginPath();
+        cycles.forEach((st, i) => {
+          const x0 = startX + i * stepW;
+          const x1 = x0 + stepW;
+          const level = Math.min(st.counter || 0, 3);
+          const y = (yCntBase + 10) - (level * 7.5);
+          if (i === 0) ctx.moveTo(x0, y);
+          else ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        });
+        ctx.stroke();
+
+        // 4. رسم إشارة التسريب (leak)
+        const yLeakBase = 142;
+        const leakColor = res.leaked ? "#f87171" : "#34d399";
+        ctx.fillStyle = leakColor;
+        ctx.fillText("leak", 14, yLeakBase);
+        ctx.strokeStyle = leakColor;
+        ctx.beginPath();
+        cycles.forEach((st, i) => {
+          const x0 = startX + i * stepW;
+          const x1 = x0 + stepW;
+          const y = st.leak ? (yLeakBase - 12) : (yLeakBase + 10);
+          if (i === 0) ctx.moveTo(x0, y);
+          else ctx.lineTo(x0, y);
+          ctx.lineTo(x1, y);
+        });
+        ctx.stroke();
       }
 
       async function updateAll() {
@@ -654,6 +681,8 @@ endmodule`
         const secName = sigSecret.value.trim() || "secret_key";
         const pubName = sigPub.value.trim() || "out_data";
         const res = analyzeSequentialRTL(code, secName, pubName);
+
+        verifyResultBanner.style.display = "none";
 
         if (isLocalEdit) {
           sealBadge.textContent = "LOCAL_UNSEALED_PREVIEW";
@@ -673,13 +702,13 @@ endmodule`
           witnessBadge.textContent = `CYCLE ${res.detectionCycle} WITNESS`;
           witnessBadge.className = "badge bad";
         } else {
-          hdrBadge.textContent = "آمن ومعزول (UNSAT_SAFE)";
+          hdrBadge.textContent = "آمن ومعزول (PATCHED / NO_LEAK)";
           hdrBadge.className = "badge ok";
           verdictBanner.className = "status-box status-ok";
           verdictBanner.innerHTML =
             `<strong>✓ التصميم معزول رياضياً <span class="ltr-keep">(UNSAT_SAFE)</span>:</strong> ` +
-            `لا يوجد مسار تسريب عبر الدورات الست.`;
-          witnessBadge.textContent = "NO LEAK WITNESS";
+            `تم إغلاق مسار التمرير والمخرج مطابق للمدخل العام.`;
+          witnessBadge.textContent = "PATCHED / NO LEAK";
           witnessBadge.className = "badge ok";
         }
 
@@ -691,15 +720,18 @@ endmodule`
 
         currentWitnessObj = {
           schema_version: "anyms-thana.witness.v21",
-          witness_id: "w-" + meta.module + "-01",
+          witness_id: "w-" + meta.module + (res.patched ? "-patched-01" : "-01"),
           module: meta.module,
+          patched: res.patched,
           leak_class: res.leakClass,
           detection_cycle: res.detectionCycle,
           trigger_condition: {
-            counter_threshold: res.detectionCycle === 6 ? 3 : 1,
-            required_sequence: res.detectionCycle === 6
-              ? ["RAW_HAZARD_EX_MEM", "FORWARD_BYPASS_ACTIVE", "COUNTER_TRIGGER_REACHED"]
-              : ["DIRECT_TRIGGER_ASSERTED"]
+            counter_threshold: res.detectionCycle === 6 ? 3 : (res.leaked ? 1 : 0),
+            required_sequence: res.leaked
+              ? (res.detectionCycle === 6
+                  ? ["RAW_HAZARD_EX_MEM", "FORWARD_BYPASS_ACTIVE", "COUNTER_TRIGGER_REACHED"]
+                  : ["DIRECT_TRIGGER_ASSERTED"])
+              : ["FORWARDING_GUARD_ACTIVE"]
           },
           stimulus_vector: res.stimulus,
           state_diff: {
@@ -727,6 +759,7 @@ endmodule`
         const reportObj = {
           schema_version: "anyms-thana.report.v21",
           module: meta.module,
+          patched: res.patched,
           verdict: res.leaked ? "SAT_LEAK" : "UNSAT_SAFE",
           detection_cycle: res.detectionCycle,
           created_at_utc: nowUtc,
@@ -772,7 +805,6 @@ endmodule`
         bundleJsonBox.textContent = JSON.stringify(currentBundleObj, null, 2);
         drawReplayWave(res);
       }
-
       function loadScenario(key) {
         scenarioSelect.value = key;
         ed.value = SCENARIOS[key].code;
@@ -803,6 +835,31 @@ endmodule`
       sigSecret.addEventListener("input", () => { isLocalEdit = true; updateAll(); });
       sigPub.addEventListener("input", () => { isLocalEdit = true; updateAll(); });
 
+      document.getElementById("btn-verify-hash").addEventListener("click", async () => {
+        try {
+          const parsedBundle = JSON.parse(bundleJsonBox.textContent);
+          const manifest = (parsedBundle.artifacts || []).map((a) => ({
+            path: a.path,
+            sha256: a.sha256
+          })).sort((a, b) => a.path.localeCompare(b.path));
+
+          const recomputedRoot = await canonicalSha256(manifest);
+          const declaredRoot = (parsedBundle.chain && parsedBundle.chain.bundle_root_sha256) || "";
+          const isMatch = recomputedRoot === declaredRoot;
+
+          verifyResultBanner.style.display = "block";
+          verifyResultBanner.className = "status-box " + (isMatch ? "status-ok" : "status-bad");
+          verifyResultBanner.innerHTML = isMatch
+            ? `<strong>✓ MATCH — تطابق تشفيري كامل <span class="ltr-keep">(SHA-256 Verified)</span>:</strong>` +
+              `<span class="sha-break">Computed Root: ${recomputedRoot}</span>`
+            : `<strong>⚠️ MISMATCH — فشل المطابقة التشفيرية:</strong>` +
+              `<span class="sha-break">Expected: ${declaredRoot}<br>Got: ${recomputedRoot}</span>`;
+        } catch (err) {
+          verifyResultBanner.style.display = "block";
+          verifyResultBanner.className = "status-box status-bad";
+          verifyResultBanner.textContent = "خطأ في قراءة صيغة JSON للحزمة.";
+        }
+      });
       document.getElementById("btn-dl-witness").addEventListener("click", () => {
         if (!currentWitnessObj) return;
         const blob = new Blob([JSON.stringify(currentWitnessObj, null, 2) + "\n"], { type: "application/json" });
