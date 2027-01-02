@@ -14,13 +14,13 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding: 12px; }
-    .wrap { max-width: 840px; margin: 0 auto; }
-    .ltr-keep { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .wrap { max-width: 840px; margin: 0 auto; padding-bottom: 16px; }
+    .ltr-keep { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
     .top-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
     .pill { padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
     .pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
@@ -35,7 +35,7 @@
     .btn-del { background: #dc2626; }
     .btn-warn { background: #d97706; }
     .btn-dark { background: #1e293b; border: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); max-width: 100%; white-space: normal; text-align: center; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); max-width: 100%; white-space: normal; text-align: center; line-height: 1.35; }
     .badge.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); }
     .badge.bad { background: var(--bad-bg); color: var(--bad-tx); border-color: var(--bad-bd); }
     .badge.warn { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); }
@@ -43,10 +43,11 @@
     .status-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
     .status-bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
     .status-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
-    .trust-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
-    .trust-table th, .trust-table td { border: 1px solid var(--border); padding: 9px 10px; text-align: right; }
+    .trust-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .trust-table th, .trust-table td { min-width: 0; border: 1px solid var(--border); padding: 8px 6px; text-align: right; overflow-wrap: anywhere; word-break: break-word; hyphens: none; vertical-align: middle; }
     .trust-table th { background: #091120; color: var(--accent); font-weight: 700; }
     .trust-table tr:nth-child(even) { background: #0b1324; }
+    .trust-table .badge { font-size: 11px; padding: 4px 7px; }
     .pipe, .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
     .stage, .gate { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--accent); }
     .gate { color: var(--text); cursor: pointer; }
@@ -71,12 +72,12 @@
       <a class="pill" href="./index.html">البوابة</a>
       <a class="pill" href="./v18.html">v18.4 المستقرة</a>
       <span class="pill active"><span class="ltr-keep">v20.0 Trust & Mutation Lab</span></span>
-      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">Z3 + Audit Bundle</span></span>
+      <span class="pill" style="margin-right:auto;"><span class="ltr-keep">Audit Bundle</span></span>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <strong>مختبر المعالج المتوازي والذاكرة (<span class="ltr-keep">Anyms-THANA v20</span>)</strong>
+        <strong>مختبر المعالج المتوازي والذاكرة <span class="ltr-keep">(Anyms-THANA v20)</span></strong>
         <span class="badge" id="hdr-badge">جاهز للفحص</span>
       </div>
       <div class="row" style="margin-bottom: 0;">
@@ -95,32 +96,32 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>مصفوفة حدود الثقة (<span class="ltr-keep">Trust Boundaries Matrix</span>)</strong>
+        <strong>مصفوفة حدود الثقة <span class="ltr-keep">(Trust Boundaries Matrix)</span></strong>
         <span class="badge ok">EVIDENCE SEPARATION</span>
       </div>
       <table class="trust-table">
         <thead>
           <tr>
-            <th>نطاق التحقق</th>
-            <th>الآلية المعتمدة</th>
-            <th>مستوى الثقة الهندسي</th>
+            <th style="width:26%;">نطاق التحقق</th>
+            <th style="width:36%;">الآلية المعتمدة</th>
+            <th style="width:38%;">مستوى الثقة الهندسي</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>العزل الرياضي</strong></td>
-            <td><span class="ltr-keep">Z3 SMT / Multicycle BMC</span></td>
-            <td><span class="badge ok" style="font-size:11px;">مُثبت رياضياً (SAT/UNSAT)</span></td>
+            <td><span class="ltr-keep" style="white-space:normal;">Exhaustive / Multicycle BMC</span></td>
+            <td><span class="badge ok">مُثبت رياضياً (SAT/UNSAT)</span></td>
           </tr>
           <tr>
             <td><strong>سلامة التقرير</strong></td>
-            <td><span class="ltr-keep">SHA-256 + Audit Chain</span></td>
-            <td><span class="badge ok" style="font-size:11px;">موثّق تشفيرياً (Tamper-Evident)</span></td>
+            <td><span class="ltr-keep" style="white-space:normal;">SHA-256 + Audit Chain</span></td>
+            <td><span class="badge ok">موثّق تشفيرياً (Tamper-Evident)</span></td>
           </tr>
           <tr>
             <td><strong>التوقيت والتردد</strong></td>
-            <td><span class="ltr-keep">unmeasured_stub</span></td>
-            <td><span class="badge warn" style="font-size:11px;">تقديري (بانتظار Yosys/OpenSTA)</span></td>
+            <td><span class="ltr-keep" style="white-space:normal;">unmeasured_stub</span></td>
+            <td><span class="badge warn">تقديري (بانتظار Yosys/OpenSTA)</span></td>
           </tr>
         </tbody>
       </table>
@@ -128,14 +129,15 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>مصفوفة اختبارات التراجع (<span class="ltr-keep">5-Case Regression Suite</span>)</strong>
+        <strong>مصفوفة اختبارات التراجع <span class="ltr-keep">(5-Case Regression Suite)</span></strong>
         <button class="btn-sec" id="btn-refresh-suite" style="padding:5px 10px;font-size:12px;">تحديث المصفوفة</button>
       </div>
       <div id="suite-matrix" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
     </div>
+
     <div class="card">
       <div class="card-hdr">
-        <strong>محرر Verilog RTL وحقن الطفرات الأمنية (<span class="ltr-keep">Mutation Lab</span>)</strong>
+        <strong>محرر Verilog RTL وحقن الطفرات الأمنية <span class="ltr-keep">(Mutation Lab)</span></strong>
         <span class="badge" id="rtl-badge">RTL READY</span>
       </div>
       <textarea id="ed" spellcheck="false" placeholder="اكتب كود Verilog هنا أو اختر وحدة من القائمة..."></textarea>
@@ -181,9 +183,10 @@
         <div class="blk">out_data [31:0]</div>
       </div>
     </div>
+
     <div class="card">
       <div class="card-hdr">
-        <strong>شبكة البوابات التفاعلية (<span class="ltr-keep">Logic Gates</span>)</strong>
+        <strong>شبكة البوابات التفاعلية <span class="ltr-keep">(Logic Gates)</span></strong>
         <span class="badge">اضغط للفحص</span>
       </div>
       <div class="gates" id="gates">
@@ -234,7 +237,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <strong>الشهادة الهندسية وحزمة التدقيق الموحدة (<span class="ltr-keep">Audit Bundle</span>)</strong>
+        <strong>الشهادة الهندسية وحزمة التدقيق الموحدة <span class="ltr-keep">(Audit Bundle)</span></strong>
         <span class="badge warn" id="cert-badge">UNVERIFIED</span>
       </div>
       <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
@@ -390,7 +393,6 @@ endmodule`,
           .join("");
         return computedHex === String(report_sha256 || "").toLowerCase();
       }
-
       async function applyVerifiedReport(data, label = "sram_trojan_leak_leaked") {
         if (!isRealSha256(data.report_sha256)) {
           verifiedReport = null;
@@ -450,56 +452,61 @@ endmodule`,
       }
 
       const SUITE_ORDER = [
-        { key: "sram_trojan_leak_leaked", title: "SRAM • تسريب طروادة" },
-        { key: "sram_trojan_leak_isolated", title: "SRAM • معزول رياضياً" },
-        { key: "riscv_pipe_core_clean", title: "RISC-V • مسار سليم" },
-        { key: "riscv_pipe_core_leaked", title: "RISC-V • تسريب فوري" },
-        { key: "riscv_pipe_core_delayed", title: "RISC-V • تسريب مؤجّل (WB)" }
+        { key: "sram_trojan_leak_leaked", title: "SRAM • تسريب طروادة", mod: "sram_trojan_leak", code: MODULES.sram_trojan_leak.code },
+        { key: "sram_trojan_leak_isolated", title: "SRAM • معزول رياضياً", mod: "sram_trojan_leak", code: "module sram_trojan_leak(\n  input wire clk, trigger,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  always @(posedge clk) out_data <= trigger ? 32'd0 : (pub_in ^ 32'h5A);\nendmodule" },
+        { key: "riscv_pipe_core_clean", title: "RISC-V • مسار سليم", mod: "riscv_pipe_core", code: MODULES.riscv_pipe_core.code },
+        { key: "riscv_pipe_core_leaked", title: "RISC-V • تسريب فوري", mod: "riscv_pipe_core", code: "module riscv_pipe_core(\n  input wire clk, fwd_en,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  always @(posedge clk) out_data <= fwd_en ? secret_key : (pub_in + 32'd4);\nendmodule" },
+        { key: "riscv_pipe_core_delayed", title: "RISC-V • تسريب مؤجّل (WB)", mod: "riscv_pipe_core", code: "module riscv_pipe_core(\n  input wire clk, fwd_en,\n  input wire [31:0] pub_in, secret_key,\n  output reg [31:0] out_data\n);\n  reg [31:0] wb_stage;\n  always @(posedge clk) begin\n    wb_stage <= fwd_en ? secret_key : pub_in;\n    out_data <= wb_stage;\n  end\nendmodule" }
       ];
 
-      async function renderSuite(activeKey = "sram_trojan_leak_leaked") {
+      function drawSuiteCards(suite, activeKey) {
         const matrix = document.getElementById("suite-matrix");
         if (!matrix) return;
+        matrix.innerHTML = "";
+        SUITE_ORDER.forEach((item) => {
+          const rep = suite[item.key];
+          const card = document.createElement("button");
+          card.type = "button";
+          if (!rep) return;
+          const isLeak = rep.verdict === "SAT_LEAK";
+          const isSelected = item.key === activeKey;
+          const leakKind = rep.counterexamples?.[0]?.leak_kind || "";
+          card.style.cssText = [
+            "text-align:right;padding:10px;border-radius:10px;cursor:pointer;color:#e2e8f0;",
+            `border:2px solid ${isSelected ? "#38bdf8" : (isLeak ? "#f87171" : "#34d399")};`,
+            `background:${isLeak ? "#2b0909" : "#042211"};`
+          ].join("");
+          card.innerHTML =
+            `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">` +
+            `<strong style="font-size:12px;">${item.title}</strong>` +
+            `<span style="font-size:10px;padding:2px 6px;border-radius:999px;background:#0f172a;">${rep.verdict}</span>` +
+            `</div>` +
+            `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">${rep.engine_mode || "python"} ${leakKind ? "• " + leakKind : ""}</div>` +
+            `<div style="font-family:monospace;font-size:10px;color:#cbd5e1;margin-top:4px;direction:ltr;text-align:left;">` +
+            `${isRealSha256(rep.report_sha256) ? rep.report_sha256.slice(0, 20) + "..." : "INVALID SHA-256"}` +
+            `</div>`;
+          card.addEventListener("click", () => {
+            modSelect.value = item.mod;
+            ed.value = item.code;
+            applyVerifiedReport(rep, item.key);
+            drawSuiteCards(suite, item.key);
+          });
+          matrix.appendChild(card);
+        });
+      }
+
+      async function renderSuite(activeKey = "sram_trojan_leak_leaked", forceFetch = false) {
+        const matrix = document.getElementById("suite-matrix");
+        if (!matrix) return;
+        if (cachedSuite && !forceFetch) {
+          drawSuiteCards(cachedSuite, activeKey);
+          return;
+        }
         try {
           const res = await fetch("./reports/suite.json?t=" + Date.now());
           if (!res.ok) throw new Error("suite missing");
-          const suite = await res.json();
-          cachedSuite = suite;
-          matrix.innerHTML = "";
-          SUITE_ORDER.forEach(({ key, title }) => {
-            const rep = suite[key];
-            const card = document.createElement("button");
-            card.type = "button";
-            if (!rep) {
-              card.disabled = true;
-              card.style.cssText = "text-align:right;padding:10px;border-radius:10px;border:1px solid #24324d;background:#091120;color:#64748b;";
-              card.innerHTML = `<div style="font-size:12px;font-weight:700;">${title}</div><div style="font-size:11px;">غير متوفر</div>`;
-              matrix.appendChild(card);
-              return;
-            }
-            const isLeak = rep.verdict === "SAT_LEAK";
-            const isSelected = key === activeKey;
-            const leakKind = rep.counterexamples?.[0]?.leak_kind || "";
-            card.style.cssText = [
-              "text-align:right;padding:10px;border-radius:10px;cursor:pointer;color:#e2e8f0;",
-              `border:1px solid ${isSelected ? "#38bdf8" : (isLeak ? "#f87171" : "#34d399")};`,
-              `background:${isLeak ? "#2b0909" : "#042211"};`
-            ].join("");
-            card.innerHTML =
-              `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">` +
-              `<strong style="font-size:12px;">${title}</strong>` +
-              `<span style="font-size:10px;padding:2px 6px;border-radius:999px;background:#0f172a;">${rep.verdict}</span>` +
-              `</div>` +
-              `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">${rep.engine_mode || "python"} ${leakKind ? "• " + leakKind : ""}</div>` +
-              `<div style="font-family:monospace;font-size:10px;color:#cbd5e1;margin-top:4px;direction:ltr;text-align:left;">` +
-              `${isRealSha256(rep.report_sha256) ? rep.report_sha256.slice(0, 20) + "..." : "INVALID SHA-256"}` +
-              `</div>`;
-            card.addEventListener("click", () => {
-              applyVerifiedReport(rep, key);
-              renderSuite(key);
-            });
-            matrix.appendChild(card);
-          });
+          cachedSuite = await res.json();
+          drawSuiteCards(cachedSuite, activeKey);
         } catch (err) {
           matrix.innerHTML = `<div style="grid-column:1/-1;padding:10px;border-radius:10px;background:#422006;color:#fef08a;font-size:12px;">تعذّر تحميل reports/suite.json.</div>`;
         }
@@ -562,7 +569,7 @@ endmodule`,
           "Official Verdict    : " + repVerdict + "\n" +
           "Canonical SHA-256   : " + repSha + "\n" +
           "Prev Chain Hash     : " + prevSha + "\n" +
-          "Trust Boundary      : Formal=Z3/BMC | Integrity=SHA-256 | Timing=" + timingSrc;
+          "Trust Boundary      : Formal=Python-BMC | Integrity=SHA-256 | Timing=" + timingSrc;
 
         const vPub = Number(document.getElementById("val-pub").value) || 0;
         const vSec = Number(document.getElementById("val-sec").value) || 0;
@@ -580,20 +587,20 @@ endmodule`,
       document.getElementById("btn-verify").addEventListener("click", runAll);
       document.getElementById("btn-sim").addEventListener("click", runAll);
       document.getElementById("btn-reload-json").addEventListener("click", loadVerifiedReport);
-      document.getElementById("btn-refresh-suite").addEventListener("click", () => renderSuite());
+      document.getElementById("btn-refresh-suite").addEventListener("click", () => renderSuite("sram_trojan_leak_leaked", true));
       document.getElementById("btn-clear").addEventListener("click", () => { ed.value = ""; runAll(); });
 
       document.getElementById("btn-mut-bit").addEventListener("click", () => {
         const sec = sigSecret.value.trim() || "secret_key";
         const pub = sigPub.value.trim() || "out_data";
-        ed.value = `module mutant_single_bit_leak (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    ${pub} <= {pub_in[31:1], ${sec}[0]}; // طفرة تسريب البت الأقل أهمية\n  end\nendmodule`;
+        ed.value = `module mutant_single_bit_leak (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    ${pub} <= {pub_in[31:1], ${sec}[0]};\n  end\nendmodule`;
         runAll();
       });
 
       document.getElementById("btn-mut-time").addEventListener("click", () => {
         const sec = sigSecret.value.trim() || "secret_key";
         const pub = sigPub.value.trim() || "out_data";
-        ed.value = `module mutant_timing_sidechannel (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    if (${sec}[7]) ${pub} <= pub_in + 32'd1; // طفرة تسريب عبر زمن التنفيذ\n    else          ${pub} <= pub_in;\n  end\nendmodule`;
+        ed.value = `module mutant_timing_sidechannel (\n  input wire clk,\n  input wire [31:0] pub_in,\n  input wire [31:0] ${sec},\n  output reg [31:0] ${pub}\n);\n  always @(posedge clk) begin\n    if (${sec}[7]) ${pub} <= pub_in + 32'd1;\n    else          ${pub} <= pub_in;\n  end\nendmodule`;
         runAll();
       });
 
@@ -624,7 +631,7 @@ endmodule`,
           bundle_version: "20.0-offline-audit",
           exported_at_utc: new Date().toISOString(),
           trust_boundaries: {
-            formal_proof: "Z3 SMT / Multicycle BMC",
+            formal_proof: "Python Exhaustive / Multicycle BMC",
             cryptographic_integrity: "SHA-256 + Linked Audit Chain",
             timing_metrics: "unmeasured_stub (Pending Yosys/OpenSTA)"
           },
@@ -656,4 +663,3 @@ endmodule`,
   </script>
 </body>
 </html>
-
