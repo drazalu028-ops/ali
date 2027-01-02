@@ -34,7 +34,7 @@
     .btn-ok { background: #059669; }
     .btn-del { background: #dc2626; }
     .btn-dark { background: #1e293b; border: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; color: var(--accent); border: 1px solid var(--border); max-width: 100%; white-space: normal; text-align: center; }
     .badge.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); }
     .badge.bad { background: var(--bad-bg); color: var(--bad-tx); border-color: var(--bad-bd); }
     .badge.warn { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); }
@@ -489,7 +489,9 @@ endmodule`,
 
         const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (Browser Preview Only)";
         const repSha = verifiedReport ? verifiedReport.report_sha256 : "NOT_VERIFIED (Requires CI/Python Engine)";
-        const prevSha = verifiedReport && verifiedReport.prev_report_sha256 ? verifiedReport.prev_report_sha256 : "N/A";
+        const prevSha = (verifiedReport && verifiedReport.prev_report_sha256 && !/^0+$/.test(verifiedReport.prev_report_sha256))
+  ? verifiedReport.prev_report_sha256
+  : "GENESIS (0000...0000)";
         const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
 
         certBox.textContent =
