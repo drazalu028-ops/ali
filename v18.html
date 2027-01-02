@@ -68,6 +68,7 @@
       <span class="pill active"><span class="ltr-keep">v18.4 Audit-Chain</span></span>
       <span class="pill" style="margin-right:auto;"><span class="ltr-keep">Z3 + SHA-256 Chain</span></span>
     </div>
+
     <div class="card">
       <div class="card-hdr">
         <strong>مختبر المعالج المتوازي والذاكرة (<span class="ltr-keep">Anyms-THANA</span>)</strong>
@@ -125,7 +126,6 @@
       <div id="formal-status" class="status-box status-ok">مثبت رياضياً: العزل مطابق للكود الحالي</div>
       <div id="real-leak-card" class="status-box status-bad" style="display:none;"></div>
     </div>
-
     <div class="card">
       <div class="card-hdr">
         <strong>محلل خطوط الأنابيب والمخطط المعماري</strong>
@@ -199,7 +199,7 @@
         <span class="badge warn" id="cert-badge">UNVERIFIED</span>
       </div>
       <div id="verified-banner" class="status-box status-warn" style="margin-top:0; margin-bottom:10px;">
-        حالة التقرير الرسمي: جاري البحث عن reports/latest.json...
+        حالة التقرير الرسمي: جاري التحقق من التقرير الرسمي...
       </div>
       <div class="mono" id="cert-box">جاري توليد شهادة الإثبات الهندسي...</div>
       <div class="btn-row">
@@ -210,6 +210,7 @@
       </div>
     </div>
   </div>
+
   <script>
     (function () {
       const MODULES = {
@@ -264,6 +265,7 @@ endmodule`,
       const staDetails = document.getElementById("sta-details");
 
       let verifiedReport = null;
+      let tamperDetected = false;
 
       function checkNonInterference(code, secName, pubName) {
         const src = String(code || "");
@@ -332,7 +334,7 @@ endmodule`,
       }
 
       async function verifyCanonicalHash(report) {
-                const { report_sha256, chain_entry_sha256, ...unsigned } = report;
+        const { report_sha256, chain_entry_sha256, ...unsigned } = report;
         const normalized = {};
         Object.keys(unsigned).sort().forEach((k) => { normalized[k] = unsigned[k]; });
         const canonicalText = JSON.stringify(normalized);
@@ -343,12 +345,15 @@ endmodule`,
           .join("");
         return computedHex === String(report_sha256 || "").toLowerCase();
       }
-      async function applyVerifiedReport(data, label = "latest.json") {
+
+
+      async function applyVerifiedReport(data, label = "sram_trojan_leak_leaked") {
         if (!isRealSha256(data.report_sha256)) {
           verifiedReport = null;
+          tamperDetected = true;
           verifiedBanner.className = "status-box status-bad";
           verifiedBanner.innerHTML = "⚠️ <strong>بصمة غير موثقة:</strong> الهاش تجريبي أو غير صالح.";
-          certBadge.textContent = "UNVERIFIED HASH";
+          certBadge.textContent = "INVALID HASH";
           certBadge.className = "badge bad";
           runAll();
           return;
@@ -356,6 +361,7 @@ endmodule`,
         const matches = await verifyCanonicalHash(data);
         if (!matches) {
           verifiedReport = null;
+          tamperDetected = true;
           verifiedBanner.className = "status-box status-bad";
           verifiedBanner.innerHTML = "⚠️ <strong>فشل التطابق التشفيري:</strong> تم تعديل محتوى التقرير بعد التوقيع!";
           certBadge.textContent = "TAMPERED";
@@ -364,8 +370,11 @@ endmodule`,
           return;
         }
         verifiedReport = data;
+        tamperDetected = false;
         const isLeak = data.verdict === "SAT_LEAK";
-        const prevShort = data.prev_report_sha256 ? data.prev_report_sha256.slice(0, 14) + "..." : "GENESIS";
+        const prevShort = (data.prev_report_sha256 && !/^0+$/.test(data.prev_report_sha256))
+          ? data.prev_report_sha256.slice(0, 14) + "..."
+          : "GENESIS";
         verifiedBanner.className = "status-box " + (isLeak ? "status-bad" : "status-ok");
         verifiedBanner.innerHTML =
           `<strong>✓ تقرير موثق تشفيرياً (<span class="ltr-keep">${label}</span>):</strong> ${data.verdict}<br>` +
@@ -378,14 +387,17 @@ endmodule`,
 
       async function loadVerifiedReport() {
         try {
-          const res = await fetch("./reports/latest.json?t=" + Date.now());
+          const res = await fetch("./reports/suite.json?t=" + Date.now());
           if (!res.ok) throw new Error("missing");
-          const data = await res.json();
-          await applyVerifiedReport(data, "latest.json");
+          const suite = await res.json();
+          const data = suite.sram_trojan_leak_leaked;
+          if (!data) throw new Error("empty");
+          await applyVerifiedReport(data, "sram_trojan_leak_leaked");
         } catch (e) {
           verifiedReport = null;
+          tamperDetected = false;
           verifiedBanner.className = "status-box status-warn";
-          verifiedBanner.textContent = "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/latest.json).";
+          verifiedBanner.textContent = "حالة التقرير الرسمي: غير متحقق (لم يُعثر على reports/suite.json).";
           certBadge.textContent = "UNVERIFIED";
           certBadge.className = "badge warn";
           runAll();
@@ -443,7 +455,7 @@ endmodule`,
             matrix.appendChild(card);
           });
         } catch (err) {
-          matrix.innerHTML = `<div style="grid-column:1/-1;padding:10px;border-radius:10px;background:#422006;color:#fef08a;font-size:12px;">تعذّر تحميل reports/suite.json (تأكد من تشغيل GitHub Actions أو رفع الملفات).</div>`;
+          matrix.innerHTML = `<div style="grid-column:1/-1;padding:10px;border-radius:10px;background:#422006;color:#fef08a;font-size:12px;">تعذّر تحميل reports/suite.json.</div>`;
         }
       }
       function runAll() {
@@ -487,11 +499,15 @@ endmodule`,
           blkMod.className = "blk iso"; blkMod.textContent = modKey + " (ISOLATED)";
         }
 
-        const repVerdict = verifiedReport ? verifiedReport.verdict : "UNVERIFIED (Browser Preview Only)";
-        const repSha = verifiedReport ? verifiedReport.report_sha256 : "NOT_VERIFIED (Requires CI/Python Engine)";
+        const repVerdict = verifiedReport
+          ? verifiedReport.verdict
+          : (tamperDetected ? "TAMPERED (Hash Mismatch - Report Rejected)" : "UNVERIFIED (Browser Preview Only)");
+        const repSha = verifiedReport
+          ? verifiedReport.report_sha256
+          : (tamperDetected ? "REJECTED_DUE_TO_TAMPERING" : "NOT_VERIFIED (Requires CI/Python Engine)");
         const prevSha = (verifiedReport && verifiedReport.prev_report_sha256 && !/^0+$/.test(verifiedReport.prev_report_sha256))
-  ? verifiedReport.prev_report_sha256
-  : "GENESIS (0000...0000)";
+          ? verifiedReport.prev_report_sha256
+          : "GENESIS (0000...0000)";
         const timingSrc = verifiedReport ? verifiedReport.timing_source : "unmeasured_stub";
 
         certBox.textContent =
@@ -539,12 +555,8 @@ endmodule`,
       });
 
       document.getElementById("btn-copy").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(certBox.textContent);
-          alert("تم نسخ الشهادة الهندسية بنجاح.");
-        } catch (e) {
-          alert("تم تحديد النص، انسخه يدوياً.");
-        }
+        try { await navigator.clipboard.writeText(certBox.textContent); alert("تم نسخ الشهادة الهندسية بنجاح."); }
+        catch (e) { alert("تم تحديد النص، انسخه يدوياً."); }
       });
 
       document.getElementById("btn-dl-txt").addEventListener("click", () => {
