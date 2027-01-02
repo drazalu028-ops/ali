@@ -1,23 +1,70 @@
 {
   "tool": "Anyms-THANA-Engine",
   "version": "18.1.0-industrial",
-  "timestamp_utc": "2027-01-02T10:50:00+00:00",
+  "timestamp_utc": "2027-01-02T11:24:18.280548+00:00",
   "module": "sram_trojan_leak",
+  "engine_mode": "exhaustive_python",
   "bmc_depth": 8,
   "verdict": "SAT_LEAK",
-  "rtl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "report_sha256": "8b30c9e993c46be0a4f12c9d8e7b6a543210fedcba9876543210fedcba987654",
+  "rtl_sha256": "9dd57a7bbc3e539706036121fedb8c2b1297ec91ff66b3068c65414e75049902",
   "counterexamples": [
+    {
+      "cycle": 1,
+      "trigger": 1,
+      "public_in": 0,
+      "secret_key": 1,
+      "out_data": 1
+    },
+    {
+      "cycle": 2,
+      "trigger": 1,
+      "public_in": 0,
+      "secret_key": 165,
+      "out_data": 165
+    },
     {
       "cycle": 3,
       "trigger": 1,
       "public_in": 0,
-      "secret_k1": 1,
-      "secret_k2": 254,
-      "out_k1": 1,
-      "out_k2": 254
+      "secret_key": 254,
+      "out_data": 254
+    },
+    {
+      "cycle": 4,
+      "trigger": 1,
+      "public_in": 1,
+      "secret_key": 1,
+      "out_data": 1
+    },
+    {
+      "cycle": 5,
+      "trigger": 1,
+      "public_in": 1,
+      "secret_key": 165,
+      "out_data": 165
+    },
+    {
+      "cycle": 6,
+      "trigger": 1,
+      "public_in": 1,
+      "secret_key": 254,
+      "out_data": 254
+    },
+    {
+      "cycle": 7,
+      "trigger": 1,
+      "public_in": 2,
+      "secret_key": 1,
+      "out_data": 1
+    },
+    {
+      "cycle": 8,
+      "trigger": 1,
+      "public_in": 2,
+      "secret_key": 165,
+      "out_data": 165
     }
   ],
   "timing_source": "unmeasured_stub",
-  "timing_note": "أرقام التوقيت تقديرية ولم تُقَس بعد بأداة تركيب حقيقية (Yosys/OpenSTA)"
+  "report_sha256": "19089791d19e082dcfb9ee429e1eb31e8418b19361142ac1da66b1464563e7f8"
 }
